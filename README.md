@@ -5,8 +5,8 @@ https://github.com/YKutun/Kutun-Terminal
 A local financial intelligence dashboard displaying static market snapshots for macro and equity research.
 Data is collected by Python scripts and served as a local web application — nothing is streamed from an exchange in real time.
 
-> **Current stage: 2D3 complete** (reviewed sector dataset promoted; see PROJECT_CONTEXT.md).
-> **Production sector history (`sector_historical.json`) was replaced in Stage 2D3** with the reviewed provider `Close` series (ends 2026-10-01, provider-reported; XLRE/XLC begin at their listing dates). Sector returns are **price returns that exclude distributions**, not total returns; the old file (dividend-adjusted-looking values, back-filled XLRE/XLC) is preserved in `archive\pre_stage2d3_sector_promotion_20261002_031826\`.
+> **Current stage: 2D3 complete**, plus local Git and cleanup (see PROJECT_CONTEXT.md).
+> **Production sector history** is the reviewed provider `Close` series (ends 2026-10-01, provider-reported; XLRE/XLC begin at their listing dates). Sector returns are **price returns that exclude distributions**, not total returns. The pre-promotion file is in the recovery ZIP, not in an `archive/` folder.
 > See the "CURRENT STATE" section of [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the roadmap and known limitations; the Stage 1A material in that file is historical.
 
 ---
@@ -90,15 +90,29 @@ From the project root:
 
 ```
 node --check app.js
+node --check tests/test_event_analysis.js
 node tests/test_data_status.js
 node tests/test_event_analysis.js
 py tests/test_sector_tracker.py
+py tests/test_sector_candidate_compare.py
 py tests/test_commodity_tracker.py
 py tests/test_coverage_audit.py
 py tests/test_stage2c_review.py
+py commodity_tracker.py --verify
+py sector_tracker.py --output-dir . --verify
 ```
 
-Requirements: Node.js 18+ and Python 3. The Python tests use fake downloaders (no network, no writes to project data); two sector adapter tests need `pandas` (already required by the collectors). The sector legacy-data regression test reads the preserved pre-promotion file from the Stage 2D3 backup folder and is skipped automatically if that folder is absent; the promoted-production checks are skipped if the production sector file or its sidecar is absent.
+Requirements: Node.js 18+ and Python 3. The Python tests use fake downloaders (no network, no writes to project data); two sector adapter tests need `pandas` (already required by the collectors). The sector legacy-fill regression uses `tests/fixtures/legacy_sector_fill_shape.json` and runs without an `archive/` folder. Promoted-production checks skip only if the live sector dataset or sidecar is absent.
+
+### Comparison (read-only)
+
+```
+py stage2c_review.py compare --staging <staging_stage2c1_...> [--baseline evidence/commodities_data_pre_refresh_20260916.json]
+py sector_candidate_compare.py --production sector_historical.json --candidate <candidate.json> --out-json <out.json>
+py coverage_audit.py --as-of YYYY-MM-DD
+```
+
+`--baseline` may be omitted; the evidence path above is the default. Do not run `stage2c_review.py collect` or `sector_tracker.py` without `--verify` against production unless a reviewed plan authorizes a provider request.
 
 ---
 

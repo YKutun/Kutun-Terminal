@@ -133,18 +133,20 @@ class TestReportPipeline(unittest.TestCase):
                     "Lumber": {"labels": ["2026-09-03"], "prices": [380.6]}}
             backup = {"Gold": {"labels": dates[:4], "prices": [100.0, 101.0, 101.0, 103.0]},
                       "Lumber": {"labels": dates, "prices": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]}}
-            os.makedirs(os.path.join(root, "_pre_refresh_20260916_214324"))
+            # The historical baseline is an explicit path: no fixed folder name is assumed anywhere.
+            baseline_rel = os.path.join("history", "commodities_baseline.json")
+            os.makedirs(os.path.join(root, "history"))
             os.makedirs(os.path.join(root, "staging_stage2c1_t"))
             stage = os.path.join(root, "staging_stage2c1_t")
             for path, doc in ((os.path.join(root, "commodities_data.json"), prod),
-                              (os.path.join(root, sr.BACKUP_DATASET), backup),
+                              (os.path.join(root, baseline_rel), backup),
                               (os.path.join(stage, "commodities_data.json"), prod)):
                 with open(path, "w", encoding="utf-8") as fh:
                     json.dump(doc, fh)
             def digest(n):
                 with open(os.path.join(root, n), "rb") as fh:
                     return hashlib.sha256(fh.read()).hexdigest()
-            before = {n: digest(n) for n in ("commodities_data.json", sr.BACKUP_DATASET)}
+            before = {n: digest(n) for n in ("commodities_data.json", baseline_rel)}
             rec = sr.RecordingDownloader(lambda s, a, b, **o: {
                 "GC=F": {"dates": dates[:5], "prices": [100.0, 101.0, 102.0, 103.0, 104.0], "price_field": "Close"},
                 "LBS=F": {"dates": ["2026-09-03"], "prices": [380.6], "price_field": "Close"}})
@@ -154,8 +156,10 @@ class TestReportPipeline(unittest.TestCase):
             self.assertEqual(result["exit_status"], 0)               # Gold extended; Lumber candidate equals the saved single record
             ev = sr.build_evidence(rec, cmap)
             sr.write_json_strict(os.path.join(stage, sr.EVIDENCE_FILE), ev)
-            report = sr.compare_sources(root, stage)
+            report = sr.compare_sources(root, stage, baseline_rel)
             md = sr.render_markdown(report)
+            self.assertIn(os.path.join(root, baseline_rel), md)                        # report names the baseline actually used
+            self.assertNotIn("_pre_refresh", md)
             g, l = report["instruments"]["Gold"], report["instruments"]["Lumber"]
             self.assertEqual(g["staged_status"], "refreshed")
             self.assertEqual(g["production_vs_backup"]["changed_exact"], 1)         # 102 vs 101 on 09-03
@@ -176,6 +180,51 @@ class TestReportPipeline(unittest.TestCase):
             os.makedirs(os.path.join(root, "staging_stage2c1_t"))
             with self.assertRaises(FileNotFoundError):
                 sr.compare_sources(root, os.path.join(root, "staging_stage2c1_t"))
+
+    def _staged_root(self, root, baseline_doc, baseline_path):
+        """Minimal project root: production, staged dataset, evidence and sidecar, plus a baseline at an arbitrary path."""
+        dates = ["2026-09-01", "2026-09-02"]
+        prod = {"Gold": {"labels": dates, "prices": [100.0, 101.0]}}
+        stage = os.path.join(root, "staging_stage2c1_t")
+        os.makedirs(stage)
+        os.makedirs(os.path.dirname(baseline_path), exist_ok=True)
+        for path, doc in ((os.path.join(root, "commodities_data.json"), prod), (os.path.join(stage, "commodities_data.json"), prod),
+                          (baseline_path, baseline_doc)):
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(doc, fh)
+        rec = sr.RecordingDownloader(lambda s, a, b, **o: {"GC=F": {"dates": dates, "prices": [100.0, 101.0], "price_field": "Close"}})
+        cmap = {"Gold": "GC=F"}
+        ct.run_refresh(rec, output_dir=stage, clock=lambda: NOW, commodity_map=cmap, dependencies={},
+                       log=lambda *_: None, download_options=dict(sr.EXPERIMENT_OPTIONS))
+        sr.write_json_strict(os.path.join(stage, sr.EVIDENCE_FILE), sr.build_evidence(rec, cmap))
+        return stage
+
+    def test_baseline_can_be_an_absolute_path_outside_the_project_root(self):
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as elsewhere:
+            baseline = os.path.join(elsewhere, "old", "commodities.json")
+            self._staged_root(root, {"Gold": {"labels": ["2026-09-01", "2026-09-02"], "prices": [99.0, 101.0]}}, baseline)
+            report = sr.compare(root, "staging_stage2c1_t", baseline)
+            self.assertEqual(report["paths"]["backup"], baseline)
+            self.assertEqual(report["instruments"]["Gold"]["production_vs_backup"]["changed_exact"], 1)     # 2026-09-01: baseline 99.0 vs production 100.0
+            with open(os.path.join(root, "staging_stage2c1_t", sr.REPORT_MD), encoding="utf-8") as fh:
+                self.assertIn(baseline, fh.read())
+
+    def test_missing_baseline_is_reported_with_its_path_and_default_is_the_retained_evidence_file(self):
+        self.assertEqual(sr.BACKUP_DATASET, os.path.join("evidence", "commodities_data_pre_refresh_20260916.json"))
+        self.assertNotIn("_pre_refresh_2026", os.path.dirname(sr.BACKUP_DATASET))
+        with tempfile.TemporaryDirectory() as root:
+            missing = os.path.join(root, "nowhere", "commodities.json")
+            self._staged_root(root, {"Gold": {"labels": ["2026-09-01"], "prices": [1.0]}}, os.path.join(root, "real_baseline.json"))
+            with self.assertRaises(FileNotFoundError) as cm:
+                sr.compare_sources(root, os.path.join(root, "staging_stage2c1_t"), missing)
+            self.assertIn(missing, str(cm.exception))
+
+    def test_cli_compare_accepts_baseline_and_default(self):
+        with mock.patch.object(sr, "compare") as cmp_, mock.patch("os.getcwd", return_value="ROOT"):
+            self.assertEqual(sr.main(["compare", "--staging", "staging_stage2c1_t", "--baseline", "some/file.json"]), 0)
+            cmp_.assert_called_with("ROOT", "staging_stage2c1_t", "some/file.json")
+            self.assertEqual(sr.main(["compare", "--staging", "staging_stage2c1_t"]), 0)
+            cmp_.assert_called_with("ROOT", "staging_stage2c1_t", None)
 
     def test_import_has_no_side_effects_and_experiment_definition_is_explicit(self):
         self.assertEqual(sr.EXPERIMENT_OPTIONS, {"auto_adjust": False, "price_field": "Close"})

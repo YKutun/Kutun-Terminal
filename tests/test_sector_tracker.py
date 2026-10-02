@@ -755,33 +755,23 @@ class T16ProviderOptions(Base):
 # real files, read-only ------------------------------------------------------
 LEGACY_PRODUCTION_SHA256 = "E9649245860CB4638E04A983D651201B354DF1B1E4CCAD7543F56A968DB20247"
 PROMOTED_DATASET_SHA256 = "EEA9890432BC8EA3547F824378EA3E3B722DFE59DFE28270C14CAA3E505A3345"
+LEGACY_FILL_FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "legacy_sector_fill_shape.json")
 
 
-def _find_legacy_backup():
-    """The pre-promotion production dataset preserved by the Stage 2D3 checkpoint backup (read-only)."""
-    arch = os.path.join(ROOT, "archive")
-    if not os.path.isdir(arch):
-        return os.path.join(arch, "pre_stage2d3_sector_promotion_missing", "sector_historical.json")
-    for name in sorted(os.listdir(arch)):
-        p = os.path.join(arch, name, "sector_historical.json")
-        if name.startswith("pre_stage2d3_sector_promotion_") and os.path.exists(p) and sha_file(p).upper() == LEGACY_PRODUCTION_SHA256:
-            return p
-    return os.path.join(arch, "pre_stage2d3_sector_promotion_missing", "sector_historical.json")
-
-
-class TRealLegacyShape(Base):
+class TLegacyFillShape(Base):
     """
-    Legacy-data regression: the real pre-promotion production file (XLRE/XLC back-filled with their
-    first price). Since Stage 2D3 the production file is the clean reviewed dataset, so this reads the
-    preserved copy from the checkpoint backup instead (only ever read; copied into a temp dir).
+    Legacy-data regression: a small checked-in fixture with the important pre-promotion shapes
+    (all 11 ETFs usable; XLRE/XLC start with a long identical-price run). It must run with no
+    archive/ folder present. Copied into a temp dir; the fixture file is only read.
     """
-    REAL = _find_legacy_backup()
 
-    @unittest.skipUnless(os.path.exists(REAL), "preserved legacy production sector file not present")
-    def test_copy_of_production_sector_file_is_usable_prior_and_fallback_flags_possible_fill(self):
-        shutil.copyfile(self.REAL, self.ds)                                        # copy; the original is only read
+    def test_fixture_is_usable_prior_and_fallback_flags_possible_fill(self):
+        self.assertTrue(os.path.isfile(LEGACY_FILL_FIXTURE), "missing fixture %s" % LEGACY_FILL_FIXTURE)
+        self.assertNotIn("archive", os.path.normpath(LEGACY_FILL_FIXTURE).split(os.sep))
+        shutil.copyfile(LEGACY_FILL_FIXTURE, self.ds)
         status, data, _raw, why = ct.load_previous(self.ds)
         self.assertEqual((status, why), ("ok", None))
+        self.assertEqual(list(data), SYMS)
         self.assertTrue(all(st.check_previous_points(v)[1] is None for v in data.values()))
         raw = self.raw()
         res = self.run_(Fake(exc=TimeoutError("offline test")))
@@ -790,6 +780,9 @@ class TRealLegacyShape(Base):
         flagged = [s for s, r in res["instruments"].items() if any("possible fill" in x for x in r["review_reasons"])]
         self.assertIn("XLRE", flagged)
         self.assertIn("XLC", flagged)
+        self.assertEqual(sorted(flagged), ["XLC", "XLRE"])
+        self.assertGreaterEqual(res["instruments"]["XLRE"]["coverage"]["leading_identical_run"], st.LEADING_RUN_WARN)
+        self.assertGreaterEqual(res["instruments"]["XLC"]["coverage"]["leading_identical_run"], st.LEADING_RUN_WARN)
         self.assertTrue(all(r["provenance"] == "retained_legacy_unverified" for r in res["instruments"].values()))
 
 

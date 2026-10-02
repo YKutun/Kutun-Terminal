@@ -7,7 +7,8 @@ outside the staging directory and refuses any staging layout whose dataset or si
 would resolve to a production path.
 
     py stage2c_review.py collect            # ONE bounded provider pass into a new staging dir
-    py stage2c_review.py compare --staging staging_stage2c1_YYYYMMDD_HHMMSS     # read-only report
+    py stage2c_review.py compare --staging staging_stage2c1_YYYYMMDD_HHMMSS [--baseline PATH]   # read-only report
+        (--baseline: historical commodities_data.json; default evidence/commodities_data_pre_refresh_20260916.json)
 
 collect:
   * creates staging_stage2c1_<UTC timestamp> under the project root (must not exist);
@@ -41,7 +42,10 @@ import coverage_audit as ca
 
 STAGING_PREFIX = "staging_stage2c1_"
 PRODUCTION_DATASET = ct.DATASET_FILE
-BACKUP_DATASET = os.path.join("_pre_refresh_20260916_214324", ct.DATASET_FILE)
+# Default historical baseline for the comparison: the one retained pre-refresh commodity file
+# (SHA-256 D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB; copied from the former
+# _pre_refresh_20260916_214324 backup folder). Any other file can be given with --baseline.
+BACKUP_DATASET = os.path.join("evidence", "commodities_data_pre_refresh_20260916.json")
 EXPERIMENT_OPTIONS = {"auto_adjust": False, "price_field": "Close"}
 TOLERANCE_REPR = 1e-9            # differences at/below this are consistent with float representation
 CENT = 0.01                      # prices are stored rounded to 2 decimals
@@ -221,8 +225,15 @@ def evidence_series(ev_entry):
     return series_map({"labels": ev_entry["dates"], "prices": ev_entry["prices"]})
 
 
-def compare_sources(root, staging_dir, backup_rel=BACKUP_DATASET):
-    paths = {"production": os.path.join(root, PRODUCTION_DATASET), "backup": os.path.join(root, backup_rel),
+def resolve_baseline(root, baseline):
+    """Historical commodities file: explicit path, else the retained evidence copy. Absolute paths are used as given."""
+    path = baseline if baseline else BACKUP_DATASET
+    return path if os.path.isabs(path) else os.path.join(root, path)
+
+
+def compare_sources(root, staging_dir, backup_rel=None):
+    backup_path = resolve_baseline(root, backup_rel)
+    paths = {"production": os.path.join(root, PRODUCTION_DATASET), "backup": backup_path,
              "staged": os.path.join(staging_dir, ct.DATASET_FILE), "evidence": os.path.join(staging_dir, EVIDENCE_FILE),
              "sidecar": os.path.join(staging_dir, ct.SIDECAR_FILE)}
     for k, p in paths.items():
@@ -264,7 +275,7 @@ def compare_sources(root, staging_dir, backup_rel=BACKUP_DATASET):
 
 def render_markdown(report):
     L = ["# Stage 2C1 comparison tables (generated, read-only)", "",
-         "P = production, B = backup `_pre_refresh_20260916_214324`, R = provider usable observations, S = staged output.",
+         "P = production, B = historical baseline `%s`, R = provider usable observations, S = staged output." % report["paths"]["backup"],
          "Differences are exact; tolerance for 'representation-level' = %g; relative change = |new-old|/|old| (old != 0)." % TOLERANCE_REPR, "",
          "## Coverage", "",
          "| Instrument | P n (first..last) | B n (first..last) | R n (first..last) | S status |", "|---|---|---|---|---|"]
@@ -396,9 +407,10 @@ def collect(root):
     return summary
 
 
-def compare(root, staging_name):
+def compare(root, staging_name, baseline=None):
+    """Read-only comparison; `baseline` is the historical commodities file (default: BACKUP_DATASET)."""
     paths = resolve_staging(root, staging_name)
-    report = compare_sources(root, paths["staging"])
+    report = compare_sources(root, paths["staging"], baseline)
     write_json_strict(os.path.join(paths["staging"], REPORT_JSON), report)
     with open(os.path.join(paths["staging"], REPORT_MD), "w", encoding="utf-8") as fh:
         fh.write(render_markdown(report))
@@ -411,13 +423,16 @@ def main(argv=None):
     sub.add_parser("collect", help="one bounded provider pass into a new staging directory")
     c = sub.add_parser("compare", help="read-only comparison; writes reports inside staging only")
     c.add_argument("--staging", required=True, help="staging directory name (staging_stage2c1_*)")
+    c.add_argument("--baseline", default=None,
+                   help="historical commodities_data.json to compare against (path relative to the project root, or "
+                        "absolute); default: %s" % BACKUP_DATASET.replace("\\", "/"))
     args = p.parse_args(argv)
     root = os.getcwd()
     if args.cmd == "collect":
         s = collect(root)
         print(json.dumps({k: s[k] for k in ("staging", "exit_status", "outcome", "verify_status", "statuses")}, indent=1))
         return 0
-    compare(root, args.staging)
+    compare(root, args.staging, args.baseline)
     print("comparison written inside", args.staging)
     return 0
 
