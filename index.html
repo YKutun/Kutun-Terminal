@@ -8,6 +8,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
     <!-- Chart.js via CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- MapLibre GL JS 5.6.2 (BSD-3-Clause). Pinned. Used only by the World Monitor. -->
+    <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
+    <link href="world/monitor.css" rel="stylesheet">
     <style>
         :root {
             --bg:        #000000;
@@ -801,6 +804,7 @@
         <div class="nav-item" onclick="switchTab('digital')">DIGITAL ASSETS</div>
         <div class="nav-item" onclick="switchTab('portfolio')">PORTFOLIO & WL</div>
         <div class="nav-item" onclick="switchTab('research')">RESEARCH / THESES</div>
+        <div class="nav-item" onclick="switchTab('world')">WORLD MONITOR</div>
     </div>
 </nav>
 
@@ -1080,10 +1084,53 @@
         </div>
     </div>
 
+    <!-- ════════════════════════════════════════
+         TAB 9: WORLD MONITOR
+    ════════════════════════════════════════ -->
+    <div id="world" class="tab-content">
+        <div class="world-shell">
+            <header class="world-header">
+                <span class="world-title">KUTUN WORLD MONITOR</span>
+                <span class="world-badge">Demo data — not current research</span>
+                <button type="button" class="world-btn" id="world-data-status">Data status</button>
+                <button type="button" class="world-btn" id="world-collapse-left">Hide list</button>
+                <button type="button" class="world-btn" id="world-collapse-right">Hide brief</button>
+                <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
+                <button type="button" class="world-btn" id="world-proj-flat">Flat map</button>
+                <button type="button" class="world-btn on" id="world-open-explorer">Open scenario explorer</button>
+                <div class="world-filters">
+                    <label class="world-note"><input type="checkbox" id="layer-demand" checked> Demand</label>
+                    <label class="world-note"><input type="checkbox" id="layer-power" checked> Power</label>
+                    <label class="world-note"><input type="checkbox" id="layer-equipment" checked> Equipment</label>
+                    <label class="world-note"><input type="checkbox" id="layer-fuel" checked> Fuel</label>
+                </div>
+            </header>
+            <div class="world-body">
+                <aside class="world-pane" id="world-list">
+                    <h2>SCENARIOS</h2>
+                    <p class="world-note">North America is the demonstration region. Other countries are not monitored. Grey does not mean safe.</p>
+                    <div id="world-scenario-list"></div>
+                    <h2>LAYERS</h2>
+                    <div id="world-filter-empty"></div>
+                </aside>
+                <section class="world-stage" id="world-stage">
+                    <div id="world-map"></div>
+                    <div id="world-fallback"></div>
+                    <p class="world-attrib" id="world-map-status">MapLibre GL JS 5.6.2 (BSD-3-Clause) from jsDelivr. Country shapes: Natural Earth 110m, public domain, stored locally. No basemap tiles. Markers are illustrative regions, not facilities.</p>
+                </section>
+                <aside class="world-pane" id="world-brief"></aside>
+                <section class="world-pane" id="world-explorer"></section>
+            </div>
+        </div>
+    </div>
+
 </main>
 
 <!-- ── App Logic ── -->
 <script src="app.js"></script>
 <script src="thesis.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<script src="world/model.js"></script>
+<script src="world/monitor.js"></script>
 </body>
 </html>

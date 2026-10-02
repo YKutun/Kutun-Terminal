@@ -10,9 +10,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated Stage 3A)
+## CURRENT STATE (authoritative — read this first; updated Stage 3B1)
 
-**Current stage:** Stage 3A adds a local Research / Theses workspace (create, save, reload, export, import). Stage 2E chart checks in Chrome remain **NOT VERIFIED**. Event-offset repair is still open and was not changed.
+**Current stage:** Stage 3B1 adds a World Monitor and Scenario Explorer (fictional demo only). Stage 3A thesis storage is unchanged. Stage 2E Chrome checks and the event-offset repair remain open.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -42,8 +42,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 |------|--------|
 | Chart/event/snapshot integrity (D1–D8), 2A diagnosis, 2B–2C commodities, 2D sectors, Git/cleanup | Done |
 | Frontend fetch cache, date-associated tooltips, single-observation disclosure | Stage 2E — JS tests only; live browser **NOT VERIFIED** |
-| Research / Theses workspace (local save, export/import) | **Stage 3A (this checkpoint)** — logic tests; Chrome **NOT VERIFIED** |
-| Event-offset / event-methodology repair | Still open; not part of Stage 3A |
+| Research / Theses workspace (local save, export/import) | Stage 3A — logic tests; Chrome **NOT VERIFIED** |
+| World Monitor and Scenario Explorer (demo globe) | **Stage 3B1 (this checkpoint)** — model tests; Chrome **NOT PERFORMED** |
+| Event-offset / event-methodology repair | Still open; not part of Stage 3B1 |
 | First domino-thesis pilot | Started as the thesis workspace; review workflow and market comparison are not built |
 | Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
 | Later product work (energy deep-dive, news, map, journal, paper portfolio) | Not started; see Product Direction |
@@ -61,6 +62,7 @@ Deferred: full DCF/comps portal, world map, automated trading, leverage optimisa
 ### Current features (implemented)
 - Static-snapshot dashboard: commodities, sector ETFs, equities, news, macro-event archive, data-status panel.
 - Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. Browser storage only; not investment advice and not loaded from the repository.
+- World Monitor: a demo globe (MapLibre GL JS 5.6.2, BSD-3-Clause, loaded from jsDelivr) with local Natural Earth 110m country shapes (public domain). No basemap tiles. Three fictional scenarios about AI demand, grid equipment and an LNG disruption. Not current research.
 - Historical event mode shared by the main terminal and the FX & Commodities tab: event selector, event horizons (1W/1M/3M/6M/Event-year end/1Y/5Y/MAX, observation-based), validated chronological series views, 7-day baseline-age limit, pre-event baseline, multi-series date alignment, event audit table (T+1/T+5/T+22/T+252), Latest Snapshot reset.
 - Sector panel disclosure: "Sector ETF price returns use provider Close and exclude distributions. Data before each ETF's available history is unavailable." Event mode names ETFs with no history before the event.
 

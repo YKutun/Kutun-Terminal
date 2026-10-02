@@ -2635,7 +2635,7 @@ function switchTab(tabId) {
     document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
-    const indexMap = { kutun: 0, macro: 1, equity: 2, valuation: 3, fx: 4, digital: 5, portfolio: 6, research: 7 };
+    const indexMap = { kutun: 0, macro: 1, equity: 2, valuation: 3, fx: 4, digital: 5, portfolio: 6, research: 7, world: 8 };
     document.querySelectorAll('.nav-item')[indexMap[tabId]]?.classList.add('active');
 
     // Keep button states synchronized when navigating tabs
@@ -2644,6 +2644,13 @@ function switchTab(tabId) {
     if (tabId === 'equity' && !activeEquityTicker && equityData['RY.TO']) {
         selectEquityTicker('RY.TO');
     }
+
+    document.body.classList.toggle('world-monitor-active', tabId === 'world');
+    if (tabId !== 'world') {
+        const statusPanel = document.getElementById('data-status-panel');
+        if (statusPanel) statusPanel.classList.remove('ds-open');
+    }
+    if (tabId === 'world' && typeof KutunWorld !== 'undefined' && KutunWorld.onTabShown) KutunWorld.onTabShown();
 }
 
 

@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-10-02 (Stage 3A)
+**Last updated:** 2026-10-02 (Stage 3B1)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -21,9 +21,9 @@ Stage 1B chart/event/snapshot integrity work is delivered. This file is the conc
 | `equity_data_meta.json` | `DDB6EADB4E62D361E71B015ADFB0895F707907EAC5696645545DD655C8760104` | |
 | `macro_events.json` | `3FE05932ADDF387DB1241497C472066B384968EFDBD340FEAE39B12888B95CC1` | curated; 12 events |
 | `live_news.json` | `11170E8477084E6E48E943F5F67051E80C0297B0908D2C09A1FE36AC4BB65826` | stale |
-| `app.js` | `EEE2C42432577C7795040B40FA9B3F2CBCC032118B0A13E3149FBD21E8649976` | nav hook only; Stage 2E chart code unchanged |
-| `index.html` | `91A3A5659DA9186505DF17CAED90014AA8B550AFF166A7555AA1E5FC21D66C63` | Research / Theses tab |
-| `thesis.js` | `2CFB861064C3583B11FBEE7A593133C036DC8D57C47B1FED9F8C4AD1AAE100E5` | Stage 3A workspace |
+| `app.js` | `72F7D17C580DA29C121A8DEBE0A0CDDB67F1228EFDA1526E67894EE9295F0D88` | world-tab hook only |
+| `index.html` | `6E77EAF18490D62BA489FEE65EBDD08A248ACBBE02E50CC7524D9313BF2B9950` | World Monitor shell |
+| `thesis.js` | `2CFB861064C3583B11FBEE7A593133C036DC8D57C47B1FED9F8C4AD1AAE100E5` | Stage 3A; unchanged in 3B1 |
 
 Canonical historical commodity file: `evidence/commodities_data_pre_refresh_20260916.json` = `D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB`.
 
@@ -36,6 +36,19 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 3. Unscheduled data: Lumber history vs `LBS`/`LBR`, Gold backup revisions, stale news, equity/news/event collector safety.
 4. Live Chrome confirmation of Stage 2E (table in the Stage 2E section). **NOT VERIFIED**.
 5. Live Chrome confirmation of Stage 3A (manual steps in the Stage 3A section). **NOT VERIFIED**.
+6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
+
+---
+
+## Stage 3B1 (2026-10-02)
+
+World Monitor view. Demo records live in `world/model.js`. The globe is `world/monitor.js`. MapLibre GL JS **5.6.2** (BSD-3-Clause) is loaded from jsDelivr (`maplibre-gl.js` and `maplibre-gl.css`). Country geometry is the local Natural Earth 110m file (`world/ne_110m_admin_0_countries.geojson`, public domain). No basemap tile server. If the library or the geometry file fails, the view shows a labelled schematic and the scenario list still works.
+
+The three scenarios are fictional. Market evidence is **Not assessed**. Personal theses and market datasets are not written.
+
+**Tests:** `node tests/test_world_monitor.js` 23/0. Thesis suite 29/0. `test_data_status.js` 42/0. `test_event_analysis.js` 969/0. Chrome **NOT PERFORMED**.
+
+Manual Chrome: hard-reload, open World Monitor, confirm the demo badge, select each scenario, switch Globe/Flat, switch an alternative outcome and confirm the connection list changes, follow a shared dependency, turn all layers off and restore them, open Data status, return to Research / Theses.
 
 ---
 

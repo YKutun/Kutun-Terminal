@@ -1,0 +1,141 @@
+/* Stage 3B1 World Monitor. Original Kutun layout. */
+#world.tab-content.active { overflow: hidden; padding: 8px 10px; }
+.world-shell {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    gap: 8px;
+}
+.world-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.world-title {
+    color: var(--amber);
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    font-weight: 700;
+}
+.world-badge {
+    color: #111;
+    background: var(--amber);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 2px;
+}
+.world-btn {
+    background: #141414;
+    color: var(--text);
+    border: 1px solid #333;
+    font-family: var(--font);
+    font-size: 0.75rem;
+    padding: 5px 8px;
+    cursor: pointer;
+}
+.world-btn.on { color: var(--blue); border-color: #1a4a55; }
+.world-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.world-body {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    gap: 8px;
+    min-height: 0;
+}
+#world.left-collapsed .world-body { grid-template-columns: 42px minmax(0, 1fr) 320px; }
+#world.right-collapsed .world-body { grid-template-columns: 280px minmax(0, 1fr) 42px; }
+#world.left-collapsed.right-collapsed .world-body { grid-template-columns: 42px minmax(0, 1fr) 42px; }
+#world.left-collapsed #world-list,
+#world.right-collapsed #world-brief { overflow: hidden; padding: 8px 4px; }
+#world.left-collapsed #world-list *,
+#world.right-collapsed #world-brief * { display: none; }
+#world.explorer-open .world-body { grid-template-columns: 280px minmax(0, 1fr); }
+#world.explorer-open.left-collapsed .world-body { grid-template-columns: 42px minmax(0, 1fr); }
+.world-pane {
+    background: #0d0d0d;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    min-height: 0;
+    overflow: auto;
+    padding: 10px 12px;
+}
+.world-pane h2 {
+    color: var(--amber);
+    font-size: 0.78rem;
+    letter-spacing: 0.6px;
+    margin: 0 0 8px;
+    font-weight: 700;
+}
+.world-pane p, .world-pane li, .world-brief dt, .world-brief dd {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: #d5d5d5;
+}
+.world-note { color: #9a9a9a; font-size: 0.75rem; line-height: 1.4; }
+.world-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: var(--font);
+    font-size: 0.78rem;
+    padding: 8px 2px;
+    cursor: pointer;
+}
+.world-item.active { color: var(--blue); }
+.world-item small { display: block; color: #8d8d8d; font-size: 0.72rem; margin-top: 2px; }
+.world-stage { position: relative; min-height: 0; display: flex; flex-direction: column; }
+#world-map { flex: 1; min-height: 280px; background: #070b10; border-radius: 6px; }
+#world-fallback {
+    display: none;
+    position: absolute;
+    inset: 0 0 28px 0;
+    background: #070b10;
+    border-radius: 6px;
+    border: 1px dashed #444;
+}
+#world-fallback.show { display: block; }
+.world-schema-label {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    color: var(--amber);
+    font-size: 0.75rem;
+    background: rgba(0,0,0,0.65);
+    padding: 4px 6px;
+}
+.world-dot {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    border: 0;
+    cursor: pointer;
+    background: var(--blue);
+}
+.world-attrib { color: #8a8a8a; font-size: 0.68rem; margin-top: 4px; }
+.world-brief dt { color: #9a9a9a; margin-top: 8px; }
+.world-brief dd { margin: 0 0 4px; }
+.world-linkbtn.active { color: var(--amber); }
+.kind-feedback { color: var(--amber); }
+.kind-structural { color: #9a9a9a; }
+.kind-causal { color: var(--text); }
+.adverse { color: var(--red); }
+.world-sections { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+#world-explorer { display: none; }
+#world.explorer-open #world-explorer { display: block; }
+#world.explorer-open #world-stage,
+#world.explorer-open #world-brief { display: none; }
+.rail-label { writing-mode: vertical-rl; color: #888; font-size: 0.72rem; letter-spacing: 1px; }
+body.world-monitor-active #data-status-panel { display: none; }
+body.world-monitor-active #data-status-panel.ds-open {
+    display: block;
+    max-height: 140px;
+    overflow: auto;
+}
