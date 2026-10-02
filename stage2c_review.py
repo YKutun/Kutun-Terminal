@@ -42,9 +42,9 @@ import coverage_audit as ca
 
 STAGING_PREFIX = "staging_stage2c1_"
 PRODUCTION_DATASET = ct.DATASET_FILE
-# Default historical baseline for the comparison: the one retained pre-refresh commodity file
-# (SHA-256 D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB; copied from the former
-# _pre_refresh_20260916_214324 backup folder). Any other file can be given with --baseline.
+# Default historical baseline: evidence/commodities_data_pre_refresh_20260916.json
+# (SHA-256 D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB).
+# Override with --baseline PATH. No backup-folder name is assumed.
 BACKUP_DATASET = os.path.join("evidence", "commodities_data_pre_refresh_20260916.json")
 EXPERIMENT_OPTIONS = {"auto_adjust": False, "price_field": "Close"}
 TOLERANCE_REPR = 1e-9            # differences at/below this are consistent with float representation
