@@ -1,0 +1,183 @@
+// Stage 3A — production thesis.js (no copied business rules).
+// Run: node tests/test_thesis.js
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const code = fs.readFileSync(path.join(__dirname, '..', 'thesis.js'), 'utf8');
+const sandbox = { console: console, URL: URL, crypto: crypto };
+vm.createContext(sandbox);
+vm.runInContext(code, sandbox, { filename: 'thesis.js' });
+const T = sandbox.KutunThesis;
+if (!T || !T.commitSave) {
+    console.error('Failed to load KutunThesis');
+    process.exit(1);
+}
+
+let passed = 0;
+let failed = 0;
+function assert(desc, cond) {
+    if (cond) { console.log('  ✓  ' + desc); passed++; }
+    else { console.error('  ✗  ' + desc); failed++; }
+}
+function section(name) { console.log('\n── ' + name + ' ──'); }
+
+function memoryStorage(initial) {
+    const box = { raw: initial == null ? null : initial };
+    return {
+        box: box,
+        getItem: function () { return box.raw; },
+        setItem: function (_k, v) { box.raw = v; }
+    };
+}
+
+const ISO = '2026-10-02T16:00:00.000Z';
+const ISO2 = '2026-10-02T17:00:00.000Z';
+
+section('create, edit, save, reload');
+{
+    const storage = memoryStorage(null);
+    const a = T.blankThesis(ISO, 'thesis-a');
+    a.title = 'Canal transit';
+    a.development = 'Anticipated policy note';
+    a.links[0].effect = 'Freight rates';
+    a.links[0].mechanism = 'Longer routes';
+    const saved = T.commitSave([], a, storage, ISO2);
+    assert('save succeeds', saved.ok === true);
+    assert('id stable and createdAt kept', saved.open.id === 'thesis-a' && saved.open.createdAt === ISO && saved.open.updatedAt === ISO2);
+    const loaded = T.readStored(storage);
+    assert('reload returns the saved thesis', loaded.ok && loaded.theses.length === 1 && loaded.theses[0].title === 'Canal transit' && loaded.theses[0].links[0].mechanism === 'Longer routes');
+}
+
+section('independent records');
+{
+    const storage = memoryStorage(null);
+    const a = T.blankThesis(ISO, 'thesis-a');
+    const b = T.blankThesis(ISO, 'thesis-b');
+    a.title = 'Alpha';
+    b.title = 'Beta';
+    b.evidence[0].text = 'Beta claim';
+    const s1 = T.commitSave([], a, storage, ISO);
+    const s2 = T.commitSave(s1.saved, b, storage, ISO2);
+    s1.saved[0].title = 'mutated';
+    s1.saved[0].links[0].effect = 'mutated';
+    assert('second save keeps both ids', s2.saved.map(t => t.id).join() === 'thesis-a,thesis-b');
+    assert('mutating the first result does not change the second collection', s2.saved[0].title === 'Alpha' && s2.saved[0].links[0].effect === '');
+    assert('records do not share evidence text', s2.saved[1].evidence[0].text === 'Beta claim' && s2.saved[0].evidence[0].text === '');
+    const loaded = T.readStored(storage);
+    assert('storage has both independent titles', loaded.theses.map(t => t.title).join() === 'Alpha,Beta');
+}
+
+section('export / import round trip');
+{
+    const a = T.blankThesis(ISO, 'thesis-a');
+    a.title = 'Round trip';
+    a.status = 'monitoring';
+    a.evidence[0].kind = 'sourced';
+    a.evidence[0].text = 'A filing';
+    a.evidence[0].sourceUrl = 'https://example.com/filing';
+    a.evidence[0].sourceDate = '2026-01-15';
+    a.evidence[0].note = 'page 2';
+    const exp = T.exportDocument([a], ISO2);
+    assert('export ok and versioned', exp.ok && exp.filename === 'kutun-theses-v1.json' && exp.text.includes('"schema": 1'));
+    const applied = T.applyImport([], exp.text, 'skip');
+    assert('import of export restores title, status, link count and source', applied.ok && applied.added === 1 && applied.theses[0].title === 'Round trip' && applied.theses[0].status === 'monitoring' && applied.theses[0].links.length === 3 && applied.theses[0].evidence[0].sourceUrl === 'https://example.com/filing');
+}
+
+section('invalid imports and duplicate ids');
+{
+    const existing = [T.blankThesis(ISO, 'thesis-a')];
+    existing[0].title = 'Kept';
+    const storage = memoryStorage(JSON.stringify({ schema: 1, kind: 'kutun-theses', theses: existing }));
+    const before = storage.getItem();
+    const badJson = T.applyImport(existing, '{', 'skip');
+    const badSchema = T.applyImport(existing, JSON.stringify({ schema: 2, theses: [] }), 'replace');
+    const dupFile = T.blankThesis(ISO, 'thesis-x');
+    const internal = T.applyImport(existing, JSON.stringify({ schema: 1, kind: 'kutun-theses', theses: [dupFile, dupFile] }), 'replace');
+    assert('malformed JSON does not apply', badJson.ok === false && badJson.theses[0].title === 'Kept');
+    assert('wrong schema does not apply', badSchema.ok === false);
+    assert('duplicate ids inside the file are rejected', internal.ok === false);
+    assert('rejected imports do not write storage', storage.getItem() === before);
+
+    const incoming = T.blankThesis(ISO, 'thesis-a');
+    incoming.title = 'Incoming';
+    const text = JSON.stringify({ schema: 1, kind: 'kutun-theses', theses: [incoming] });
+    const preview = T.previewImport(existing, text);
+    assert('preview lists the duplicate and does not write', preview.ok && preview.duplicates.length === 1 && preview.duplicates[0].existingTitle === 'Kept' && storage.getItem() === before);
+    const undecided = T.applyImport(existing, text);
+    assert('duplicate without an explicit choice is refused', undecided.ok === false && undecided.theses[0].title === 'Kept');
+    const skipped = T.applyImport(existing, text, 'skip');
+    assert('skip keeps the saved thesis', skipped.ok && skipped.skipped === 1 && skipped.theses[0].title === 'Kept');
+    const replaced = T.applyImport(existing, text, 'replace');
+    assert('replace is explicit and swaps that id only', replaced.ok && replaced.replaced === 1 && replaced.theses.length === 1 && replaced.theses[0].title === 'Incoming');
+    assert('skip and replace did not change the previous array', existing[0].title === 'Kept');
+}
+
+section('storage failure leaves the saved collection');
+{
+    const prior = [T.blankThesis(ISO, 'thesis-a')];
+    prior[0].title = 'Stored';
+    const raw = JSON.stringify({ schema: 1, kind: 'kutun-theses', theses: prior });
+    const storage = {
+        raw: raw,
+        getItem: function () { return this.raw; },
+        setItem: function () { throw new Error('quota'); }
+    };
+    const next = [T.blankThesis(ISO, 'thesis-b')];
+    const failed = T.saveCollection(storage, next);
+    assert('quota error is reported', failed.ok === false && /quota/.test(failed.error));
+    assert('previous raw value is still stored', storage.getItem() === raw && JSON.parse(storage.getItem()).theses[0].title === 'Stored');
+
+    const broken = memoryStorage('{not json');
+    const refused = T.saveCollection(broken, prior);
+    assert('unreadable storage is not overwritten', refused.ok === false && /not overwritten/.test(refused.error) && broken.getItem() === '{not json');
+}
+
+section('safe text and links');
+{
+    function mockEl() {
+        const attrs = {};
+        return {
+            textContent: '',
+            setAttribute: function (k, v) { attrs[k] = v; },
+            removeAttribute: function (k) { delete attrs[k]; },
+            getAttribute: function (k) { return attrs[k]; }
+        };
+    }
+    const text = mockEl();
+    const payload = '<img src=x onerror=alert(1)> <script>alert(1)</script>';
+    T.fillText(text, payload);
+    assert('entered text is stored as text, not markup', text.textContent === payload);
+    const bad = mockEl();
+    const href = T.fillLink(bad, 'javascript:alert(1)', 'click');
+    assert('javascript URL is not linked', href === null && bad.getAttribute('href') === undefined && bad.textContent === 'click');
+    const data = mockEl();
+    T.fillLink(data, 'data:text/html,hi', 'data');
+    assert('data URL is not linked', data.getAttribute('href') === undefined);
+    const ok = mockEl();
+    T.fillLink(ok, 'https://example.com/source', 'filing');
+    assert('https URL is linked with rel=noopener', ok.getAttribute('href') === 'https://example.com/source' && ok.getAttribute('rel') === 'noopener noreferrer' && ok.textContent === 'filing');
+    const claim = T.blankThesis(ISO, 'thesis-a');
+    claim.evidence[0].sourceUrl = 'javascript:alert(1)';
+    const v = T.validateThesis(claim);
+    assert('unsafe source URL fails validation so it cannot be saved', v.ok === false);
+    const assumption = T.blankThesis(ISO, 'thesis-a');
+    assumption.evidence[0].kind = 'assumption';
+    assumption.evidence[0].sourceUrl = 'https://example.com';
+    assert('an assumption cannot carry a source URL', T.validateThesis(assumption).ok === false);
+}
+
+section('hypothetical example is labelled and not auto-loaded');
+{
+    const ex = T.hypotheticalExample(ISO, 'thesis-ex');
+    assert('example flag and title label', ex.example === true && ex.title.indexOf('[Hypothetical example]') === 0);
+    const storage = memoryStorage(null);
+    assert('empty storage loads no thesis', T.readStored(storage).theses.length === 0);
+}
+
+console.log('\n' + '─'.repeat(50));
+console.log('Results: ' + passed + ' passed, ' + failed + ' failed');
+if (failed) process.exit(1);
+console.log('All tests passed.');

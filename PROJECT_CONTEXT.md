@@ -10,15 +10,15 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated Stage 2E)
+## CURRENT STATE (authoritative — read this first; updated Stage 3A)
 
-**Current stage:** Stage 2E (frontend data loading and chart inspection integrity) is complete in code and JavaScript tests (42/0, 969/0). User close-out did not report pass/fail for the listed Chrome checks; those remain **NOT VERIFIED**. Hard-reload `app.js` before judging the UI.
+**Current stage:** Stage 3A adds a local Research / Theses workspace (create, save, reload, export, import). Stage 2E chart checks in Chrome remain **NOT VERIFIED**. Event-offset repair is still open and was not changed.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
 **Recovery:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip` (156 entries; no `.git`, no caches). Verified: every file later removed from the active tree matched the ZIP by SHA-256 (115/115). Full pre-cleanup documentation and staging reports are in that ZIP (internal prefix `Kutun-Terminal-main/`) and, for tracked source, in Git commit `7f9b987`.
 
-**Git:** local repository at the project root, branch `main`, no remotes. Use commits for source checkpoints. Do not push unless separately asked.
+**Git:** local `main` plus `origin` → `https://github.com/YKutun/Kutun-Terminal.git`. Published branch `stage2-foundation` (PR #1, not merged). Remote `main` was not overwritten. Do not push unless separately asked.
 
 **Data state:**
 - Commodities: 13 series end 2026-09-30 (promoted Stage 2C2, SHA-256 `5C255BB2...2DA3`); sidecar `commodities_data_meta.json` (`1DE04958...3FFB`). Lumber is still a single 2023-04-10 record (380.6). Gold backup-vs-production revisions (1,389 dates 2020-05-29..2026-03-13) are unresolved. Canonical historical file: `evidence/commodities_data_pre_refresh_20260916.json` (SHA-256 `D1BEDA34...62EB`; source `_pre_refresh_20260916_214324`).
@@ -41,9 +41,10 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 | Step | Status |
 |------|--------|
 | Chart/event/snapshot integrity (D1–D8), 2A diagnosis, 2B–2C commodities, 2D sectors, Git/cleanup | Done |
-| Frontend fetch cache, date-associated tooltips, single-observation disclosure | **Stage 2E (this checkpoint)** — JS tests only; live browser **NOT VERIFIED** |
-| Event-offset / event-methodology repair | Next remaining product work |
-| First domino-thesis pilot | After event-offset |
+| Frontend fetch cache, date-associated tooltips, single-observation disclosure | Stage 2E — JS tests only; live browser **NOT VERIFIED** |
+| Research / Theses workspace (local save, export/import) | **Stage 3A (this checkpoint)** — logic tests; Chrome **NOT VERIFIED** |
+| Event-offset / event-methodology repair | Still open; not part of Stage 3A |
+| First domino-thesis pilot | Started as the thesis workspace; review workflow and market comparison are not built |
 | Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
 | Later product work (energy deep-dive, news, map, journal, paper portfolio) | Not started; see Product Direction |
 
@@ -59,13 +60,13 @@ Deferred: full DCF/comps portal, world map, automated trading, leverage optimisa
 
 ### Current features (implemented)
 - Static-snapshot dashboard: commodities, sector ETFs, equities, news, macro-event archive, data-status panel.
+- Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. Browser storage only; not investment advice and not loaded from the repository.
 - Historical event mode shared by the main terminal and the FX & Commodities tab: event selector, event horizons (1W/1M/3M/6M/Event-year end/1Y/5Y/MAX, observation-based), validated chronological series views, 7-day baseline-age limit, pre-event baseline, multi-series date alignment, event audit table (T+1/T+5/T+22/T+252), Latest Snapshot reset.
 - Sector panel disclosure: "Sector ETF price returns use provider Close and exclude distributions. Data before each ETF's available history is unavailable." Event mode names ETFs with no history before the event.
 
 ### Planned (NOT implemented — do not assume these exist)
-- Policy-question intake, evidence log, competing-scenario modelling.
-- First/second/third-order industry-effect mapping and market-expectation comparison.
-- Candidate-exposure shortlist and timestamped paper deployment decisions.
+- Competing-scenario modelling beyond one thesis record.
+- Market-expectation comparison against prices, candidate-exposure shortlists, and timestamped paper deployment decisions.
 - Outcome review of past decisions.
 
 ### Event-window conventions (settled in code and tests)

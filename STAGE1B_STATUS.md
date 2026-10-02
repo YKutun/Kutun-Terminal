@@ -1,8 +1,8 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-10-02 (Stage 2E)
+**Last updated:** 2026-10-02 (Stage 3A)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
-**Git:** local repo, branch `main` (Stage 2E committed; `stage2c_review.py` comment may remain unstaged)
+**Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
 
 Stage 1B chart/event/snapshot integrity work is delivered. This file is the concise status/backlog, not a full transcript. Pre-cleanup history: recovery ZIP (`Kutun-Terminal-main/STAGE1B_STATUS.md`, `PROJECT_CONTEXT.md`, `DATA_COVERAGE_AUDIT.md`, `EVENT_DATE_AUDIT.md`) and Git `7f9b987`.
@@ -21,8 +21,9 @@ Stage 1B chart/event/snapshot integrity work is delivered. This file is the conc
 | `equity_data_meta.json` | `DDB6EADB4E62D361E71B015ADFB0895F707907EAC5696645545DD655C8760104` | |
 | `macro_events.json` | `3FE05932ADDF387DB1241497C472066B384968EFDBD340FEAE39B12888B95CC1` | curated; 12 events |
 | `live_news.json` | `11170E8477084E6E48E943F5F67051E80C0297B0908D2C09A1FE36AC4BB65826` | stale |
-| `app.js` | `49200A7F7CC867FA88A687317611B8088FA335DCBFD66E3DF62C01F2B99010EE` | Stage 2E frontend |
-| `index.html` | `D408FE137280237F213C9FD42CB957E3B050A5FB25D335486FEA06A6FA799E33` | unchanged |
+| `app.js` | `EEE2C42432577C7795040B40FA9B3F2CBCC032118B0A13E3149FBD21E8649976` | nav hook only; Stage 2E chart code unchanged |
+| `index.html` | `91A3A5659DA9186505DF17CAED90014AA8B550AFF166A7555AA1E5FC21D66C63` | Research / Theses tab |
+| `thesis.js` | `2CFB861064C3583B11FBEE7A593133C036DC8D57C47B1FED9F8C4AD1AAE100E5` | Stage 3A workspace |
 
 Canonical historical commodity file: `evidence/commodities_data_pre_refresh_20260916.json` = `D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB`.
 
@@ -30,10 +31,23 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 
 ## Backlog (next work)
 
-1. Event-offset / event-methodology repair (invalid pre-event records between a searched-back baseline and the event may count toward forward offsets).
-2. First domino-thesis pilot.
+1. Event-offset / event-methodology repair (invalid pre-event records between a searched-back baseline and the event may count toward forward offsets). Unchanged in Stage 3A.
+2. Thesis follow-ons not in 3A: competing scenarios, price comparison, paper decisions, outcome review.
 3. Unscheduled data: Lumber history vs `LBS`/`LBR`, Gold backup revisions, stale news, equity/news/event collector safety.
-4. Live Chrome confirmation of Stage 2E (listed below). **NOT VERIFIED** — close-out named the checks but did not report pass, fail, or skip for any of them.
+4. Live Chrome confirmation of Stage 2E (table in the Stage 2E section). **NOT VERIFIED**.
+5. Live Chrome confirmation of Stage 3A (manual steps in the Stage 3A section). **NOT VERIFIED**.
+
+---
+
+## Stage 3A (2026-10-02)
+
+Research / Theses view in the existing nav. Logic is `thesis.js` (not mixed into chart code). Theses use versioned `localStorage` (`kutun.theses.v1`) plus JSON export/import. They are not written into the repository. Nothing is auto-loaded as real research; the example button is labelled hypothetical.
+
+Market datasets and return calculations were not changed. Stage 2E browser checks and the event-offset issue stay open.
+
+**Tests:** `node tests/test_thesis.js` 29/0. Existing `node tests/test_data_status.js` 42/0 and `node tests/test_event_analysis.js` 969/0. Chrome **NOT VERIFIED**.
+
+Manual Chrome (not run here): hard-reload, open Research / Theses, create one thesis, Save, reload and confirm it reopens, Export JSON, Import that file and choose skip or replace. Confirm a `<script>` title stays text and a `javascript:` URL is rejected.
 
 ---
 

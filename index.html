@@ -726,6 +726,65 @@
             flex-shrink: 0;
             font-style: italic;
         }
+
+        /* ── RESEARCH / THESES ── */
+        #research.tab-content.active { overflow: hidden; }
+        .thesis-shell {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 12px;
+            height: 100%;
+            min-height: 0;
+        }
+        .thesis-pane {
+            background: #0d0d0d;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            min-height: 0;
+            overflow: auto;
+            padding: 10px 12px;
+        }
+        .thesis-note { color: #777; font-size: 0.62rem; line-height: 1.45; margin: 6px 0; }
+        .thesis-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .thesis-btn {
+            background: #111;
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-family: var(--font);
+            font-size: 0.66rem;
+            padding: 5px 8px;
+            cursor: pointer;
+        }
+        .thesis-btn.primary { color: var(--green); border-color: #1d4d1d; }
+        .thesis-label { display: block; color: #777; font-size: 0.62rem; margin: 10px 0 3px; }
+        .thesis-field, .thesis-pane select, .thesis-pane textarea, .thesis-pane input[type="text"], .thesis-pane input[type="date"] {
+            width: 100%;
+            background: #0a0a0a;
+            color: var(--text);
+            border: 1px solid var(--border);
+            font-family: var(--font);
+            font-size: 0.72rem;
+            padding: 5px;
+            outline: none;
+        }
+        .thesis-pane textarea { min-height: 52px; resize: vertical; }
+        .thesis-item {
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            padding: 6px 2px;
+            cursor: pointer;
+        }
+        .thesis-item.active { color: var(--green); }
+        .thesis-item small { display: block; color: #666; font-size: 0.6rem; }
+        .thesis-ok { color: var(--green); }
+        .thesis-warn { color: var(--amber); }
+        .thesis-bad { color: var(--red); }
+        .thesis-card {
+            border-left: 2px solid var(--border);
+            padding: 6px 8px;
+            margin: 6px 0;
+            background: #0a0a0a;
+        }
+        .thesis-banner { color: var(--amber); font-size: 0.68rem; margin-bottom: 8px; }
     </style>
 </head>
 <body>
@@ -741,6 +800,7 @@
         <div class="nav-item" onclick="switchTab('fx')">FX & COMMODITIES</div>
         <div class="nav-item" onclick="switchTab('digital')">DIGITAL ASSETS</div>
         <div class="nav-item" onclick="switchTab('portfolio')">PORTFOLIO & WL</div>
+        <div class="nav-item" onclick="switchTab('research')">RESEARCH / THESES</div>
     </div>
 </nav>
 
@@ -996,9 +1056,34 @@
         <div class="ph-box">[ LIVE FUND PERFORMANCE &amp; WATCHLIST MANAGEMENT — IN DEVELOPMENT ]</div>
     </div>
 
+    <!-- ════════════════════════════════════════
+         TAB 8: RESEARCH / THESES
+    ════════════════════════════════════════ -->
+    <div id="research" class="tab-content">
+        <div class="thesis-shell">
+            <div class="thesis-pane" id="thesis-list-pane">
+                <div class="quad-header" style="margin:-10px -12px 8px;"><span>RESEARCH / THESES</span></div>
+                <p class="thesis-note" id="thesis-storage-note"></p>
+                <div class="thesis-actions">
+                    <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
+                    <button type="button" class="thesis-btn" id="thesis-example">Hypothetical example</button>
+                    <button type="button" class="thesis-btn" id="thesis-export">Export JSON</button>
+                </div>
+                <label class="thesis-label" for="thesis-import-file">Import JSON</label>
+                <input id="thesis-import-file" type="file" accept="application/json,.json">
+                <div id="thesis-import-preview"></div>
+                <div id="thesis-list"></div>
+            </div>
+            <div class="thesis-pane" id="thesis-editor">
+                <p class="thesis-note">Select a thesis or create one. Nothing here is loaded as real research.</p>
+            </div>
+        </div>
+    </div>
+
 </main>
 
 <!-- ── App Logic ── -->
 <script src="app.js"></script>
+<script src="thesis.js"></script>
 </body>
 </html>
