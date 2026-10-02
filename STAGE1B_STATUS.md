@@ -1,8 +1,8 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-10-02 (post-Stage-2D3 Git and cleanup)
+**Last updated:** 2026-10-02 (Stage 2E)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
-**Git:** local repo, branch `main` (baseline `7f9b987`; cleanup commit follows verification)
+**Git:** local repo, branch `main` (Stage 2E committed; `stage2c_review.py` comment may remain unstaged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
 
 Stage 1B chart/event/snapshot integrity work is delivered. This file is the concise status/backlog, not a full transcript. Pre-cleanup history: recovery ZIP (`Kutun-Terminal-main/STAGE1B_STATUS.md`, `PROJECT_CONTEXT.md`, `DATA_COVERAGE_AUDIT.md`, `EVENT_DATE_AUDIT.md`) and Git `7f9b987`.
@@ -21,7 +21,7 @@ Stage 1B chart/event/snapshot integrity work is delivered. This file is the conc
 | `equity_data_meta.json` | `DDB6EADB4E62D361E71B015ADFB0895F707907EAC5696645545DD655C8760104` | |
 | `macro_events.json` | `3FE05932ADDF387DB1241497C472066B384968EFDBD340FEAE39B12888B95CC1` | curated; 12 events |
 | `live_news.json` | `11170E8477084E6E48E943F5F67051E80C0297B0908D2C09A1FE36AC4BB65826` | stale |
-| `app.js` | `3735ED785CF1B9564D65921A9394B4645190BE4D7F18DF14BB04C1BD89016D40` | no frontend change this checkpoint |
+| `app.js` | `49200A7F7CC867FA88A687317611B8088FA335DCBFD66E3DF62C01F2B99010EE` | Stage 2E frontend |
 | `index.html` | `D408FE137280237F213C9FD42CB957E3B050A5FB25D335486FEA06A6FA799E33` | unchanged |
 
 Canonical historical commodity file: `evidence/commodities_data_pre_refresh_20260916.json` = `D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB`.
@@ -30,10 +30,34 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 
 ## Backlog (next work)
 
-1. Mixed-date tooltip repair (Chart.js index-mode hypothesis; never verified by real hover).
-2. Event-offset / event-methodology repair (invalid pre-event records between a searched-back baseline and the event may count toward forward offsets).
-3. First domino-thesis pilot.
-4. Unscheduled data: Lumber history vs `LBS`/`LBR`, Gold backup revisions, stale news, equity/news/event collector safety, dataset-fetch cache-busting.
+1. Event-offset / event-methodology repair (invalid pre-event records between a searched-back baseline and the event may count toward forward offsets).
+2. First domino-thesis pilot.
+3. Unscheduled data: Lumber history vs `LBS`/`LBR`, Gold backup revisions, stale news, equity/news/event collector safety.
+4. Live Chrome confirmation of Stage 2E (listed below). **NOT VERIFIED** — close-out named the checks but did not report pass, fail, or skip for any of them.
+
+---
+
+## Stage 2E (2026-10-02)
+
+Frontend only. Datasets/sidecars/`index.html` hashes unchanged vs the pre-task baseline recorded in the prior session.
+
+- `fetchDataset` uses `{ cache: 'no-store' }`. HTTP/parse/network error shapes unchanged. 304 is not treated as a successful body. Collectors are not invoked by serve/reload.
+- Snapshot (and event) master charts no longer use Chart.js `index` interaction. Tooltip items are matched by each point’s observation date (`tooltipItemsAtDate` / `tooltipFilterSameDate`). Mixed-date pairing by array index was reproduced in tests and rejected.
+- A percentage window with one usable observation returns `Single observation [date]; return unavailable.` (not a plotted 0.00% marker). Other selected series still render.
+
+**Tests:** `node --check app.js` and `node --check tests/test_event_analysis.js` exit 0. `node tests/test_data_status.js` 42/0. `node tests/test_event_analysis.js` 969/0. Reused at close-out: `app.js` and the two test files were unchanged since those runs. Suites are mock/callback tests, not visual hover.
+
+**Browser (user Chrome close-out; no pass/fail reported, so none recorded as passed):**
+
+| Check | Result |
+|-------|--------|
+| Gold / WTI / Lumber at 5Y and MAX | **NOT VERIFIED** |
+| Lumber-only explanation and recovery | **NOT VERIFIED** |
+| Tooltip dates | **NOT VERIFIED** |
+| Fukushima horizons | **NOT VERIFIED** |
+| Return to Latest Snapshot | **NOT VERIFIED** |
+
+No failure was reported. Agent browser automation earlier was interrupted and saw a cached pre-2E `app.js`; that is not user verification.
 
 ---
 

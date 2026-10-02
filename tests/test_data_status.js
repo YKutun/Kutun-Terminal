@@ -147,10 +147,11 @@ const {
     setSharedEventHorizon,
     syncTimeframeButtons,
     sharedEventState,
-    initTerminal
+    initTerminal,
+    fetchDataset
 } = sandbox;
 
-if (!buildCommodityStatus) {
+if (!buildCommodityStatus || !fetchDataset) {
     console.error("Failed to extract production functions from app.js.");
     process.exit(1);
 }
@@ -324,6 +325,36 @@ async function runTests() {
         const rValid = sliceByTimeframe(LABELS_SPANNING_5Y, PRICES_SPANNING_5Y, 'MAX', crValid, REF_DATE);
         assertEqual('valid range: labels exact', rValid.labels, ['2023-06-01', '2024-01-01']);
         assertEqual('valid range: prices exact', rValid.prices, [115, 120]);
+    }
+
+    section('fetchDataset cache policy and error states');
+    {
+        const fetchInit = vm.runInContext('DATASET_FETCH_INIT', sandbox);
+        assert('DATASET_FETCH_INIT.cache is no-store', fetchInit && fetchInit.cache === 'no-store');
+        const calls = [];
+        sandbox.fetch = async (url, opts) => {
+            calls.push({ url, cache: opts && opts.cache });
+            return { ok: true, status: 200, json: async () => ({ Gold: { labels: ['2020-01-02'], prices: [1] } }) };
+        };
+        const ok = await fetchDataset('commodities_data.json');
+        assert('successful fetch still returns { ok, data }', ok.ok === true && ok.data && ok.data.Gold);
+        assert('fetch was called with cache: no-store', calls.length === 1 && calls[0].cache === 'no-store');
+
+        sandbox.fetch = async () => ({ ok: false, status: 304 });
+        const notMod = await fetchDataset('commodities_data.json');
+        assert('HTTP 304 is not treated as success', notMod.ok === false && notMod.error === 'HTTP 304');
+
+        sandbox.fetch = async () => ({ ok: false, status: 404 });
+        const missing = await fetchDataset('commodities_data.json');
+        assert('HTTP 404 error state preserved', missing.ok === false && missing.error === 'HTTP 404');
+
+        sandbox.fetch = async () => ({ ok: true, json: async () => { throw new SyntaxError('bad'); } });
+        const parseErr = await fetchDataset('commodities_data.json');
+        assert('JSON parse error state preserved', parseErr.ok === false && parseErr.error === 'JSON parse error');
+
+        sandbox.fetch = async () => { throw new Error('network down'); };
+        const netErr = await fetchDataset('commodities_data.json');
+        assert('network error state preserved', netErr.ok === false && netErr.error === 'network down');
     }
 
     section('Malformed data handling (Loading isolation & harness safety)');

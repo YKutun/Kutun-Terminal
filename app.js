@@ -399,9 +399,14 @@ async function initTerminal() {
 // ── Low-level fetch helper ────────────────────────────────────
 // Returns { ok: true, data } or { ok: false, error: string }
 // Never throws.
+// cache: 'no-store' bypasses the HTTP cache so a normal reload reads the
+// files currently on disk. A 304 is not treated as stale or as success;
+// with no-store the browser should receive a body-bearing response.
+const DATASET_FETCH_INIT = { cache: 'no-store' };
+
 async function fetchDataset(url) {
     try {
-        const res = await fetch(url);
+        const res = await fetch(url, DATASET_FETCH_INIT);
         if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
         let data;
         try {
@@ -1282,10 +1287,17 @@ function buildMasterCheckboxes() {
 //   records (null/undefined/NaN/Infinity/numeric strings) are skipped, never coerced.
 //   The baseline must be strictly positive (same rule as computePriceReturn): a zero or
 //   negative first valid price makes every percentage unavailable - no later price is
-//   substituted. Invalid points become null gaps. Returns
-//   { ok, reason, pct: (number|null)[], baselineIdx, baselinePrice }; pct has the same length as
-//   `prices` and is all-null when ok is false (unavailable, never a flat 0% line).
-function computeSnapshotPercentSeries(prices) {
+//   substituted. A window with only one usable (valid) observation cannot produce a
+//   measured return — that is disclosed, never plotted as 0.00%. Invalid points become
+//   null gaps. Returns { ok, reason, pct: (number|null)[], baselineIdx, baselinePrice };
+//   pct has the same length as `prices` and is all-null when ok is false (unavailable,
+//   never a flat 0% line). Optional `labels` supplies the observation date in the reason.
+function singleObservationUnavailableReason(date) {
+    const d = date != null && date !== '' ? String(date) : '';
+    return d ? `Single observation ${d}; return unavailable.` : 'Single observation; return unavailable.';
+}
+
+function computeSnapshotPercentSeries(prices, labels) {
     if (!Array.isArray(prices) || prices.length === 0) {
         return { ok: false, reason: 'no observations', pct: [], baselineIdx: -1, baselinePrice: null };
     }
@@ -1299,6 +1311,12 @@ function computeSnapshotPercentSeries(prices) {
     if (!basis.ok) {
         return { ok: false, reason: basis.reason, pct: allNull(), baselineIdx, baselinePrice };
     }
+    let usable = 0;
+    for (let i = 0; i < prices.length; i++) if (isValidPrice(prices[i])) usable++;
+    if (usable === 1) {
+        const date = Array.isArray(labels) && labels[baselineIdx] != null ? labels[baselineIdx] : '';
+        return { ok: false, reason: singleObservationUnavailableReason(date), pct: allNull(), baselineIdx, baselinePrice };
+    }
     const pct = prices.map(p => {
         const r = computePriceReturn(baselinePrice, p);
         // `+ 0` turns a rounded -0 into 0 so a true unchanged price reads +0.00%
@@ -1311,6 +1329,70 @@ function computeSnapshotPercentSeries(prices) {
 // just the values). Unavailable series come back as all-null, not 0%.
 function toPercentChange(prices) {
     return computeSnapshotPercentSeries(prices).pct;
+}
+
+// Chart.js index mode pairs dataset[i][dataIndex] across instruments. Sparse
+// {x,y} series of different lengths then mix dates. Hover matching is by each
+// point's own observation date (raw.x, else axis label / labels[dataIndex]).
+const SNAPSHOT_CHART_INTERACTION = { mode: 'nearest', axis: 'x', intersect: false };
+
+function observationDateOf(item, labels) {
+    if (!item) return '';
+    const raw = Object.prototype.hasOwnProperty.call(item, 'raw') ? item.raw : item;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && raw.x != null && raw.x !== '') {
+        return String(raw.x);
+    }
+    if (item.label != null && item.label !== '') return String(item.label);
+    const idx = item.dataIndex;
+    if (Array.isArray(labels) && Number.isInteger(idx) && labels[idx] != null) return String(labels[idx]);
+    return '';
+}
+
+function tooltipItemObservationY(item) {
+    if (item && item.parsed && Object.prototype.hasOwnProperty.call(item.parsed, 'y')) return item.parsed.y;
+    const raw = item && Object.prototype.hasOwnProperty.call(item, 'raw') ? item.raw : item;
+    if (raw && typeof raw === 'object' && !Array.isArray(raw) && Object.prototype.hasOwnProperty.call(raw, 'y')) return raw.y;
+    return raw;
+}
+
+function tooltipItemHasObservation(item) {
+    const y = tooltipItemObservationY(item);
+    if (isValidPrice(y)) return true;
+    const date = observationDateOf(item);
+    const obs = item && item.dataset && item.dataset.kutunObs;
+    return !!(obs && obs[date] === 'invalid');
+}
+
+function tooltipFilterSameDate(item, _index, items) {
+    const anchor = (items && items.length) ? items[0] : item;
+    const hovered = observationDateOf(anchor) || (item && item.label != null ? String(item.label) : '');
+    if (!hovered || observationDateOf(item) !== hovered) return false;
+    return tooltipItemHasObservation(item);
+}
+
+// Walks each dataset for the point whose observation date is `date`. Never
+// uses a shared array index to pair instruments. Missing observations omitted.
+function tooltipItemsAtDate(chartData, date) {
+    const want = String(date);
+    const labels = (chartData && chartData.labels) || [];
+    const out = [];
+    ((chartData && chartData.datasets) || []).forEach((ds, datasetIndex) => {
+        const data = ds.data || [];
+        for (let i = 0; i < data.length; i++) {
+            const item = {
+                raw: data[i],
+                dataIndex: i,
+                label: labels[i] != null ? String(labels[i]) : '',
+                dataset: ds,
+                parsed: { y: (data[i] && typeof data[i] === 'object' && !Array.isArray(data[i]) && 'y' in data[i]) ? data[i].y : data[i] }
+            };
+            if (observationDateOf(item, labels) !== want) continue;
+            if (!tooltipFilterSameDate(Object.assign({}, item, { label: want }))) continue;
+            out.push({ datasetIndex, dataIndex: i, date: want, y: tooltipItemObservationY(item), label: ds.label });
+            break;
+        }
+    });
+    return out;
 }
 
 function updateMasterChart() {
@@ -1469,16 +1551,17 @@ function updateMasterChart() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
+                interaction: SNAPSHOT_CHART_INTERACTION,
                 plugins: {
                     legend: {
                         display: true,
                         labels: { color: '#aaa', font: { family: 'Roboto Mono', size: 11 }, boxWidth: 12 }
                     },
                     tooltip: {
+                        filter: tooltipFilterSameDate,
                         callbacks: {
                             title: (items) => {
-                                const date = items[0]?.label || '';
+                                const date = observationDateOf(items[0]) || items[0]?.label || '';
                                 if (baselineDateSet.has(date)) {
                                     return `${date}  ← PRE-EVENT BASELINE (Normalized to 0.00%)`;
                                 }
@@ -1495,7 +1578,7 @@ function updateMasterChart() {
                                 const cleanName = rawLabel.replace(/ \[(Incomplete|Year-end unverified)\]$/, '').replace(/ \(Excluded: .*\)$/, '');
                                 const pct = ctx.parsed.y;
                                 if (pct === null || pct === undefined) return `${rawLabel}: no observation`;
-                                const date = ctx.label;
+                                const date = observationDateOf(ctx) || ctx.label;
                                 const raw = masterRawPrices[cleanName]?.[date];
                                 const rawStr = isValidPrice(raw) ? `  (${fmtUsd(raw)})` : '';
                                 const sign = pct >= 0 ? '+' : '';
@@ -1584,7 +1667,7 @@ function updateMasterChart() {
                 rd.datePriceMap[d] = rd.prices[idx];
                 rd.obs[d] = isValidPrice(rd.prices[idx]) ? 'valid' : 'invalid';
             });
-            rd.pctResult = computeSnapshotPercentSeries(rd.prices);
+            rd.pctResult = computeSnapshotPercentSeries(rd.prices, rd.labels);
         });
 
         // Shared x axis = sorted union of the usable series' actual dates. Dates a series does
@@ -1676,23 +1759,24 @@ function updateMasterChart() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
+                interaction: SNAPSHOT_CHART_INTERACTION,
                 plugins: {
                     legend: {
                         display: true,
                         labels: { color: '#aaa', font: { family: 'Roboto Mono', size: 11 }, boxWidth: 12 }
                     },
                     tooltip: {
+                        filter: tooltipFilterSameDate,
                         callbacks: {
                             title: (items) => {
-                                const date = items[0]?.label || '';
+                                const date = observationDateOf(items[0]) || items[0]?.label || '';
                                 const who = baselineMarkers[date];
                                 return who ? `${date}  ← normalisation baseline (0.00%) of ${who.join(', ')}` : date;
                             },
                             label: ctx => {
                                 const name = ctx.dataset.label;
                                 const pct = ctx.parsed.y;
-                                const date = ctx.label;
+                                const date = observationDateOf(ctx) || ctx.label;
                                 if (!isValidPrice(pct)) {
                                     const st = ctx.dataset.kutunObs ? ctx.dataset.kutunObs[date] : null;
                                     if (st === 'invalid') return `${name}: no data (invalid price on ${date})`;

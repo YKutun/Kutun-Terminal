@@ -10,9 +10,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated post-Stage-2D3 Git/cleanup)
+## CURRENT STATE (authoritative — read this first; updated Stage 2E)
 
-**Current stage:** Stage 2D3 (sector promotion) is complete. This checkpoint added local Git history, one verified recovery ZIP, and removed redundant archive/staging copies from the active tree.
+**Current stage:** Stage 2E (frontend data loading and chart inspection integrity) is complete in code and JavaScript tests (42/0, 969/0). User close-out did not report pass/fail for the listed Chrome checks; those remain **NOT VERIFIED**. Hard-reload `app.js` before judging the UI.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -24,7 +24,7 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 - Commodities: 13 series end 2026-09-30 (promoted Stage 2C2, SHA-256 `5C255BB2...2DA3`); sidecar `commodities_data_meta.json` (`1DE04958...3FFB`). Lumber is still a single 2023-04-10 record (380.6). Gold backup-vs-production revisions (1,389 dates 2020-05-29..2026-03-13) are unresolved. Canonical historical file: `evidence/commodities_data_pre_refresh_20260916.json` (SHA-256 `D1BEDA34...62EB`; source `_pre_refresh_20260916_214324`).
 - Sectors: production `sector_historical.json` replaced in Stage 2D3 (SHA-256 `EEA98904...3345`; sidecar `8C64BFA1...36CB`, `py sector_tracker.py --output-dir . --verify` = consistent). 11 ETFs; nine run 2005-01-03 to 2026-10-01; XLRE from 2015-10-08; XLC from 2018-06-19. Values are provider `Close` (`auto_adjust=False`): **price returns that exclude distributions**, not total returns. The 2026-10-01 observation is provider-reported; session completeness and provider corporate-action treatment are unverified. Events before an ETF's listing no longer show invented XLRE/XLC returns.
 - Equities, news and events: unchanged since earlier stages. News is stale (latest pub 2026-03-15).
-- A browser that cached an old JSON file keeps showing it until a hard reload (plain `fetch`; cache-busting is an open item).
+- Runtime JSON is fetched with `cache: 'no-store'` (Stage 2E). Serving/reloading still does not run collectors. A browser that has cached **`app.js`** can still show old frontend behaviour until a hard reload.
 
 **How to start:** double-click `start-terminal.cmd`, or from the project root run `py -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. Stop with Ctrl+C. Serving does **not** refresh data.
 
@@ -40,12 +40,11 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 | Step | Status |
 |------|--------|
-| Chart/event/snapshot integrity (D1–D8), 2A diagnosis, 2B–2C commodities, 2D sectors | Done |
-| Git setup and project cleanup | **This checkpoint** |
-| Mixed-date tooltip repair | Next remaining product work |
-| Event-offset / event-methodology repair | After tooltip |
-| First domino-thesis pilot | After the two repairs |
-| Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety, dataset-fetch cache-busting | Not scheduled |
+| Chart/event/snapshot integrity (D1–D8), 2A diagnosis, 2B–2C commodities, 2D sectors, Git/cleanup | Done |
+| Frontend fetch cache, date-associated tooltips, single-observation disclosure | **Stage 2E (this checkpoint)** — JS tests only; live browser **NOT VERIFIED** |
+| Event-offset / event-methodology repair | Next remaining product work |
+| First domino-thesis pilot | After event-offset |
+| Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
 | Later product work (energy deep-dive, news, map, journal, paper portfolio) | Not started; see Product Direction |
 
 ---

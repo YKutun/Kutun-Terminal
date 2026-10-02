@@ -315,13 +315,15 @@ async function loadApp(opts = {}) {
     const timers = [];
     let timerSeq = 0;
     const timerErrors = [];
+    const fetchLog = [];
     const sandbox = {
         document: doc,
         window: { addEventListener() {} },
         Chart,
         Date: FixedDate,
         console: { log() {}, warn() {}, error() {} },
-        fetch: async (url) => {
+        fetch: async (url, opts) => {
+            fetchLog.push({ url: String(url), cache: opts && opts.cache });
             const key = String(url);
             if (!Object.prototype.hasOwnProperty.call(fixtures, key)) return { ok: false, status: 404 };
             const data = structuredClone(fixtures[key]); // keeps Infinity/NaN/undefined for bad-data fixtures
@@ -391,7 +393,8 @@ async function loadApp(opts = {}) {
         },
         activeIds: cls => doc.querySelectorAll(`.${cls}`).filter(e => e._classes.has('active')).map(e => e.id),
         text: id => textOf(doc.getElementById(id)),
-        panelHtml: () => doc.getElementById('impact-metrics-container')._html
+        panelHtml: () => doc.getElementById('impact-metrics-container')._html,
+        fetchLog
     };
     createdApps.push(app);
     return app;
@@ -1718,6 +1721,15 @@ section('16a. toPercentChange / computeSnapshotPercentSeries: validity and unava
     const mixed = pc([100, NaN, Infinity, -Infinity, 'x', null, 105]);
     check('no output value is NaN or infinite', mixed.every(v => v === null || Number.isFinite(v)));
     eq('same formula as the event path: computePriceReturn(100, 105)', [plain(pc([100, 105]))[1], app.fn('computePriceReturn')(100, 105).pct], [5, 5]);
+
+    const one = detail([380.6], ['2023-04-10']);
+    check('single usable observation is unavailable with the exact disclosure, not a 0% return',
+        one.ok === false && one.reason === 'Single observation 2023-04-10; return unavailable.' && one.pct.length === 1 && one.pct[0] === null && one.baselineIdx === 0);
+    eq('single observation toPercentChange is all-null (not a measured 0.00%)', plain(pc([380.6])), [null]);
+    const oneGap = detail([null, 380.6, NaN], ['2015-01-01', '2015-03-15', '2015-03-16']);
+    check('one usable price among invalids is still a single observation at that date',
+        oneGap.ok === false && oneGap.reason === 'Single observation 2015-03-15; return unavailable.' && oneGap.pct.every(v => v === null) && oneGap.baselineIdx === 1);
+    eq('two valid prices remain a measured series (real 0 at the baseline)', plain(detail([100, 105], ['2015-01-01', '2015-01-02']).pct), [0, 5]);
 });
 
 section('16b. Latest Snapshot sector and commodity trailing returns (boot path)', async () => {
@@ -2376,6 +2388,139 @@ section('18. Sector price-definition disclosure and unavailable pre-listing ETFs
     eq('event -> snapshot: disclosure still present exactly once', notes('sector-price-definition-note').map(n => n.textContent), [NOTE]);
     eq('event -> snapshot: no stale unavailable-event line', notes('sector-unavailable-note').length, 0);
     check('event -> snapshot: panel is the trailing-returns view with both rows', textOf(panel()).includes('TRAILING PRICE RETURNS') && !textOf(panel()).includes('RETROSPECTIVE') && textOf(panel()).includes('REAL ESTATE (XLRE)'));
+});
+
+section('19. Stage 2E: fetch cache, tooltip date association, single-observation disclosure', async () => {
+    const app = await mbApp({ Gold: mbSeries(), 'WTI Crude': mbSeries() });
+    const policyCache = app.run('DATASET_FETCH_INIT.cache');
+    eq('dataset fetch uses cache: no-store (does not rely on HTTP 304)', policyCache, 'no-store');
+    check('boot fetch of every runtime JSON used no-store',
+        app.fetchLog.length >= 5 && app.fetchLog.every(c => c.cache === 'no-store'));
+    eq('runtime JSON URLs are the saved files (no collector invocation)',
+        app.fetchLog.map(c => c.url).sort(),
+        ['commodities_data.json', 'equity_data.json', 'live_news.json', 'macro_events.json', 'sector_historical.json']);
+
+    const fd = app.fn('fetchDataset');
+    app.ctx.fetch = async () => ({ ok: false, status: 304 });
+    const notMod = await fd('commodities_data.json');
+    check('HTTP 304 is not treated as a successful body (ok is false; not assumed stale-or-fresh)',
+        notMod.ok === false && notMod.error === 'HTTP 304');
+    app.ctx.fetch = async () => ({ ok: false, status: 500 });
+    const httpErr = await fd('commodities_data.json');
+    eq('HTTP error state is preserved', httpErr, { ok: false, error: 'HTTP 500' });
+    app.ctx.fetch = async () => ({ ok: true, status: 200, json: async () => { throw new Error('bad json'); } });
+    const parseErr = await fd('commodities_data.json');
+    eq('JSON parse error state is preserved', parseErr, { ok: false, error: 'JSON parse error' });
+    app.ctx.fetch = async () => { throw new Error('failed to fetch'); };
+    const netErr = await fd('commodities_data.json');
+    eq('network error state is preserved', netErr, { ok: false, error: 'failed to fetch' });
+
+    // Sparse Gold / Silver / Copper: index 0 is a different date on each plottable series.
+    // Lumber is a single usable observation in the window (percentage comparison unavailable).
+    const SIL = { labels: MB_DATES.filter((_, i) => i >= 10 && i % 2 === 0), prices: MB_DATES.map((_, i) => 200 + i).filter((_, i) => i >= 10 && i % 2 === 0) };
+    const COP = { labels: ['2015-01-03', '2015-01-05', '2015-01-06'], prices: [10, 11, 12] };
+    const LUM_DATE = '2015-03-15';
+    const mix = await mbApp({
+        Gold: mbSeries(),
+        'WTI Crude': mbSeries(p => { p.forEach((_, i) => { p[i] = 50 + i; }); }),
+        Silver: SIL,
+        Copper: COP,
+        Lumber: { labels: [LUM_DATE], prices: [380.6] }
+    });
+    mix.setChecked(['Gold', 'WTI Crude', 'Silver', 'Copper', 'Lumber']);
+    mix.run('updateMasterChart()');
+    const mc = mix.liveChart('master-canvas');
+    const ixMode = mix.run('SNAPSHOT_CHART_INTERACTION.mode');
+    const ixAxis = mix.run('SNAPSHOT_CHART_INTERACTION.axis');
+    check('snapshot chart does not use index interaction (that pairs unlike dates by array index)',
+        ixMode !== 'index' && mc.config.options.interaction.mode !== 'index' && ixAxis === 'x');
+    check('tooltip filter is the production same-date helper',
+        mc.config.options.plugins.tooltip.filter === mix.fn('tooltipFilterSameDate'));
+
+    const gold = masterDs(mix, 'Gold');
+    const sil = masterDs(mix, 'Silver');
+    const cop = masterDs(mix, 'Copper');
+    const lum = masterDs(mix, 'Lumber');
+    const index0Dates = [gold.data[0].x, sil.data[0].x, cop.data[0].x];
+    check('reproduced: array-index 0 is a different observation date on Gold, Silver and Copper',
+        index0Dates[0] !== index0Dates[1] && index0Dates[1] !== index0Dates[2] && index0Dates[0] !== index0Dates[2]);
+
+    const atDate = mix.fn('tooltipItemsAtDate');
+    const goldDate = gold.data[0].x;
+    const goldItems = atDate(mc.config.data, goldDate);
+    check('tooltip at Gold\'s first date includes Gold (and WTI on that calendar) but not Silver/Copper index-0 values',
+        goldItems.every(it => it.date === goldDate) &&
+        goldItems.some(it => it.label === 'Gold' && it.y === 0) &&
+        !goldItems.some(it => it.label === 'Silver' || it.label === 'Copper' || /^Lumber/.test(it.label)));
+    const silDate = SIL.labels[1];
+    const silItems = atDate(mc.config.data, silDate);
+    const silPt = sil.data.find(p => p.x === silDate);
+    const goldAtSilIdx = gold.data[sil.data.findIndex(p => p.x === silDate)];
+    check('Silver\'s array index would have mixed Gold\'s date if associated by index',
+        goldAtSilIdx && goldAtSilIdx.x !== silDate);
+    check('tooltip at a Silver date uses Silver\'s own y on Silver\'s date (not Gold at that array index)',
+        silItems.some(it => it.label === 'Silver' && it.y === silPt.y && it.date === silDate) &&
+        silItems.every(it => it.date === silDate) &&
+        !silItems.some(it => /^Lumber/.test(it.label)));
+    const copItems = atDate(mc.config.data, '2015-01-03');
+    check('tooltip at Copper\'s Saturday includes Copper only (Gold has no session that date)',
+        copItems.length === 1 && copItems[0].label === 'Copper' && copItems[0].y === 0 && copItems[0].date === '2015-01-03');
+
+    const lumItems = atDate(mc.config.data, LUM_DATE);
+    check('Lumber\'s date is omitted from the percentage tooltip (single observation, not a 0.00% marker)',
+        !lumItems.some(it => /^Lumber/.test(it.label)));
+    check('Lumber stays selectable and is disclosed as single-observation unavailable',
+        lum && lum.label === `Lumber (N/A: Single observation ${LUM_DATE}; return unavailable.)` && lum.data.every(p => p.y === null));
+    check('no plotted Lumber point is a 0.00% return marker',
+        !lum.data.some(p => p.y === 0));
+    check('Gold and WTI still render next to unavailable Lumber',
+        gold.data.some(p => p.y === 0) && masterDs(mix, 'WTI Crude').data.some(p => p.y === 0));
+
+    const cb = mc.config.options.plugins.tooltip.callbacks;
+    const tGold = cb.label({ dataset: gold, parsed: { y: gold.data[0].y }, label: goldDate, raw: gold.data[0] });
+    check('callback at Gold\'s date names Gold and Gold\'s own price (not Silver\'s)',
+        tGold.startsWith('Gold:') && tGold.includes('price return') && tGold.includes('$100.00') && !tGold.includes('Silver'));
+    const filter = mix.fn('tooltipFilterSameDate');
+    const mixedBundle = [
+        { label: goldDate, raw: gold.data[0], parsed: { y: gold.data[0].y }, dataset: gold, dataIndex: 0 },
+        { label: goldDate, raw: sil.data[0], parsed: { y: sil.data[0].y }, dataset: sil, dataIndex: 0 }
+    ];
+    check('filter drops the index-paired Silver point whose observation date is not the hovered date',
+        filter(mixedBundle[0], 0, mixedBundle) === true && filter(mixedBundle[1], 1, mixedBundle) === false);
+
+    const ctx = ctxText(mix, 'master-snapshot-context');
+    check('context names Lumber with the single-observation phrase',
+        ctx.includes(`Unavailable: Lumber (Single observation ${LUM_DATE}; return unavailable.`));
+
+    mix.click('master-tf-MAX');
+    const lumMax = masterDs(mix, 'Lumber');
+    check('MAX window: Lumber remains single-observation unavailable; Gold and WTI still plot',
+        lumMax.label === `Lumber (N/A: Single observation ${LUM_DATE}; return unavailable.)` &&
+        masterDs(mix, 'Gold').data.some(p => typeof p.y === 'number') &&
+        masterDs(mix, 'WTI Crude').data.some(p => typeof p.y === 'number'));
+
+    mix.click('master-tf-5Y');
+    check('5Y window: same Lumber disclosure; Silver still plotted',
+        masterDs(mix, 'Lumber').label.includes('Single observation 2015-03-15; return unavailable.') &&
+        masterDs(mix, 'Silver').data.length === SIL.labels.length);
+
+    const emptyWin = await mbApp({
+        Gold: mbSeries(),
+        Lumber: { labels: ['2009-01-02'], prices: [10] }
+    });
+    emptyWin.setChecked(['Gold', 'Lumber']);
+    emptyWin.run('updateMasterChart()');
+    check('observation before the window is "no data in period", not a 0.00% return',
+        masterDs(emptyWin, 'Lumber').label === 'Lumber (no data in period)' &&
+        masterDs(emptyWin, 'Gold').data.some(p => p.y === 0));
+
+    const onlyLum = await mbApp({ Lumber: { labels: [LUM_DATE], prices: [380.6] } });
+    onlyLum.setChecked(['Lumber']);
+    onlyLum.run('updateMasterChart()');
+    const msg = onlyLum.byId('master-canvas-wrap').querySelector('.chart-no-data-msg');
+    check('Lumber-only window explains the unavailable return and stays selectable',
+        !!msg && /Single observation 2015-03-15; return unavailable/.test(msg.textContent) &&
+        onlyLum.doc.checked.includes('Lumber'));
 });
 
 // ============================================================
