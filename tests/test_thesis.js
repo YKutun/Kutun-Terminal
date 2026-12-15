@@ -253,6 +253,63 @@ section('case notes stay separate from thesis storage');
     assert('a later case note keeps the earlier one', both.ok && both.entries.length === 2 && both.entries[0].id === 'case-note-1');
 }
 
+section('version history and older backups');
+{
+    const storage = memoryStorage(null);
+    const sample = T.sampleProducerThesis(ISO, 'thesis-sample');
+    const first = T.commitSave([], sample, storage, ISO);
+    assert('first save records one baseline', first.ok && first.open.revisions.length === 1 && first.open.revisions[0].summary === 'Baseline');
+    const edited = JSON.parse(JSON.stringify(first.open));
+    edited.drivers[0].assumption = 'Commodity move is larger';
+    const second = T.commitSave(first.saved, edited, storage, ISO2, 'Driver edit');
+    assert('a driver edit records a second revision', second.ok && second.open.revisions.length === 2 && second.open.revisions[0].id !== second.open.revisions[1].id);
+    const prior = T.readRevision(second.open, second.open.revisions[0].id);
+    const changes = T.compareThesis(second.open, prior);
+    assert('compare names the changed driver', changes.some(row => row.field.indexOf('assumption') >= 0 && row.after === 'Commodity move is larger'));
+    const journaled = JSON.parse(JSON.stringify(second.open));
+    journaled.journal.push(Object.assign(T.emptyJournalEntry('2026-10-03T00:00:00.000Z', 'j-1'), { observationDate: '2026-10-03', changed: 'Journal only' }));
+    const third = T.commitSave(second.saved, journaled, storage, '2026-10-03T00:00:00.000Z');
+    assert('a journal-only save does not add a revision', third.ok && third.open.revisions.length === 2 && third.open.journal.length === 1);
+    const viewed = T.readRevision(third.open, third.open.revisions[0].id);
+    viewed.drivers[0].assumption = 'mutated history';
+    assert('reading history does not change the current thesis', third.open.drivers[0].assumption === 'Commodity move is larger');
+    const legacy = {
+        schema: 1,
+        kind: 'kutun-theses',
+        theses: [{
+            id: 'thesis-old',
+            createdAt: ISO,
+            updatedAt: ISO,
+            title: 'Older backup',
+            status: 'draft',
+            development: '', geography: '', industryExposure: '', beneficiaries: '', adverselyAffected: '',
+            timing: '', catalysts: '', marketExpectations: '', supportConditions: '', invalidateConditions: '',
+            nextReviewDate: '',
+            links: [{ effect: 'Old effect', mechanism: 'Old mechanism' }],
+            evidence: [{ kind: 'assumption', text: 'Old assumption', sourceUrl: '', sourceDate: '', note: '' }],
+            counterevidence: [{ kind: 'assumption', text: '', sourceUrl: '', sourceDate: '', note: '' }],
+            example: false
+        }]
+    };
+    const parsed = T.parseDocument(JSON.stringify(legacy));
+    assert('an older backup without revisions still loads', parsed.ok && parsed.theses[0].revisions.length === 0 && parsed.theses[0].title === 'Older backup');
+    const migrated = T.commitSave([], parsed.theses[0], memoryStorage(null), ISO2);
+    assert('the first save of an older record is a baseline, not a fabricated past', migrated.ok && migrated.open.revisions.length === 1 && migrated.open.revisions[0].savedAt === ISO2);
+    const packed = T.exportDocument(third.saved, ISO2);
+    const restored = T.applyImport([], packed.text, 'skip');
+    assert('backup keeps both revisions', restored.ok && restored.theses[0].revisions.length === 2);
+    const quiet = T.thesisMarkdown(third.open, {});
+    assert('public markdown omits revision text and the journal line', quiet.indexOf('Revision text is omitted') >= 0 && quiet.indexOf('Journal only') < 0);
+}
+
+section('explicit downloads');
+{
+    const button = { getAttribute: function (name) { return name === 'data-explicit-download' ? 'markdown' : ''; } };
+    assert('an untrusted click does not start a markdown download', T.mayStartDownload({ type: 'click', isTrusted: false, currentTarget: button }, 'markdown') === false);
+    assert('a trusted click on Download Markdown can start a download', T.mayStartDownload({ type: 'click', isTrusted: true, currentTarget: button }, 'markdown') === true);
+    assert('a navigation event cannot start a download', T.mayStartDownload({ type: 'load', isTrusted: true, currentTarget: button }, 'markdown') === false);
+}
+
 console.log('\n' + '─'.repeat(50));
 console.log('Results: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

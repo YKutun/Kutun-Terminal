@@ -61,10 +61,120 @@
             supportConditions: '',
             invalidateConditions: '',
             nextReviewDate: '',
+            ticker: '',
+            drivers: defaultDrivers(),
+            revisions: [],
             journal: [],
             holding: null,
             example: false
         };
+    }
+
+    var DRIVER_STEPS = [
+        ['development', 'Development'],
+        ['operating', 'Operating driver'],
+        ['financial', 'Financial impact'],
+        ['valuation', 'Valuation or market expectations'],
+        ['price', 'Price implication']
+    ];
+
+    function emptyDriver(step, branch) {
+        return {
+            id: step + '-' + (branch || 'main'),
+            step: step,
+            branch: branch || 'main',
+            evidence: '',
+            observationDate: '',
+            assumption: '',
+            metric: '',
+            direction: '',
+            timing: '',
+            invalidation: '',
+            inputState: 'missing'
+        };
+    }
+
+    function defaultDrivers() {
+        return DRIVER_STEPS.map(function (pair) { return emptyDriver(pair[0], 'main'); });
+    }
+
+    function revisionBody(thesis) {
+        var snap = clone(thesis);
+        delete snap.revisions;
+        delete snap.journal;
+        delete snap.updatedAt;
+        return snap;
+    }
+
+    function attachRevision(thesis, iso, summary) {
+        var n = clone(thesis);
+        if (!Array.isArray(n.revisions)) n.revisions = [];
+        var body = revisionBody(n);
+        var encoded = JSON.stringify(body);
+        var last = n.revisions[n.revisions.length - 1];
+        if (last && JSON.stringify(last.snapshot) === encoded) return n;
+        n.revisions = n.revisions.concat([{
+            id: createId().replace(/^thesis-/, 'rev-'),
+            savedAt: iso,
+            summary: summary || (n.revisions.length ? 'Saved edit' : 'Baseline'),
+            snapshot: body
+        }]);
+        return n;
+    }
+
+    function readRevision(thesis, id) {
+        var rev = (thesis && thesis.revisions || []).filter(function (row) { return row.id === id; })[0];
+        return rev ? clone(rev.snapshot) : null;
+    }
+
+    function compareThesis(current, prior) {
+        var fields = ['title', 'ticker', 'status', 'development', 'geography', 'industryExposure', 'timing', 'catalysts', 'marketExpectations', 'supportConditions', 'invalidateConditions', 'nextReviewDate'];
+        var changes = [];
+        fields.forEach(function (key) {
+            var a = current && current[key] != null ? String(current[key]) : '';
+            var b = prior && prior[key] != null ? String(prior[key]) : '';
+            if (a !== b) changes.push({ field: key, before: b, after: a });
+        });
+        var byId = {};
+        (prior && prior.drivers || []).forEach(function (d) { if (d && d.id) byId[d.id] = d; });
+        (current && current.drivers || []).forEach(function (d) {
+            if (!d || !d.id) return;
+            var old = byId[d.id] || {};
+            ['evidence', 'observationDate', 'assumption', 'metric', 'direction', 'timing', 'invalidation', 'inputState'].forEach(function (key) {
+                var a = d[key] != null ? String(d[key]) : '';
+                var b = old[key] != null ? String(old[key]) : '';
+                if (a !== b) changes.push({ field: 'driver ' + d.id + ' ' + key, before: b, after: a });
+            });
+        });
+        return changes;
+    }
+
+    function mayStartDownload(event, kind) {
+        if (!event || event.type !== 'click') return false;
+        if (event.isTrusted === false) return false;
+        var node = event.currentTarget;
+        if (!node || typeof node.getAttribute !== 'function') return false;
+        return node.getAttribute('data-explicit-download') === (kind || 'markdown');
+    }
+
+    function sampleProducerThesis(iso, id) {
+        var t = blankThesis(iso, id);
+        t.example = true;
+        t.title = 'Sample preview: commodity price and a producer';
+        t.ticker = 'SAMPLE';
+        t.development = 'A higher commodity price reaches the producer, with an offsetting hedge or cost.';
+        t.timing = 'Qualitative illustration, not a forecast.';
+        t.invalidateConditions = 'The cash-flow link fails if realized prices do not move with the commodity, or if the hedge fully offsets the move.';
+        t.marketExpectations = 'Not a statement that the move is priced in. Market expectations are unknown in this sample.';
+        t.drivers = [
+            { id: 'development-main', step: 'development', branch: 'main', evidence: 'Illustrative commodity move. Not a market fact.', observationDate: '2026-12-01', assumption: '', metric: 'commodity price', direction: 'up', timing: 'near term', invalidation: 'The quoted commodity does not move.', inputState: 'assumption' },
+            { id: 'operating-main', step: 'operating', branch: 'main', evidence: '', observationDate: '', assumption: 'Realized price moves with the commodity.', metric: 'realized price', direction: 'up', timing: 'same quarter', invalidation: 'Contracts fix the realized price.', inputState: 'assumption' },
+            { id: 'financial-main', step: 'financial', branch: 'main', evidence: '', observationDate: '', assumption: 'Cash flow rises if realized price rises and volumes hold.', metric: 'cash flow', direction: 'up', timing: 'same quarter', invalidation: 'Volumes or costs offset the price.', inputState: 'assumption' },
+            { id: 'valuation-main', step: 'valuation', branch: 'main', evidence: '', observationDate: '', assumption: '', metric: 'valuation multiple', direction: 'unclear', timing: 'unknown', invalidation: 'No multiple is asserted.', inputState: 'missing' },
+            { id: 'price-main', step: 'price', branch: 'main', evidence: '', observationDate: '', assumption: 'Direction is not a target and is not a claim the move is priced in.', metric: 'price implication', direction: 'unclear', timing: 'unknown', invalidation: 'No price effect is assigned without evidence.', inputState: 'missing' },
+            { id: 'financial-offset', step: 'financial', branch: 'offset', evidence: '', observationDate: '', assumption: 'A hedge or higher cost can offset the commodity move.', metric: 'hedge or cost', direction: 'down', timing: 'same quarter', invalidation: 'The hedge does not cover the volume.', inputState: 'assumption' }
+        ];
+        return t;
     }
 
     function emptyJournalEntry(iso, id) {
@@ -221,7 +331,46 @@
         if (!Array.isArray(n.journal)) n.journal = [];
         n.journal = sortJournal(n.journal);
         if (n.holding == null) n.holding = null;
+        if (typeof n.ticker !== 'string') n.ticker = '';
+        if (!Array.isArray(n.drivers) || !n.drivers.length) n.drivers = defaultDrivers();
+        if (!Array.isArray(n.revisions)) n.revisions = [];
         return n;
+    }
+
+    function validateDriver(d, path, errors) {
+        if (!d || typeof d !== 'object' || Array.isArray(d)) {
+            errors.push(path + ' must be an object');
+            return;
+        }
+        if (typeof d.id !== 'string' || !d.id.trim()) errors.push(path + '.id is required');
+        if (['development', 'operating', 'financial', 'valuation', 'price'].indexOf(d.step) < 0) errors.push(path + '.step is not a pricing step');
+        if (['main', 'offset'].indexOf(d.branch) < 0) errors.push(path + '.branch must be main or offset');
+        ['evidence', 'assumption', 'metric', 'timing', 'invalidation'].forEach(function (k) {
+            asString(d[k] == null ? '' : d[k], errors, path + '.' + k);
+        });
+        if (d.observationDate && !/^\d{4}-\d{2}-\d{2}$/.test(d.observationDate)) errors.push(path + '.observationDate must be empty or YYYY-MM-DD');
+        if (typeof d.observationDate !== 'string') errors.push(path + '.observationDate must be a string');
+        if (['', 'up', 'down', 'unclear'].indexOf(d.direction) < 0) errors.push(path + '.direction is invalid');
+        if (['observation', 'assumption', 'missing'].indexOf(d.inputState) < 0) errors.push(path + '.inputState is invalid');
+    }
+
+    function validateRevision(rev, path, errors) {
+        if (!rev || typeof rev !== 'object' || Array.isArray(rev)) {
+            errors.push(path + ' must be an object');
+            return;
+        }
+        if (typeof rev.id !== 'string' || !rev.id.trim()) errors.push(path + '.id is required');
+        if (!isIsoDate(rev.savedAt)) errors.push(path + '.savedAt must be an ISO timestamp');
+        asString(rev.summary == null ? '' : rev.summary, errors, path + '.summary');
+        if (!rev.snapshot || typeof rev.snapshot !== 'object') errors.push(path + '.snapshot is required');
+        else {
+            var snap = clone(rev.snapshot);
+            delete snap.revisions;
+            if (!snap.updatedAt) snap.updatedAt = rev.savedAt;
+            if (!Array.isArray(snap.journal)) snap.journal = [];
+            var check = validateThesis(snap);
+            check.errors.forEach(function (e) { errors.push(path + '.snapshot ' + e); });
+        }
     }
 
     function validateThesis(t) {
@@ -255,6 +404,15 @@
             else t.journal.forEach(function (entry, i) { validateJournalEntry(entry, 'journal[' + i + ']', errors); });
         }
         if (t.holding != null) validateHolding(t.holding, errors);
+        if (t.ticker != null) asString(t.ticker, errors, 'ticker');
+        if (t.drivers != null) {
+            if (!Array.isArray(t.drivers)) errors.push('drivers must be an array');
+            else t.drivers.forEach(function (d, i) { validateDriver(d, 'drivers[' + i + ']', errors); });
+        }
+        if (t.revisions != null) {
+            if (!Array.isArray(t.revisions)) errors.push('revisions must be an array');
+            else t.revisions.forEach(function (rev, i) { validateRevision(rev, 'revisions[' + i + ']', errors); });
+        }
         return { ok: errors.length === 0, errors: errors };
     }
 
@@ -306,6 +464,7 @@
         lines.push('# ' + (t.title || '(untitled)'));
         lines.push('');
         lines.push('Status: ' + t.status);
+        lines.push('Ticker: ' + (t.ticker || 'Not recorded'));
         lines.push('Horizon: ' + (t.timing || 'Not recorded'));
         lines.push('Next review: ' + (t.nextReviewDate || 'Not recorded'));
         lines.push('');
@@ -331,6 +490,15 @@
         lines.push('Invalidation: ' + (t.invalidateConditions || 'Not recorded'));
         lines.push('Support: ' + (t.supportConditions || 'Not recorded'));
         lines.push('Market expectations note: ' + (t.marketExpectations || 'Not recorded'));
+        lines.push('');
+        lines.push('## Pricing drivers');
+        (t.drivers || []).forEach(function (d) {
+            lines.push('- ' + d.step + ' (' + d.branch + ', ' + d.inputState + '): ' + (d.metric || 'metric unset') + ', direction ' + (d.direction || 'unset') + '.');
+            if (d.evidence) lines.push('  Evidence: ' + d.evidence + (d.observationDate ? ' (' + d.observationDate + ')' : ''));
+            if (d.assumption) lines.push('  Assumption: ' + d.assumption);
+            if (d.invalidation) lines.push('  Invalidation: ' + d.invalidation);
+        });
+        lines.push('Saved revisions: ' + (t.revisions || []).length + '. Revision text is omitted from this packet.');
         lines.push('');
         if (includePrivate) {
             lines.push('## Private notes included by the user');
@@ -469,9 +637,10 @@
         return next;
     }
 
-    function commitSave(saved, openThesis, storage, iso) {
+    function commitSave(saved, openThesis, storage, iso, summary) {
         var nextOpen = clone(openThesis);
         nextOpen.updatedAt = iso;
+        nextOpen = attachRevision(nextOpen, iso, summary);
         var nextSaved = upsert(saved, nextOpen);
         var written = saveCollection(storage, nextSaved);
         if (!written.ok) return { ok: false, error: written.error, saved: saved, open: openThesis };
@@ -520,7 +689,7 @@
         if (!listEl || !editorEl) return;
         var storage = root.localStorage;
         var session = root.sessionStorage;
-        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false };
+        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true };
 
         if (noteEl) {
             noteEl.textContent = 'Theses stay in this browser only (localStorage for this address). They are not saved in the project or on GitHub. Export JSON for a portable backup. Unsaved edits are lost on reload. This workspace does not supply geopolitical facts, price targets, or investment advice.';
@@ -542,18 +711,31 @@
 
         function renderList() {
             while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
-            if (!state.saved.length && !(state.open && state.dirty && !state.saved.some(function (t) { return t.id === state.open.id; }))) {
-                listEl.appendChild(el(doc, 'p', 'thesis-note', 'No saved theses.'));
+            if (!state.saved.length) {
+                listEl.appendChild(el(doc, 'p', 'thesis-note', 'No saved theses yet. New thesis starts a blank record. Sample preview opens an unsaved illustration. Backup / restore imports a JSON file only after you confirm it.'));
             }
-            var shown = state.saved.map(clone);
-            if (state.open && !shown.some(function (t) { return t.id === state.open.id; })) shown.unshift(clone(state.open));
+            var today = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            var q = String(state.query || '').trim().toLowerCase();
+            var shown = state.saved.map(clone).filter(function (t) {
+                if (!q) return true;
+                return (t.title || '').toLowerCase().indexOf(q) >= 0 || (t.ticker || '').toLowerCase().indexOf(q) >= 0;
+            });
+            shown.sort(function (a, b) {
+                var ad = a.nextReviewDate && a.nextReviewDate <= today ? 0 : 1;
+                var bd = b.nextReviewDate && b.nextReviewDate <= today ? 0 : 1;
+                if (ad !== bd) return ad - bd;
+                return String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+            });
+            if (state.open && state.dirty && !shown.some(function (t) { return t.id === state.open.id; })) shown.unshift(clone(state.open));
             shown.forEach(function (t) {
-                var item = el(doc, 'div', 'thesis-item' + (state.open && state.open.id === t.id ? ' active' : ''));
+                var item = el(doc, 'button', 'thesis-item' + (state.open && state.open.id === t.id ? ' active' : ''));
+                item.type = 'button';
                 var title = t.title && t.title.trim() ? t.title : '(untitled)';
                 item.appendChild(el(doc, 'div', '', title));
                 var meta = el(doc, 'small');
                 var unsaved = state.open && state.open.id === t.id && state.dirty;
-                meta.textContent = t.status + (t.example ? ' · hypothetical example' : '') + (unsaved ? ' · unsaved' : ' · saved') + ' · ' + (t.updatedAt || '').slice(0, 10);
+                var due = t.nextReviewDate && t.nextReviewDate <= today;
+                meta.textContent = (t.ticker ? t.ticker + ' · ' : '') + t.status + (due ? ' · due ' + t.nextReviewDate : '') + (t.example ? ' · sample' : '') + (unsaved ? ' · unsaved' : ' · saved') + ' · updated ' + (t.updatedAt || '').slice(0, 10) + (t.nextReviewDate ? ' · review ' + t.nextReviewDate : '');
                 item.appendChild(meta);
                 item.addEventListener('click', function () {
                     if (state.open && state.open.id === t.id) return;
@@ -563,6 +745,8 @@
                     state.open = clone(found);
                     state.dirty = false;
                     state.editing = false;
+                    state.viewRevisionId = '';
+                    state.detail = 'overview';
                     try { if (session) session.setItem(OPEN_KEY, found.id); } catch (e) { /* reopen hint only */ }
                     renderList();
                     renderEditor();
@@ -603,6 +787,7 @@
             var downloadBtn = el(doc, 'button', 'thesis-btn', 'Download Markdown');
             copyBtn.type = 'button';
             downloadBtn.type = 'button';
+            downloadBtn.setAttribute('data-explicit-download', 'markdown');
             var include = doc.createElement('input');
             include.type = 'checkbox';
             include.checked = state.includePrivate;
@@ -619,7 +804,8 @@
             copyBtn.addEventListener('click', function () {
                 copyText(thesisMarkdown(thesis, { includePrivate: state.includePrivate }), status, fallback);
             });
-            downloadBtn.addEventListener('click', function () {
+            downloadBtn.addEventListener('click', function (ev) {
+                if (!mayStartDownload(ev, 'markdown')) return;
                 var text = thesisMarkdown(thesis, { includePrivate: state.includePrivate });
                 var a = doc.createElement('a');
                 a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
@@ -690,26 +876,214 @@
             parent.appendChild(add);
         }
 
+        function sectionButton(label, id) {
+            var b = el(doc, 'button', 'thesis-btn' + (state.detail === id ? ' primary' : ''), label);
+            b.type = 'button';
+            b.addEventListener('click', function () { state.detail = id; renderEditor(); });
+            return b;
+        }
+
+        function renderDriverFlow(parent, thesis, editable) {
+            var flow = el(doc, 'div', 'driver-flow');
+            flow.setAttribute('role', 'list');
+            flow.tabIndex = 0;
+            flow.setAttribute('aria-label', 'Pricing drivers');
+            var drivers = thesis.drivers || [];
+            if (!state.driverId && drivers[0]) state.driverId = drivers[0].id;
+            drivers.forEach(function (d) {
+                var b = el(doc, 'button', 'driver-step state-' + (d.inputState || 'missing') + (d.branch === 'offset' ? ' offset' : '') + (state.driverId === d.id ? ' active' : ''));
+                b.type = 'button';
+                b.setAttribute('role', 'listitem');
+                b.setAttribute('aria-pressed', state.driverId === d.id ? 'true' : 'false');
+                b.appendChild(el(doc, 'span', 'driver-k', (d.branch === 'offset' ? 'Offset · ' : '') + d.step));
+                b.appendChild(el(doc, 'span', '', (d.metric || 'Metric unset') + ' · ' + (d.direction || 'direction unset')));
+                b.addEventListener('click', function () { state.driverId = d.id; renderEditor(); });
+                flow.appendChild(b);
+            });
+            flow.addEventListener('keydown', function (ev) {
+                var ids = drivers.map(function (d) { return d.id; });
+                var i = ids.indexOf(state.driverId);
+                if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+                ev.preventDefault();
+                if (ev.key === 'ArrowDown') state.driverId = ids[Math.min(ids.length - 1, i + 1)] || ids[0];
+                if (ev.key === 'ArrowUp') state.driverId = ids[Math.max(0, i - 1)] || ids[0];
+                state.focusDriver = true;
+                renderEditor();
+            });
+            parent.appendChild(flow);
+            if (state.focusDriver) {
+                state.focusDriver = false;
+                var activeBtn = flow.querySelector('.driver-step.active');
+                if (activeBtn) activeBtn.focus();
+            }
+            var selected = drivers.filter(function (d) { return d.id === state.driverId; })[0] || drivers[0];
+            if (!selected) return;
+            var card = el(doc, 'div', 'thesis-card');
+            card.appendChild(el(doc, 'p', '', selected.step + ' · ' + selected.inputState));
+            card.appendChild(el(doc, 'p', '', 'Evidence: ' + (selected.evidence || 'Not recorded') + (selected.observationDate ? ' (' + selected.observationDate + ')' : '')));
+            card.appendChild(el(doc, 'p', '', 'Assumption: ' + (selected.assumption || 'Not recorded')));
+            card.appendChild(el(doc, 'p', '', 'Metric: ' + (selected.metric || 'Not recorded') + '. Direction: ' + (selected.direction || 'unset') + '. Timing: ' + (selected.timing || 'Not recorded') + '.'));
+            card.appendChild(el(doc, 'p', '', 'Invalidation: ' + (selected.invalidation || 'Not recorded')));
+            parent.appendChild(card);
+            var text = el(doc, 'details', 'driver-text');
+            text.appendChild(el(doc, 'summary', '', 'Text view of the same drivers'));
+            drivers.forEach(function (d) {
+                text.appendChild(el(doc, 'p', '', d.step + ' (' + d.branch + ', ' + d.inputState + '): ' + (d.metric || 'unset') + '. ' + (d.assumption || d.evidence || 'No statement recorded.')));
+            });
+            parent.appendChild(text);
+            if (!editable) return;
+        }
+
+        function renderNews(parent, thesis) {
+            parent.appendChild(el(doc, 'p', 'thesis-note', 'Linking an item adds sourced evidence on this thesis and does not save a revision. Run py material_feed.py to refresh the file.'));
+            var ranges = [['today', 'Today'], ['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['ytd', 'Year to date'], ['custom', 'Custom through today']];
+            var row = el(doc, 'div', 'thesis-actions');
+            ranges.forEach(function (pair) {
+                var b = el(doc, 'button', 'thesis-btn' + (state.newsRange === pair[0] ? ' primary' : ''), pair[1]);
+                b.type = 'button';
+                b.addEventListener('click', function () { state.newsRange = pair[0]; renderEditor(); });
+                row.appendChild(b);
+            });
+            parent.appendChild(row);
+            var scope = el(doc, 'button', 'thesis-btn' + (state.newsTickerOnly ? ' primary' : ''), state.newsTickerOnly ? 'This ticker only' : 'All headlines');
+            scope.type = 'button';
+            scope.addEventListener('click', function () { state.newsTickerOnly = !state.newsTickerOnly; renderEditor(); });
+            parent.appendChild(scope);
+            var mat = el(doc, 'button', 'thesis-btn' + (state.materialOnly ? ' primary' : ''), state.materialOnly ? 'Material events only' : 'All items');
+            mat.type = 'button';
+            mat.addEventListener('click', function () { state.materialOnly = !state.materialOnly; renderEditor(); });
+            parent.appendChild(mat);
+            if (!root.KutunMaterial) {
+                parent.appendChild(el(doc, 'p', 'thesis-bad', 'News filter is unavailable.'));
+                return;
+            }
+            var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            var today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            parent.appendChild(el(doc, 'p', 'thesis-note', 'Dates use ' + zone + '. Custom runs from the thesis review date, or today, through today.'));
+            fetch('cache/material_feed.json', { cache: 'no-store' }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (docu) {
+                if (!parent.isConnected) return;
+                (docu.providers || []).forEach(function (p) {
+                    parent.appendChild(el(doc, 'p', p.status === 'ok' ? 'thesis-note' : 'thesis-bad', p.name + ': ' + p.status + '. ' + p.coverage + (p.error ? ' ' + p.error : '') + ' Items: ' + p.itemCount + '.'));
+                });
+                var filtered = root.KutunMaterial.filterItems(docu.items || [], {
+                    range: state.newsRange,
+                    today: today,
+                    timeZone: zone,
+                    ticker: state.newsTickerOnly ? (thesis.ticker || '') : '',
+                    materialOnly: state.materialOnly,
+                    customStart: thesis.nextReviewDate || today
+                });
+                parent.appendChild(el(doc, 'p', 'thesis-note', filtered.start + ' through ' + filtered.end + ' · ' + filtered.items.length + ' item(s). Fetched ' + (docu.fetchedAt || 'unknown') + '.'));
+                if (!filtered.items.length) parent.appendChild(el(doc, 'p', '', 'No items in this range.'));
+                filtered.items.slice(0, 30).forEach(function (item) {
+                    var card = el(doc, 'div', 'thesis-card');
+                    card.appendChild(el(doc, 'p', '', item.headline || '(no headline)'));
+                    card.appendChild(el(doc, 'p', 'thesis-note', (item.publisher || 'Unknown publisher') + ' · ' + (item.time || 'time missing') + ' · ' + (item.timeBasis || 'time basis not labeled')));
+                    card.appendChild(el(doc, 'p', 'thesis-note', 'Matched: ' + (item.matchReason || 'feed item') + ((item.categories || []).length ? ' · ' + item.categories.join(', ') : '')));
+                    if (item.url) {
+                        var a = doc.createElement('a');
+                        fillLink(a, item.url, item.url);
+                        card.appendChild(a);
+                    }
+                    var link = el(doc, 'button', 'thesis-btn', 'Link as evidence');
+                    link.type = 'button';
+                    link.addEventListener('click', function () {
+                        thesis.evidence = (thesis.evidence || []).concat([{ kind: 'sourced', text: item.headline || '', sourceUrl: item.url || '', sourceDate: root.KutunMaterial.calendarDate(item.time, zone), note: 'Linked from material news. Not an automatic revision.' }]);
+                        state.dirty = true;
+                        setMessage('Evidence linked. Save to keep it. This did not create a revision.', 'warn');
+                        renderList();
+                    });
+                    card.appendChild(link);
+                    parent.appendChild(card);
+                });
+            }).catch(function (err) {
+                if (!parent.isConnected) return;
+                parent.appendChild(el(doc, 'p', 'thesis-bad', 'Material news is unavailable (' + (err && err.message ? err.message : 'fetch failed') + '). No stale file was substituted.'));
+            });
+            var quote = root.KutunMaterial.quoteFromSaved(root.KutunSavedEquities, thesis.ticker);
+            var q = el(doc, 'p', '', quote.status === 'ok'
+                ? (quote.symbol + ' ' + quote.price + ' · currency ' + quote.currency + ' · ' + quote.timing + ' · ' + quote.timestamp + ' · ' + quote.source + '. ' + quote.note)
+                : ('Quote: unavailable. ' + (quote.reason || '')));
+            parent.appendChild(q);
+        }
+
+        function renderHistory(parent, thesis) {
+            if (state.viewRevisionId) {
+                var prior = readRevision(thesis, state.viewRevisionId);
+                parent.appendChild(el(doc, 'p', 'thesis-banner', 'Reading a saved version. The current thesis was not replaced.'));
+                if (!prior) parent.appendChild(el(doc, 'p', 'thesis-bad', 'That revision is not on this thesis.'));
+                else {
+                    parent.appendChild(el(doc, 'p', '', prior.title || '(untitled)'));
+                    parent.appendChild(el(doc, 'p', '', prior.development || ''));
+                    var diffs = compareThesis(thesis, prior);
+                    if (!diffs.length) parent.appendChild(el(doc, 'p', 'thesis-note', 'No displayed field differs from the current thesis.'));
+                    diffs.forEach(function (ch) {
+                        parent.appendChild(el(doc, 'p', '', ch.field + ': “' + (ch.before || 'empty') + '” → “' + (ch.after || 'empty') + '”'));
+                    });
+                }
+                var back = el(doc, 'button', 'thesis-btn', 'Back to current');
+                back.type = 'button';
+                back.addEventListener('click', function () { state.viewRevisionId = ''; renderEditor(); });
+                parent.appendChild(back);
+            }
+            var events = (thesis.revisions || []).map(function (rev) {
+                return { at: rev.savedAt, kind: 'revision', rev: rev };
+            }).concat(sortJournal(thesis.journal).map(function (entry) {
+                return { at: entry.createdAt || entry.observationDate, kind: 'journal', entry: entry };
+            }));
+            events.sort(function (a, b) { return String(a.at || '').localeCompare(String(b.at || '')); });
+            if (!events.length) parent.appendChild(el(doc, 'p', 'thesis-note', 'No revisions or journal entries yet. The first save records a baseline. It does not invent earlier versions.'));
+            events.forEach(function (ev) {
+                var card = el(doc, 'div', 'thesis-card');
+                if (ev.kind === 'revision') {
+                    card.appendChild(el(doc, 'p', '', ev.rev.savedAt + ' · revision · ' + (ev.rev.summary || 'Saved')));
+                    var open = el(doc, 'button', 'thesis-btn', 'Read and compare');
+                    open.type = 'button';
+                    open.addEventListener('click', function () { state.viewRevisionId = ev.rev.id; state.editing = false; renderEditor(); });
+                    card.appendChild(open);
+                } else {
+                    card.appendChild(el(doc, 'p', '', ev.entry.observationDate + ' · journal · ' + decisionLabel(ev.entry.decision)));
+                    card.appendChild(el(doc, 'p', '', ev.entry.changed || 'No change recorded.'));
+                }
+                parent.appendChild(card);
+            });
+        }
+
         function renderSummary() {
             var t = state.open;
             var latest = latestJournalEntry(t.journal);
             editorEl.appendChild(el(doc, 'h2', '', t.title && t.title.trim() ? t.title : '(untitled)'));
-            if (t.example) editorEl.appendChild(el(doc, 'p', 'thesis-banner', 'HYPOTHETICAL EXAMPLE — not real research.'));
+            if (t.example) editorEl.appendChild(el(doc, 'p', 'thesis-banner', 'SAMPLE PREVIEW — not saved until you choose Save. Not real research.'));
             var statusLine = el(doc, 'p', state.dirty ? 'thesis-warn' : 'thesis-ok', state.dirty ? 'Unsaved changes' : 'Saved');
             statusLine.id = 'thesis-save-status';
             editorEl.appendChild(statusLine);
-            editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Status: ' + t.status));
-            editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Horizon: ' + (t.timing || 'Not recorded')));
-            editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Next review: ' + (t.nextReviewDate || 'Not recorded')));
-            editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Invalidation: ' + (t.invalidateConditions || 'Not recorded')));
-            editorEl.appendChild(el(doc, 'p', 'thesis-summary', latest ? ('Latest journal entry: ' + latest.observationDate + ' — ' + (latest.changed || 'No change recorded.')) : 'Latest journal entry: none'));
+            var nav = el(doc, 'div', 'thesis-actions');
+            nav.appendChild(sectionButton('Overview', 'overview'));
+            nav.appendChild(sectionButton('Pricing Drivers', 'drivers'));
+            nav.appendChild(sectionButton('History', 'history'));
+            nav.appendChild(sectionButton('Related News', 'news'));
+            editorEl.appendChild(nav);
+            if (state.detail === 'drivers') renderDriverFlow(editorEl, t, false);
+            else if (state.detail === 'history') renderHistory(editorEl, t);
+            else if (state.detail === 'news') renderNews(editorEl, t);
+            else {
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Status: ' + t.status + (t.ticker ? ' · ' + t.ticker : '')));
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Horizon: ' + (t.timing || 'Not recorded')));
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Next review: ' + (t.nextReviewDate || 'Not recorded')));
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Invalidation: ' + (t.invalidateConditions || 'Not recorded')));
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', latest ? ('Latest journal entry: ' + latest.observationDate + ' — ' + (latest.changed || 'No change recorded.')) : 'Latest journal entry: none'));
+                editorEl.appendChild(el(doc, 'p', 'thesis-summary', 'Revisions: ' + ((t.revisions || []).length)));
+            }
             if (t.holding && (t.holding.label || t.holding.shares)) editorEl.appendChild(el(doc, 'p', 'thesis-note', 'A private holding is recorded on this thesis.'));
             var edit = el(doc, 'button', 'thesis-btn primary', 'Edit');
             edit.type = 'button';
-            edit.addEventListener('click', function () { state.editing = true; renderEditor(); });
+            edit.addEventListener('click', function () { state.viewRevisionId = ''; state.editing = true; renderEditor(); });
             editorEl.appendChild(edit);
             handoffActions(editorEl, t);
-            renderJournal(editorEl, t);
+            if (state.detail === 'overview') renderJournal(editorEl, t);
         }
 
         function renderEditor() {
@@ -729,6 +1103,53 @@
             var title = input(doc, t.title);
             bindText(title, function (v) { t.title = v; });
             editorEl.appendChild(field(doc, 'Title', title));
+            var ticker = input(doc, t.ticker);
+            bindText(ticker, function (v) { t.ticker = v; });
+            editorEl.appendChild(field(doc, 'Ticker, if you know it', ticker));
+            if (!Array.isArray(t.drivers) || !t.drivers.length) t.drivers = defaultDrivers();
+            editorEl.appendChild(el(doc, 'h3', 'thesis-label', 'Pricing drivers'));
+            renderDriverFlow(editorEl, t, true);
+            var selectedDriver = t.drivers.filter(function (d) { return d.id === state.driverId; })[0] || t.drivers[0];
+            if (selectedDriver) {
+                function driverField(labelText, key, multiline) {
+                    var node = multiline ? area(doc, selectedDriver[key]) : input(doc, selectedDriver[key]);
+                    bindText(node, function (v) { selectedDriver[key] = v; });
+                    editorEl.appendChild(field(doc, labelText, node));
+                }
+                driverField('Evidence', 'evidence', true);
+                var obs = doc.createElement('input');
+                obs.type = 'date';
+                obs.className = 'thesis-field';
+                obs.value = /^\d{4}-\d{2}-\d{2}$/.test(selectedDriver.observationDate) ? selectedDriver.observationDate : '';
+                bindText(obs, function (v) { selectedDriver.observationDate = v; });
+                editorEl.appendChild(field(doc, 'Observation date', obs));
+                driverField('Assumption', 'assumption', true);
+                driverField('Metric', 'metric', false);
+                driverField('Timing', 'timing', false);
+                driverField('Invalidation', 'invalidation', true);
+                var dir = doc.createElement('select');
+                dir.className = 'thesis-field';
+                [['', 'Unset'], ['up', 'Up'], ['down', 'Down'], ['unclear', 'Unclear']].forEach(function (pair) {
+                    var opt = doc.createElement('option');
+                    opt.value = pair[0];
+                    opt.textContent = pair[1];
+                    if (pair[0] === selectedDriver.direction) opt.selected = true;
+                    dir.appendChild(opt);
+                });
+                dir.addEventListener('change', function () { selectedDriver.direction = dir.value; state.dirty = true; });
+                editorEl.appendChild(field(doc, 'Expected direction', dir));
+                var kind = doc.createElement('select');
+                kind.className = 'thesis-field';
+                [['observation', 'Observation'], ['assumption', 'Assumption'], ['missing', 'Missing input']].forEach(function (pair) {
+                    var opt = doc.createElement('option');
+                    opt.value = pair[0];
+                    opt.textContent = pair[1];
+                    if (pair[0] === selectedDriver.inputState) opt.selected = true;
+                    kind.appendChild(opt);
+                });
+                kind.addEventListener('change', function () { selectedDriver.inputState = kind.value; state.dirty = true; renderEditor(); });
+                editorEl.appendChild(field(doc, 'What this step is', kind));
+            }
 
             var status = doc.createElement('select');
             status.className = 'thesis-field';
@@ -826,6 +1247,9 @@
             handoffActions(editorEl, t);
 
             var actions = el(doc, 'div', 'thesis-actions');
+            var changeSummary = input(doc, '');
+            changeSummary.id = 'thesis-change-summary';
+            editorEl.appendChild(field(doc, 'Change summary for this save (optional)', changeSummary));
             var saveBtn = el(doc, 'button', 'thesis-btn primary', 'Save');
             saveBtn.type = 'button';
             saveBtn.id = 'thesis-save';
@@ -914,7 +1338,8 @@
                 setMessage('Save blocked: a source URL is not http(s). Clear it or replace it. Stored theses were not changed.', 'bad');
                 return;
             }
-            var result = commitSave(state.saved, state.open, storage, nowIso());
+            var summaryInput = doc.getElementById('thesis-change-summary');
+            var result = commitSave(state.saved, state.open, storage, nowIso(), summaryInput ? summaryInput.value : '');
             if (!result.ok) {
                 state.blocked = true;
                 setMessage('Save failed (' + result.error + '). The existing saved collection was not replaced.', 'bad');
@@ -925,6 +1350,7 @@
             state.dirty = false;
             state.blocked = false;
             state.editing = false;
+            state.viewRevisionId = '';
             try { if (session) session.setItem(OPEN_KEY, state.open.id); } catch (e) { /* ignore */ }
             renderList();
             renderEditor();
@@ -945,9 +1371,20 @@
             openNew(blankThesis(nowIso(), createId()));
         });
         doc.getElementById('thesis-example').addEventListener('click', function () {
-            openNew(hypotheticalExample(nowIso(), createId()));
+            openNew(sampleProducerThesis(nowIso(), createId()));
         });
-        doc.getElementById('thesis-export').addEventListener('click', function () {
+        var searchBox = doc.getElementById('thesis-search');
+        if (searchBox) searchBox.addEventListener('input', function () { state.query = searchBox.value; renderList(); });
+        var backupBtn = doc.getElementById('thesis-backup');
+        var backupPanel = doc.getElementById('thesis-backup-panel');
+        if (backupBtn && backupPanel) backupBtn.addEventListener('click', function () { backupPanel.hidden = !backupPanel.hidden; });
+        var caseBtn = doc.getElementById('thesis-open-case');
+        if (caseBtn) caseBtn.addEventListener('click', function () {
+            if (typeof root.switchTab === 'function') root.switchTab('world');
+        });
+        doc.getElementById('thesis-export').setAttribute('data-explicit-download', 'backup');
+        doc.getElementById('thesis-export').addEventListener('click', function (ev) {
+            if (!mayStartDownload(ev, 'backup')) return;
             var exp = exportDocument(state.saved, nowIso());
             if (!exp.ok) {
                 if (previewEl) previewEl.textContent = 'Export blocked: ' + exp.errors.join('; ');
@@ -1070,6 +1507,11 @@
         readCaseJournalBrowser: readCaseJournalBrowser,
         appendCaseJournalBrowser: appendCaseJournalBrowser,
         decisionLabel: decisionLabel,
+        sampleProducerThesis: sampleProducerThesis,
+        attachRevision: attachRevision,
+        readRevision: readRevision,
+        compareThesis: compareThesis,
+        mayStartDownload: mayStartDownload,
         mount: mount
     };
 

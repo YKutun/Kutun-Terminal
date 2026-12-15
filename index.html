@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <!-- MapLibre GL JS 5.6.2 (BSD-3-Clause). Pinned. Used only by the World Monitor. -->
     <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
-    <link href="world/monitor.css" rel="stylesheet">
+    <link href="world/monitor.css?v=workspace" rel="stylesheet">
     <style>
         :root {
             --bg:        #000000;
@@ -777,7 +777,16 @@
             cursor: pointer;
         }
         .thesis-item.active { color: var(--green); }
+        .thesis-item { display: block; width: 100%; text-align: left; background: transparent; color: var(--text); border-left: 0; border-right: 0; border-top: 0; font-family: var(--font); }
         .thesis-item small { display: block; color: #666; font-size: 0.6rem; }
+        .driver-flow { display: flex; flex-direction: column; gap: 6px; max-width: 42rem; }
+        .driver-step { text-align: left; background: #141414; color: #f2f2f2; border: 1px solid #333; border-radius: 4px; padding: 8px 10px; font-family: var(--font); cursor: pointer; }
+        .driver-step.active { border-color: var(--amber); }
+        .driver-step.offset { margin-left: 1.25rem; }
+        .driver-step.state-observation { border-left: 3px solid var(--green); }
+        .driver-step.state-assumption { border-left: 3px solid var(--amber); }
+        .driver-step.state-missing { border-left: 3px solid #666; }
+        .driver-k { display: block; color: #c8c8c8; font-size: 0.68rem; }
         .thesis-ok { color: var(--green); }
         .thesis-warn { color: var(--amber); }
         .thesis-bad { color: var(--red); }
@@ -1071,14 +1080,20 @@
             <div class="thesis-pane" id="thesis-list-pane">
                 <div class="quad-header" style="margin:-10px -12px 8px;"><span>RESEARCH / THESES</span></div>
                 <p class="thesis-note" id="thesis-storage-note"></p>
+                <input id="thesis-search" class="thesis-field" type="search" placeholder="Search title or ticker" aria-label="Search title or ticker">
                 <div class="thesis-actions">
                     <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
-                    <button type="button" class="thesis-btn" id="thesis-example">Hypothetical example</button>
-                    <button type="button" class="thesis-btn" id="thesis-export">Export JSON</button>
+                    <button type="button" class="thesis-btn" id="thesis-example">Sample preview</button>
+                    <button type="button" class="thesis-btn" id="thesis-backup">Backup / restore</button>
                 </div>
-                <label class="thesis-label" for="thesis-import-file">Import JSON</label>
-                <input id="thesis-import-file" type="file" accept="application/json,.json">
-                <div id="thesis-import-preview"></div>
+                <div id="thesis-backup-panel" hidden>
+                    <button type="button" class="thesis-btn" id="thesis-export" data-explicit-download="backup">Export JSON backup</button>
+                    <label class="thesis-label" for="thesis-import-file">Import backup</label>
+                    <input id="thesis-import-file" type="file" accept="application/json,.json">
+                    <div id="thesis-import-preview"></div>
+                </div>
+                <button type="button" class="thesis-btn" id="thesis-open-case">Open the AI infrastructure research case</button>
+                <p class="thesis-note">That case is dated research in World Monitor. It is not a personal thesis.</p>
                 <div id="thesis-list"></div>
             </div>
             <div class="thesis-pane" id="thesis-editor">
@@ -1101,7 +1116,7 @@
                 <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
                 <button type="button" class="world-btn" id="world-proj-flat">Flat map</button>
                 <button type="button" class="world-btn on" id="world-open-explorer">Open scenario explorer</button>
-                <button type="button" class="world-btn" id="world-export-case">Download Markdown</button>
+                <button type="button" class="world-btn" id="world-export-case" data-explicit-download="markdown">Download Markdown</button>
                 <button type="button" class="world-btn" id="world-copy-llm">Copy for LLM</button>
                 <label class="world-note" for="world-include-private"><input type="checkbox" id="world-include-private"> Include private notes and decisions</label>
                 <p id="world-copy-status" class="world-note"></p>
@@ -1127,6 +1142,7 @@
                     <p class="world-attrib" id="world-map-status">MapLibre GL JS 5.6.2 (BSD-3-Clause) from jsDelivr. Country shapes: Natural Earth 110m, public domain, stored locally. No basemap tiles. Markers are illustrative regions, not facilities.</p>
                 </section>
                 <aside class="world-pane" id="world-brief"></aside>
+                <section class="world-pane" id="world-case"></section>
                 <section class="world-pane" id="world-explorer"></section>
             </div>
         </div>
@@ -1135,11 +1151,12 @@
 </main>
 
 <!-- ── App Logic ── -->
-<script src="app.js?v=3b3d"></script>
-<script src="thesis.js?v=3b3d"></script>
+<script src="app.js?v=workspace"></script>
+<script src="material.js?v=workspace"></script>
+<script src="thesis.js?v=workspace2"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-<script src="world/model.js?v=3b3d"></script>
-<script src="world/research.js?v=3b3d"></script>
-<script src="world/monitor.js?v=3b3d"></script>
+<script src="world/model.js?v=workspace"></script>
+<script src="world/research.js?v=workspace"></script>
+<script src="world/monitor.js?v=workspace3"></script>
 </body>
 </html>

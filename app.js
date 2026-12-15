@@ -373,6 +373,7 @@ async function initTerminal() {
         const d = equityResult.data;
         if (d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length > 0) {
             equityData = d;
+            window.KutunSavedEquities = d;
             datasetStatus.equities = buildEquityStatus(d);
         } else {
             datasetStatus.equities = { status: 'empty', latestDates: {}, count: 0, error: null };

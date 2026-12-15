@@ -10,9 +10,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated situation workspace)
+## CURRENT STATE (authoritative — read this first; updated thesis workspace)
 
-**Current stage:** The World Monitor research case now opens as a scannable situation, with a flowchart for the three AI-infrastructure outcomes, and Research / Theses opens a saved thesis in a summary. Dated journal entries persist in the browser. Copy for LLM is separate from Download Markdown and omits private notes unless the user checks the box. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 evidence cutoff is unchanged. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. The research-case follow button still appears only for demo links that set `alsoScenarioId`. This checkpoint is uncommitted on local `main`; HEAD is still `9b78452`.
+**Current stage:** Research / Theses is a searchable list and a detail pane with Overview, Pricing Drivers, History, and Related News. Meaningful saves record immutable revisions. Journal entries stay on the same timeline and do not create a revision by themselves. Material News reads `cache/material_feed.json` from `py material_feed.py` (SEC EDGAR latest filings and GlobeNewswire Canada). A saved equity close can be shown from `equity_data.json` as end-of-day, with currency not recorded in that file. Copy for LLM stays separate from Download Markdown. A download starts only from a real activation of Download Markdown or the backup export button. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 research-case cutoff is unchanged. There is still no Review Queue. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. This checkpoint is uncommitted on local `main`. HEAD is `57bf395`.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -46,7 +46,8 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 | World Monitor and Scenario Explorer (demo globe) | Stage 3B1 — model tests; Chrome **NOT PERFORMED** |
 | AI-infrastructure research case | Stage 3B2.1 — committed `5a13b19`. Browser checked 2026-12-15. Follow-to-other-outcome control still absent on research links |
 | Dated valuation notes for GEV and ETN | Stage 3B2.2 — committed `e1e3373`, browser pass `9b78452`. Notes only. No price, multiple, or return is assigned |
-| Situation workspace, dated journal, LLM handoff | **This checkpoint, uncommitted** — readable World Monitor case, thesis summary, browser journal, Copy for LLM |
+| Situation workspace, dated journal, LLM handoff | Committed `57bf395` |
+| Thesis workspace, pricing drivers, revisions, material news | **This checkpoint, uncommitted** |
 | Sourced prices and a return estimate | Still blocked on a sourced price and a documented financial denominator, with those dates kept separate |
 | Event-offset / event-methodology repair | Still open |
 | First domino-thesis pilot | Thesis summary and dated journal exist. A review queue and market comparison are not built |

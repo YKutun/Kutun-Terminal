@@ -286,9 +286,13 @@
         var watch = (view.scenario.nextSteps || []).slice(0, 2).join(' ');
         fact('What to watch', watch);
         brief.appendChild(facts);
-        brief.appendChild(el('h2', '', 'Situation'));
-        renderFlow(brief, view);
-        brief.appendChild(fold('Evidence and counterarguments', function (body) {
+        brief.appendChild(el('p', 'world-note', 'The full analysis is in the wide panel below the map.'));
+        var detail = docRef.getElementById('world-case');
+        if (detail) clear(detail);
+        else detail = brief;
+        detail.appendChild(el('h2', '', 'Case analysis'));
+        renderFlow(detail, view);
+        detail.appendChild(fold('Evidence and counterarguments', function (body) {
             (view.scenario.unresolved || []).forEach(function (item) { body.appendChild(el('p', '', item)); });
             (view.scenario.counterarguments || []).forEach(function (item) { body.appendChild(el('p', '', 'Counterargument: ' + item)); });
             if (view.indicators) {
@@ -297,7 +301,7 @@
                 });
             }
         }));
-        brief.appendChild(fold('Exposures and valuation notes', function (body) {
+        detail.appendChild(fold('Exposures and valuation notes', function (body) {
             (view.instruments || []).forEach(function (ins) {
                 body.appendChild(el('p', '', ins.ticker + ' — ' + ins.exposure));
                 body.appendChild(el('p', 'world-note', 'Valuation: ' + ins.valuation));
@@ -307,14 +311,14 @@
             body.appendChild(el('p', '', 'Market evidence: ' + view.market.evidenceStatus));
             body.appendChild(el('p', '', 'Asset return: ' + view.market.assetReturn));
         }));
-        renderCaseJournal(brief);
+        renderCaseJournal(detail);
         var open = el('button', 'world-btn on', 'Open scenario explorer');
         open.type = 'button';
         open.addEventListener('click', function () {
             state.explorerOpen = true;
             paint();
         });
-        brief.appendChild(open);
+        detail.appendChild(open);
     }
 
     function connectionBlock(rel) {
@@ -747,7 +751,8 @@
         }, showFallback);
     }
 
-    function exportPacket() {
+    function exportPacket(ev) {
+        if (!root.KutunThesis || !root.KutunThesis.mayStartDownload(ev, 'markdown')) return;
         if (!researchCase || !root.KutunResearch) return;
         var text = root.KutunResearch.exportMarkdown(researchCase);
         var a = docRef.createElement('a');
@@ -768,16 +773,31 @@
                 paint();
             });
         });
-        docRef.getElementById('world-proj-globe').addEventListener('click', function () {
-            state.projection = 'globe';
-            if (map) map.setProjection({ type: 'globe' });
+        function applyProjection(type) {
+            try { map.setProjection({ type: type }); return ''; }
+            catch (e1) {
+                try { map.setProjection(type); return ''; }
+                catch (e2) { return (e1 && e1.message) || String(e2); }
+            }
+        }
+        function chooseProjection(type) {
+            state.projection = type;
+            var err = map ? applyProjection(type) : '';
+            if (err && map && /loading|style/i.test(err)) {
+                map.once('idle', function () {
+                    if (state.projection !== type) return;
+                    var again = applyProjection(type);
+                    var status = docRef.getElementById('world-map-status');
+                    if (status && again) status.textContent = 'Projection change failed: ' + again;
+                });
+                err = '';
+            }
             paint();
-        });
-        docRef.getElementById('world-proj-flat').addEventListener('click', function () {
-            state.projection = 'mercator';
-            if (map) map.setProjection({ type: 'mercator' });
-            paint();
-        });
+            var status = docRef.getElementById('world-map-status');
+            if (status && err) status.textContent = 'Projection change failed: ' + err;
+        }
+        docRef.getElementById('world-proj-globe').addEventListener('click', function () { chooseProjection('globe'); });
+        docRef.getElementById('world-proj-flat').addEventListener('click', function () { chooseProjection('mercator'); });
         docRef.getElementById('world-collapse-left').addEventListener('click', function () {
             docRef.getElementById('world').classList.toggle('left-collapsed');
             if (map) map.resize();

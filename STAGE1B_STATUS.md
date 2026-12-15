@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (situation workspace and dated journal; uncommitted)
+**Last updated:** 2026-12-15 (thesis workspace, revisions, and material news; uncommitted)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -39,7 +39,34 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
 7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
 8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
-9. A review queue for journal dates, sourced prices, and the research-link follow button (`alsoOutcomeId`) are still open. See the situation-workspace section.
+9. A review queue for journal dates, sourced prices, and the research-link follow button (`alsoOutcomeId`) are still open.
+10. SEDAR+ has no public filings feed in this pass. Live quotes are not fetched. See the thesis-workspace section.
+
+---
+
+## Thesis workspace, pricing drivers, and material news (2026-12-15)
+
+Uncommitted work on local `main` after `57bf395`. No Review Queue existed; due theses are badged in the list when `nextReviewDate` is today or earlier. There is no separate queue page.
+
+Research / Theses lists saved records with title, ticker, status, updated date, and next review. The detail pane has Overview, Pricing Drivers, History, and Related News. Edit and Backup / restore are separate actions. An empty list offers New thesis, Sample preview, and Backup / restore. The sample is the disposable producer chain and is not stored until Save. The AI infrastructure case stays in World Monitor and is labeled as not a personal thesis.
+
+Pricing drivers use Development → Operating driver → Financial impact → Valuation or market expectations → Price implication, plus an offset branch on the sample. A selected step shows evidence, observation date, assumption, metric, direction, timing, and invalidation. Observation, assumption, and missing input are separate. Nothing is marked priced in, and no target is assigned.
+
+A meaningful save appends an immutable revision with its own id. The first save of an older record is a baseline at that save, not a fabricated earlier version. A journal-only save does not add a revision. History can be read and compared without replacing the current thesis. Revisions travel in the JSON backup. Public Markdown and the default LLM packet omit revision text, journal, and holdings.
+
+Downloads: `mayStartDownload` allows a file only for a trusted click on the Download Markdown button, or on the backup export button for JSON. Load, navigation, save, and Copy for LLM do not create a download. An untrusted `click()` does not either.
+
+Material news: `py material_feed.py` writes gitignored `cache/material_feed.json`. On 2026-12-15 it fetched 40 SEC latest filings (acceptance time, not issuer publication time) and 20 GlobeNewswire Canada items (publication time). All 60 fell on 2026-12-15 in America/Toronto, so Today and Last 7 days showed the same live set. Date boundaries are tested with a Toronto midnight case in `tests/test_material.js`. SEDAR+ returned HTML only; it is not a filings source here. Canadian issuers appear when they file with the SEC or when GlobeNewswire distributes them. Linking a headline adds sourced evidence and does not save a revision.
+
+Quotes: `quoteFromSaved` reads the latest dated close in `equity_data.json` and labels it end-of-day. That file does not record currency. A symbol missing from the file is unavailable. No live quote provider was wired. Yahoo's chart endpoint answered for a Toronto symbol, and it is not used because it is not an official documented feed. The October 4, 2026 case valuation inputs stay separate.
+
+World Monitor keeps the globe and flat map. The case analysis sits in a wide panel under the map. On a viewport under 980px the columns stack. A projection click before the style finishes loading is retried on idle. `monitor.css` is loaded as `?v=workspace` because an unversioned stylesheet had kept the old narrow grid.
+
+**How to try it:** hard-reload `http://127.0.0.1:8000/Kutun-Terminal-main/`. From the inner folder run `py material_feed.py` before expecting news. Research / Theses: Sample preview, Save, Edit a driver, Save again, open History and Read and compare. Related News, then All headlines. World Monitor: Globe, Flat map, and the wide case panel.
+
+**Tests this session:** `node tests/test_thesis.js` 49/0. `node tests/test_material.js` 9/0. `node tests/test_research_case.js` 41/0. `node tests/test_world_monitor.js` 23/0. `node tests/test_data_status.js` 42/0. `node --check` on `thesis.js`, `material.js`, `world/monitor.js`, and `app.js` exited 0.
+
+Browser: the first load of `/Kutun-Terminal-main/` was a cached document with unversioned scripts and the old Strategy brief. A fresh query loaded `?v=workspace` scripts and the wide case panel. Map canvas about 612×280 and the case panel about 595×278 in that narrow view. Flat map and Globe both applied after the style loaded. A disposable sample survived reload with two revisions, and compare showed the edited driver. Sixty news cards rendered with publisher, timestamp, time basis, match reason, and links. Copy for LLM omitted the private edit. The IDE click on Download Markdown was `isTrusted: false`, so the gate refused it and no file was saved. No unexpected download was reproduced.
 
 ---
 
