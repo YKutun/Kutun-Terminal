@@ -42,6 +42,12 @@
     function paint() {
         var rootEl = docRef.getElementById('world');
         rootEl.classList.toggle('explorer-open', state.explorerOpen);
+        var badge = docRef.querySelector('#world .world-header .world-badge');
+        if (badge) badge.textContent = active.DEMO_LABEL || '';
+        var globeBtn = docRef.getElementById('world-proj-globe');
+        var flatBtn = docRef.getElementById('world-proj-flat');
+        if (globeBtn) globeBtn.classList.toggle('on', state.projection !== 'mercator');
+        if (flatBtn) flatBtn.classList.toggle('on', state.projection === 'mercator');
         renderList();
         renderBrief();
         renderExplorer();
@@ -93,44 +99,215 @@
         }
     }
 
+    function fold(title, fill) {
+        var box = el('details', 'world-fold');
+        var summary = el('summary', '', title);
+        box.appendChild(summary);
+        var body = el('div', 'world-fold-body');
+        fill(body);
+        box.appendChild(body);
+        return box;
+    }
+
+    function renderFlow(parent, view) {
+        var flow = el('div', 'world-flow');
+        flow.setAttribute('role', 'group');
+        flow.setAttribute('aria-label', 'Situation flowchart');
+        var start = el('div', 'world-flow-node');
+        start.appendChild(el('span', 'world-flow-k', 'Development'));
+        start.appendChild(el('span', '', view.scenario.whatChanged || view.scenario.summary || ''));
+        var mechanism = el('div', 'world-flow-node');
+        mechanism.appendChild(el('span', 'world-flow-k', 'Mechanism'));
+        mechanism.appendChild(el('span', '', view.scenario.mechanism || ''));
+        flow.appendChild(start);
+        flow.appendChild(el('div', 'world-flow-arrow', '↓'));
+        flow.appendChild(mechanism);
+        flow.appendChild(el('div', 'world-flow-arrow', '↓'));
+        var outcomes = el('div', 'world-flow-row');
+        (view.scenario.outcomes || []).forEach(function (o) {
+            var b = el('button', 'world-flow-node world-flow-btn' + (o.id === state.outcomeId ? ' active' : ''));
+            b.type = 'button';
+            b.setAttribute('aria-pressed', o.id === state.outcomeId ? 'true' : 'false');
+            b.appendChild(el('span', 'world-flow-k', 'Outcome'));
+            b.appendChild(el('span', '', o.label));
+            b.addEventListener('click', function () {
+                state = active.setOutcome(state, o.id);
+                paint();
+            });
+            b.addEventListener('keydown', function (ev) {
+                if (ev.key !== 'Enter' && ev.key !== ' ') return;
+                ev.preventDefault();
+                state = active.setOutcome(state, o.id);
+                paint();
+            });
+            outcomes.appendChild(b);
+        });
+        flow.appendChild(outcomes);
+        var causal = (view.links || []).filter(function (rel) { return rel.kind !== 'structural'; });
+        if (causal.length) {
+            flow.appendChild(el('div', 'world-flow-arrow', '↓'));
+            var links = el('div', 'world-flow-row');
+            causal.forEach(function (rel) {
+                var from = active.node(rel.fromId);
+                var to = active.node(rel.toId);
+                var b = el('button', 'world-flow-node world-flow-btn' + (state.linkId === rel.id ? ' active' : ''));
+                b.type = 'button';
+                b.setAttribute('aria-pressed', state.linkId === rel.id ? 'true' : 'false');
+                b.appendChild(el('span', 'world-flow-k', 'Causal link'));
+                b.appendChild(el('span', '', (from ? from.name : rel.fromId) + ' → ' + (to ? to.name : rel.toId)));
+                b.addEventListener('click', function () {
+                    state = active.selectLink(state, rel.id);
+                    paint();
+                });
+                b.addEventListener('keydown', function (ev) {
+                    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+                    ev.preventDefault();
+                    state = active.selectLink(state, rel.id);
+                    paint();
+                });
+                links.appendChild(b);
+            });
+            flow.appendChild(links);
+        }
+        parent.appendChild(flow);
+        if (view.outcome) {
+            parent.appendChild(el('p', '', 'Selected outcome: ' + view.outcome.label + '. ' + (view.outcome.summary || '')));
+            parent.appendChild(el('p', '', 'Invalidation: ' + (view.outcome.invalidation || 'Not recorded on this outcome.')));
+        }
+        if (view.link) {
+            parent.appendChild(el('h2', '', 'Selected causal link'));
+            parent.appendChild(el('p', '', view.link.mechanism || ''));
+            parent.appendChild(el('p', '', 'Evidence: ' + (view.link.supportingEvidence || 'Not recorded.')));
+            parent.appendChild(el('p', '', 'Invalidation: ' + (view.link.invalidation || 'Not recorded.')));
+        }
+        var textView = fold('Text view of the same relationships', function (body) {
+            body.appendChild(el('p', '', 'Development: ' + (view.scenario.whatChanged || '')));
+            body.appendChild(el('p', '', 'Mechanism: ' + (view.scenario.mechanism || '')));
+            (view.scenario.outcomes || []).forEach(function (o) {
+                body.appendChild(el('p', '', 'Outcome ' + o.label + (o.id === state.outcomeId ? ' (selected)' : '') + ': ' + (o.summary || '') + ' Invalidation: ' + (o.invalidation || 'Not recorded.')));
+            });
+            causal.forEach(function (rel) {
+                var from = active.node(rel.fromId);
+                var to = active.node(rel.toId);
+                body.appendChild(el('p', '', 'Link ' + rel.id + (state.linkId === rel.id ? ' (selected)' : '') + ': ' + (from ? from.name : rel.fromId) + ' → ' + (to ? to.name : rel.toId) + '. ' + (rel.mechanism || '') + ' Invalidation: ' + (rel.invalidation || 'Not recorded.')));
+            });
+        });
+        parent.appendChild(textView);
+    }
+
+    function renderCaseJournal(parent) {
+        if (active.kind !== 'research' || !root.KutunThesis || !researchCase) return;
+        var api = root.KutunThesis;
+        var loaded = api.readCaseJournalBrowser();
+        parent.appendChild(el('h2', '', 'Dated notes'));
+        if (!loaded.ok) parent.appendChild(el('p', 'world-note', loaded.error + ' Existing notes were not replaced.'));
+        var mine = (loaded.entries || []).filter(function (entry) { return entry.caseId === researchCase.id; });
+        if (!mine.length) parent.appendChild(el('p', 'world-note', 'No dated notes for this case.'));
+        mine.forEach(function (entry) {
+            var card = el('div', 'thesis-card');
+            card.appendChild(el('p', '', entry.observationDate + ' · ' + api.decisionLabel(entry.decision)));
+            card.appendChild(el('p', '', entry.changed));
+            card.appendChild(el('p', 'world-note', 'Source: ' + (entry.source || 'Not recorded')));
+            parent.appendChild(card);
+        });
+        var date = docRef.createElement('input');
+        date.type = 'date';
+        date.className = 'thesis-field';
+        date.value = new Date().toISOString().slice(0, 10);
+        var changed = docRef.createElement('textarea');
+        changed.className = 'thesis-field';
+        var source = docRef.createElement('input');
+        source.className = 'thesis-field';
+        source.type = 'text';
+        var implication = docRef.createElement('textarea');
+        implication.className = 'thesis-field';
+        var review = docRef.createElement('input');
+        review.type = 'date';
+        review.className = 'thesis-field';
+        var decision = docRef.createElement('select');
+        decision.className = 'thesis-field';
+        [['', 'Unset'], ['buy', 'Buy'], ['pass', 'Pass'], ['watch', 'Watch']].forEach(function (pair) {
+            var opt = docRef.createElement('option');
+            opt.value = pair[0];
+            opt.textContent = pair[1];
+            decision.appendChild(opt);
+        });
+        function labeled(text, node) {
+            var wrap = el('label', 'world-note', text);
+            wrap.appendChild(node);
+            return wrap;
+        }
+        parent.appendChild(labeled('Observation date', date));
+        parent.appendChild(labeled('What changed', changed));
+        parent.appendChild(labeled('Source or personal observation', source));
+        parent.appendChild(labeled('Thesis implication', implication));
+        parent.appendChild(labeled('Next review date', review));
+        parent.appendChild(labeled('Decision', decision));
+        var add = el('button', 'world-btn', 'Add note');
+        add.type = 'button';
+        add.addEventListener('click', function () {
+            var entry = api.emptyJournalEntry(new Date().toISOString(), 'case-note-' + Date.now().toString(16));
+            entry.caseId = researchCase.id;
+            entry.observationDate = date.value;
+            entry.changed = changed.value;
+            entry.source = source.value;
+            entry.implication = implication.value;
+            entry.nextReviewDate = review.value;
+            entry.decision = decision.value;
+            entry.outcomeId = state.outcomeId || '';
+            entry.linkId = state.linkId || '';
+            var result = api.appendCaseJournalBrowser(entry);
+            var status = docRef.getElementById('world-copy-status');
+            if (!result.ok) {
+                if (status) status.textContent = result.error;
+                return;
+            }
+            paint();
+        });
+        parent.appendChild(add);
+    }
+
     function renderBrief() {
         var brief = docRef.getElementById('world-brief');
         clear(brief);
         var view = active.selectedBrief(state);
         if (!view) return;
-        brief.appendChild(el('h2', '', 'Strategy brief'));
-        brief.appendChild(el('p', 'world-badge', active.DEMO_LABEL));
-        var dl = el('dl', 'world-brief');
-        function row(label, value) {
-            dl.appendChild(el('dt', '', label));
-            var dd = el('dd');
-            if (Array.isArray(value)) {
-                if (!value.length) dd.textContent = 'None listed.';
-                else {
-                    var ul = el('ul');
-                    value.forEach(function (item) { ul.appendChild(el('li', '', item)); });
-                    dd.appendChild(ul);
-                }
-            } else dd.textContent = value || '';
-            dl.appendChild(dd);
+        brief.appendChild(el('p', 'world-kicker', active.DEMO_LABEL));
+        brief.appendChild(el('h2', 'world-case-title', view.title || view.scenario.title));
+        var facts = el('dl', 'world-overview');
+        function fact(label, value) {
+            facts.appendChild(el('dt', '', label));
+            facts.appendChild(el('dd', '', value || 'Not recorded'));
         }
-        row('Scenario', view.scenario.code + '. ' + view.scenario.title);
-        row('What changed', view.scenario.whatChanged);
-        row('Selected outcome', view.outcome ? view.outcome.label + ' — ' + view.outcome.summary : '');
-        row('Main economic mechanism', view.scenario.mechanism);
-        row('Potentially affected industries', view.scenario.industries);
-        row('Counterarguments', view.scenario.counterarguments);
-        row('Unresolved evidence', view.scenario.unresolved);
-        row('What to investigate next', view.scenario.nextSteps);
-        row('Market evidence', view.market.evidenceStatus);
-        row('Asset return', view.market.assetReturn);
-        brief.appendChild(dl);
-        if (view.link) {
-            brief.appendChild(el('h2', '', 'Selected connection'));
-            brief.appendChild(connectionBlock(view.link));
-        } else {
-            brief.appendChild(el('p', 'world-note', 'Select a connection in the scenario explorer to inspect its mechanism.'));
-        }
+        fact('Evidence cutoff', view.cutoff || 'Not a dated research case');
+        fact('Horizon', view.horizon || 'Not recorded');
+        fact('Active outcome', view.outcome ? view.outcome.label : 'None');
+        fact('What changed', view.scenario.whatChanged);
+        var watch = (view.scenario.nextSteps || []).slice(0, 2).join(' ');
+        fact('What to watch', watch);
+        brief.appendChild(facts);
+        brief.appendChild(el('h2', '', 'Situation'));
+        renderFlow(brief, view);
+        brief.appendChild(fold('Evidence and counterarguments', function (body) {
+            (view.scenario.unresolved || []).forEach(function (item) { body.appendChild(el('p', '', item)); });
+            (view.scenario.counterarguments || []).forEach(function (item) { body.appendChild(el('p', '', 'Counterargument: ' + item)); });
+            if (view.indicators) {
+                view.indicators.forEach(function (ind) {
+                    body.appendChild(el('p', '', ind.name + ': ' + (ind.value == null ? 'Unavailable' : ind.value) + (ind.units ? ' ' + ind.units : '')));
+                });
+            }
+        }));
+        brief.appendChild(fold('Exposures and valuation notes', function (body) {
+            (view.instruments || []).forEach(function (ins) {
+                body.appendChild(el('p', '', ins.ticker + ' — ' + ins.exposure));
+                body.appendChild(el('p', 'world-note', 'Valuation: ' + ins.valuation));
+                renderValuationNote(body, ins);
+            });
+            if (!(view.instruments || []).length) body.appendChild(el('p', 'world-note', 'This demonstration does not name securities.'));
+            body.appendChild(el('p', '', 'Market evidence: ' + view.market.evidenceStatus));
+            body.appendChild(el('p', '', 'Asset return: ' + view.market.assetReturn));
+        }));
+        renderCaseJournal(brief);
         var open = el('button', 'world-btn on', 'Open scenario explorer');
         open.type = 'button';
         open.addEventListener('click', function () {
@@ -529,6 +706,47 @@
         if (map) map.resize();
     }
 
+    function copyStatus(text, kind) {
+        var node = docRef.getElementById('world-copy-status');
+        if (!node) return;
+        node.textContent = text || '';
+        node.className = kind === 'ok' ? 'thesis-ok' : 'thesis-warn';
+    }
+
+    function llmText() {
+        var view = active.selectedBrief(state);
+        var include = docRef.getElementById('world-include-private');
+        var journal = [];
+        if (include && include.checked && root.KutunThesis && researchCase) {
+            var loaded = root.KutunThesis.readCaseJournalBrowser();
+            journal = (loaded.entries || []).filter(function (entry) { return entry.caseId === researchCase.id; });
+        }
+        if (active.kind === 'research' && researchCase && root.KutunResearch && root.KutunResearch.llmMarkdown) {
+            return root.KutunResearch.llmMarkdown(researchCase, view, { includePrivate: !!(include && include.checked), journal: journal });
+        }
+        var lines = ['# ' + (view && view.title ? view.title : 'World Monitor')];
+        lines.push(active.DEMO_LABEL || '');
+        if (view && view.outcome) lines.push('Outcome: ' + view.outcome.label);
+        if (view && view.link) lines.push('Link: ' + view.link.id + ' ' + (view.link.mechanism || ''));
+        lines.push('Private notes, decisions, and holdings are omitted.');
+        return lines.join('\n');
+    }
+
+    function copyPacket() {
+        var text = llmText();
+        var fallback = docRef.getElementById('world-copy-fallback');
+        function showFallback() {
+            if (fallback) { fallback.hidden = false; fallback.value = text; }
+            copyStatus('Clipboard unavailable. The packet is in the box below so you can copy it.', 'warn');
+        }
+        var clip = root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText;
+        if (!clip) { showFallback(); return; }
+        root.navigator.clipboard.writeText(text).then(function () {
+            if (fallback) fallback.hidden = true;
+            copyStatus('Copied for LLM.', 'ok');
+        }, showFallback);
+    }
+
     function exportPacket() {
         if (!researchCase || !root.KutunResearch) return;
         var text = root.KutunResearch.exportMarkdown(researchCase);
@@ -537,6 +755,7 @@
         a.download = 'kutun-ai-infra-case.md';
         a.click();
         URL.revokeObjectURL(a.href);
+        copyStatus('Markdown download started. Private notes stay out of that file.', 'ok');
     }
 
     function mount(documentRef) {
@@ -576,6 +795,8 @@
         });
         var exportBtn = docRef.getElementById('world-export-case');
         if (exportBtn) exportBtn.addEventListener('click', exportPacket);
+        var copyBtn = docRef.getElementById('world-copy-llm');
+        if (copyBtn) copyBtn.addEventListener('click', copyPacket);
         fetch('world/ai-infra-case.json', { cache: 'no-store' }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();

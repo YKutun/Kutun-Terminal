@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (Stage 3B2.2)
+**Last updated:** 2026-12-15 (situation workspace and dated journal; uncommitted)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -21,9 +21,9 @@ Stage 1B chart/event/snapshot integrity work is delivered. This file is the conc
 | `equity_data_meta.json` | `DDB6EADB4E62D361E71B015ADFB0895F707907EAC5696645545DD655C8760104` | |
 | `macro_events.json` | `3FE05932ADDF387DB1241497C472066B384968EFDBD340FEAE39B12888B95CC1` | curated; 12 events |
 | `live_news.json` | `11170E8477084E6E48E943F5F67051E80C0297B0908D2C09A1FE36AC4BB65826` | stale |
-| `app.js` | `72F7D17C580DA29C121A8DEBE0A0CDDB67F1228EFDA1526E67894EE9295F0D88` | world-tab hook only |
-| `index.html` | `6E77EAF18490D62BA489FEE65EBDD08A248ACBBE02E50CC7524D9313BF2B9950` | World Monitor shell |
-| `thesis.js` | `2CFB861064C3583B11FBEE7A593133C036DC8D57C47B1FED9F8C4AD1AAE100E5` | Stage 3A; unchanged in 3B1 |
+| `app.js` | `07FA8C6732646E93C252502CE9CE508FF3622D16EF82D72719DD8C05B327722A` | data-status summary fold |
+| `index.html` | `199CFF8AC63705FFA16ED574BE30E98D46EF7F73B11E3FCEA699F9876EAF7604` | situation handoff controls; script cache-bust `?v=3b3d` |
+| `thesis.js` | `B93EC369438AF7B8E774CBCDA7EB5C9115E02C470F030D5F5DC0842C121F0891` | summary, journal, optional holding, LLM copy |
 
 Canonical historical commodity file: `evidence/commodities_data_pre_refresh_20260916.json` = `D1BEDA347ECA8F0D6292DA61E951CE6957892EA61A53574B60D89ACF89B662EB`.
 
@@ -39,6 +39,23 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
 7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
 8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
+9. A review queue for journal dates, sourced prices, and the research-link follow button (`alsoOutcomeId`) are still open. See the situation-workspace section.
+
+---
+
+## Situation workspace and dated journal (2026-12-15)
+
+Uncommitted work on local `main` after `9b78452`. World Monitor keeps the globe, flat map, and layers. The research case opens with title, cutoff `2026-10-04T17:30:00Z`, horizon, active outcome, what changed, and what to watch. Evidence, counterarguments, exposures, and the GEV/ETN notes sit in sections. A flowchart and a text view use the same outcome and link selection. The header badge says "Research case — not a recommendation" or "Demo data — not current research."
+
+Research / Theses opens a saved thesis in a summary. Edit shows the grouped form. Saving returns to the summary. Journal entries record an observation date, what changed, a source or personal observation, a thesis implication, an optional next review date, and an optional Buy / Pass / Watch decision. Earlier entries stay. Thesis journal travels in the JSON backup. Older thesis files still load: a missing journal becomes an empty list and a missing holding stays empty. Case notes are a separate browser store, `kutun.caseJournal.v1`, and can point at an outcome or causal-link id. An optional private holding can be typed on a user-created thesis. Trade date and cost basis stay blank until entered. No holding is stored in the repository.
+
+Copy for LLM and Download Markdown are separate buttons. Private notes, decisions, and holdings are omitted unless the include box is checked. The research-case markdown download stays the public case packet even if that box is checked. If the clipboard refuses, the packet is shown in a text box.
+
+**How to try it:** from the inner project, open `http://127.0.0.1:8000/Kutun-Terminal-main/` (port 8000 is already serving the outer folder). Hard-reload. World Monitor: read the overview, click each outcome and a causal link, open the text view, switch Globe and Flat map, use Copy for LLM, then Download Markdown. Research / Theses: create a thesis, Save, confirm the summary, add a journal entry, reload. Leave the private checkbox off and confirm the copy says private notes are omitted.
+
+**Tests this session:** `node tests/test_research_case.js` 41/0. `test_world_monitor.js` 23/0. `test_thesis.js` 37/0. `test_data_status.js` 42/0. `node --check` on `thesis.js`, `world/research.js`, `world/monitor.js`, and `app.js` exited 0. Passing tests do not prove the research is correct.
+
+Browser, same nested URL: globe and flat map both toggle the header button; Enter on a focused flowchart outcome selects it; all three outcomes and a shift causal link show mechanism, evidence, and invalidation; a case note and a thesis journal entry were still present after reload; a saved thesis opened in read mode with Edit; Copy for LLM omitted the journal until the box was checked, then included it; Download Markdown started and did not contain the private note; a denied clipboard showed the packet in the fallback box. Disposable browser rows were removed afterward. Thesis storage was empty before the check and empty after it.
 
 ---
 

@@ -40,7 +40,7 @@
 .world-filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .world-body {
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr) 320px;
+    grid-template-columns: 260px minmax(0, 1fr) minmax(360px, 440px);
     gap: 8px;
     min-height: 0;
 }
@@ -69,10 +69,33 @@
     font-weight: 700;
 }
 .world-pane p, .world-pane li, .world-brief dt, .world-brief dd {
-    font-size: 0.78rem;
-    line-height: 1.45;
-    color: #d5d5d5;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #f2f2f2;
+    max-width: 68ch;
 }
+.world-case-title { font-size: 1.15rem; color: #fff; margin: 4px 0 8px; }
+.world-kicker { color: #111; background: var(--amber); display: inline-block; font-weight: 700; font-size: 0.75rem; padding: 2px 6px; }
+.world-overview { display: grid; grid-template-columns: 9.5rem 1fr; gap: 6px 10px; margin: 8px 0 12px; }
+.world-overview dt { color: #c8c8c8; font-size: 0.78rem; }
+.world-overview dd { margin: 0; }
+.world-flow { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.world-flow-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.world-flow-node {
+    border: 1px solid #3a3a3a;
+    background: #121212;
+    color: #f2f2f2;
+    border-radius: 6px;
+    padding: 8px;
+    max-width: 68ch;
+}
+.world-flow-btn { font-family: var(--font); text-align: left; cursor: pointer; }
+.world-flow-btn.active { border-color: var(--blue); }
+.world-flow-k { display: block; color: var(--amber); font-size: 0.72rem; letter-spacing: 0.4px; margin-bottom: 2px; }
+.world-flow-arrow { color: #aaa; font-size: 0.9rem; }
+.world-fold { margin: 8px 0; }
+.world-fold summary { cursor: pointer; color: var(--amber); font-size: 0.95rem; }
+.ds-fold summary { cursor: pointer; }
 .world-note { color: #9a9a9a; font-size: 0.75rem; line-height: 1.4; }
 .world-item {
     display: block;

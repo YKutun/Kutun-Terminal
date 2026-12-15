@@ -115,6 +115,11 @@ section('valuation notes stay unassigned');
     assert('export keeps the cutoff and does not claim a price is implied', text.indexOf(data.cutoffUtc) >= 0 && text.indexOf('priced in') < 0 && text.indexOf('target price') < 0);
     const src = fs.readFileSync(path.join(rootDir, 'world', 'research.js'), 'utf8');
     assert('valuation logic does not read saved price files', src.indexOf('equity_data') < 0 && src.indexOf('sector_historical') < 0);
+    const brief = { outcome: data.scenario.outcomes[0], link: data.links[2] };
+    const quiet = R.llmMarkdown(data, brief, { includePrivate: false, journal: [{ observationDate: '2026-10-05', decision: 'watch', changed: 'PRIVATE-NOTE', source: 'desk', implication: 'none' }] });
+    const spoken = R.llmMarkdown(data, brief, { includePrivate: true, journal: [{ observationDate: '2026-10-05', decision: 'watch', changed: 'PRIVATE-NOTE', source: 'desk', implication: 'none', outcomeId: 'out-bind', linkId: 'rel-c-bind' }] });
+    assert('llm copy names the selected outcome and omits private notes by default', quiet.indexOf(data.scenario.outcomes[0].label) >= 0 && quiet.indexOf('PRIVATE-NOTE') < 0 && quiet.indexOf('omitted') >= 0);
+    assert('llm copy includes a private note only when asked', spoken.indexOf('PRIVATE-NOTE') >= 0 && spoken.indexOf('Unavailable') >= 0);
 }
 
 section('thesis storage is untouched by the research module');

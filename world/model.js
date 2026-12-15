@@ -388,7 +388,11 @@
             links: activeLinks(state),
             shared: sharedExposure(sc.id),
             market: clone(sc.market),
-            demo: true
+            demo: true,
+            cutoff: null,
+            horizon: 'Fictional demonstration. Not a research horizon.',
+            title: sc.title,
+            question: sc.summary
         };
     }
 

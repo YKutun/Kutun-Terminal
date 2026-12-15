@@ -172,7 +172,10 @@
                 instruments: clone(data.instruments),
                 gaps: clone(data.gaps),
                 challenge: clone(data.challenge),
-                cutoff: data.cutoffUtc
+                cutoff: data.cutoffUtc,
+                horizon: data.horizon,
+                title: data.title,
+                question: data.question
             };
         }
         return {
@@ -283,10 +286,55 @@
         return lines.join('\n');
     }
 
+    function llmMarkdown(data, brief, options) {
+        var lines = [exportMarkdown(data)];
+        lines.push('## Selected view');
+        if (brief && brief.outcome) {
+            lines.push('Outcome: ' + brief.outcome.label);
+            lines.push(brief.outcome.summary || '');
+            lines.push('Assumptions: ' + (brief.outcome.assumptions || 'Not recorded'));
+            lines.push('Invalidation: ' + (brief.outcome.invalidation || 'Not recorded'));
+        } else {
+            lines.push('No outcome is selected.');
+        }
+        if (brief && brief.link) {
+            lines.push('Causal link: ' + brief.link.id + ' (' + brief.link.kind + ')');
+            lines.push(brief.link.mechanism || '');
+            lines.push('Supporting evidence: ' + (brief.link.supportingEvidence || 'Not recorded'));
+            lines.push('Invalidation: ' + (brief.link.invalidation || 'Not recorded'));
+        } else {
+            lines.push('No causal link is selected.');
+        }
+        lines.push('');
+        lines.push('## Missing valuation inputs');
+        var noted = false;
+        (data.instruments || []).forEach(function (ins) {
+            if (!ins.valuationNote) return;
+            noted = true;
+            lines.push('- ' + ins.ticker + ': ' + ins.valuationNote.status + ' Price: ' + (ins.valuationNote.price == null ? 'Unavailable' : ins.valuationNote.price) + '.');
+            (ins.valuationNote.gaps || []).forEach(function (gap) { lines.push('  - ' + gap); });
+        });
+        if (!noted) lines.push('No valuation notes are attached to this case.');
+        lines.push('');
+        if (options && options.includePrivate) {
+            lines.push('## Private notes included by the user');
+            var notes = (options.journal || []).slice();
+            if (!notes.length) lines.push('No private notes were stored for this case.');
+            notes.forEach(function (entry) {
+                lines.push('- ' + entry.observationDate + ' ' + (entry.decision || 'unset') + '. ' + entry.changed + ' Source: ' + (entry.source || 'Not recorded') + ' Implication: ' + (entry.implication || 'Not recorded') + (entry.outcomeId ? ' Outcome: ' + entry.outcomeId : '') + (entry.linkId ? ' Link: ' + entry.linkId : ''));
+            });
+        } else {
+            lines.push('Private notes, decisions, and holdings are omitted.');
+        }
+        lines.push('');
+        return lines.join('\n');
+    }
+
     root.KutunResearch = {
         KINDS: KINDS,
         validateCase: validateCase,
         createApi: createApi,
-        exportMarkdown: exportMarkdown
+        exportMarkdown: exportMarkdown,
+        llmMarkdown: llmMarkdown
     };
 })(typeof window !== 'undefined' ? window : globalThis);

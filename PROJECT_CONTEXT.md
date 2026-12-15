@@ -10,9 +10,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated Stage 3B2.2)
+## CURRENT STATE (authoritative — read this first; updated situation workspace)
 
-**Current stage:** Stage 3B2.2 adds structured valuation notes for GE Vernova (GEV) and Eaton (ETN) inside the existing AI-infrastructure research case. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 evidence cutoff is unchanged. The fictional demo, thesis storage, the Valuation & Credit placeholder, and saved market datasets were not changed. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. The research-case follow button still appears only for demo links that set `alsoScenarioId`.
+**Current stage:** The World Monitor research case now opens as a scannable situation, with a flowchart for the three AI-infrastructure outcomes, and Research / Theses opens a saved thesis in a summary. Dated journal entries persist in the browser. Copy for LLM is separate from Download Markdown and omits private notes unless the user checks the box. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 evidence cutoff is unchanged. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. The research-case follow button still appears only for demo links that set `alsoScenarioId`. This checkpoint is uncommitted on local `main`; HEAD is still `9b78452`.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -45,12 +45,13 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 | Research / Theses workspace (local save, export/import) | Stage 3A — logic tests; Chrome **NOT VERIFIED** |
 | World Monitor and Scenario Explorer (demo globe) | Stage 3B1 — model tests; Chrome **NOT PERFORMED** |
 | AI-infrastructure research case | Stage 3B2.1 — committed `5a13b19`. Browser checked 2026-12-15. Follow-to-other-outcome control still absent on research links |
-| Dated valuation notes for GEV and ETN | **Stage 3B2.2 (this checkpoint)** — notes only. No price, multiple, or return is assigned |
+| Dated valuation notes for GEV and ETN | Stage 3B2.2 — committed `e1e3373`, browser pass `9b78452`. Notes only. No price, multiple, or return is assigned |
+| Situation workspace, dated journal, LLM handoff | **This checkpoint, uncommitted** — readable World Monitor case, thesis summary, browser journal, Copy for LLM |
 | Sourced prices and a return estimate | Still blocked on a sourced price and a documented financial denominator, with those dates kept separate |
-| Event-offset / event-methodology repair | Still open; not part of Stage 3B2.2 |
-| First domino-thesis pilot | Started as the thesis workspace; review workflow and market comparison are not built |
+| Event-offset / event-methodology repair | Still open |
+| First domino-thesis pilot | Thesis summary and dated journal exist. A review queue and market comparison are not built |
 | Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
-| Later product work (energy deep-dive, news, map, journal, paper portfolio) | Not started; see Product Direction |
+| Later product work (energy deep-dive, news, review queue) | Not started; see Product Direction |
 
 ---
 
@@ -64,15 +65,15 @@ Deferred: full DCF/comps portal, world map, automated trading, leverage optimisa
 
 ### Current features (implemented)
 - Static-snapshot dashboard: commodities, sector ETFs, equities, news, macro-event archive, data-status panel.
-- Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. Browser storage only; not investment advice and not loaded from the repository.
-- World Monitor: a globe (MapLibre GL JS 5.6.2) with local Natural Earth country shapes, a fictional demo, and one evidence-backed AI-infrastructure research case. GEV and ETN have valuation notes that separate company-reported figures, guidance, plans, and unset assumptions. Prices remain unavailable. The case is not a recommendation. Personal theses stay in browser storage.
+- Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. A saved thesis opens as a summary (status, horizon, next review, invalidation, latest journal line). Edit opens the grouped form. Dated journal entries and an optional private holding live on the thesis and travel in the JSON backup. Browser storage only; not investment advice and not loaded from the repository.
+- World Monitor: a globe (MapLibre GL JS 5.6.2) with local Natural Earth country shapes, a fictional demo, and one evidence-backed AI-infrastructure research case. The case opens with cutoff, horizon, active outcome, what changed, and what to watch, plus a flowchart and a text view of the same relationships. GEV and ETN have valuation notes that separate company-reported figures, guidance, plans, and unset assumptions. Prices remain unavailable. The case is not a recommendation. Case notes stay in a separate browser store from theses.
 - Historical event mode shared by the main terminal and the FX & Commodities tab: event selector, event horizons (1W/1M/3M/6M/Event-year end/1Y/5Y/MAX, observation-based), validated chronological series views, 7-day baseline-age limit, pre-event baseline, multi-series date alignment, event audit table (T+1/T+5/T+22/T+252), Latest Snapshot reset.
 - Sector panel disclosure: "Sector ETF price returns use provider Close and exclude distributions. Data before each ETF's available history is unavailable." Event mode names ETFs with no history before the event.
 
 ### Planned (NOT implemented — do not assume these exist)
-- Competing-scenario modelling beyond one thesis record.
-- Market-expectation comparison against prices, candidate-exposure shortlists, and timestamped paper deployment decisions.
-- Outcome review of past decisions.
+- Competing-scenario modelling beyond one thesis record and the three research-case outcomes.
+- Market-expectation comparison against prices, candidate-exposure shortlists, and a review queue for past decisions.
+- An in-app LLM call. Copy for LLM only prepares the packet.
 
 ### Event-window conventions (settled in code and tests)
 Archive events are **date-only** (no intraday times). Returns are provisional until a methodology decision is made.

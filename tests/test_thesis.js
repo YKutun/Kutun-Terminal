@@ -177,6 +177,82 @@ section('hypothetical example is labelled and not auto-loaded');
     assert('empty storage loads no thesis', T.readStored(storage).theses.length === 0);
 }
 
+section('journal persistence and older records');
+{
+    const legacy = {
+        schema: 1,
+        kind: 'kutun-theses',
+        theses: [{
+            id: 'thesis-old',
+            createdAt: ISO,
+            updatedAt: ISO,
+            title: 'Older note',
+            status: 'draft',
+            development: '',
+            geography: '',
+            industryExposure: '',
+            links: [{ effect: '', mechanism: '' }, { effect: '', mechanism: '' }, { effect: '', mechanism: '' }],
+            beneficiaries: '',
+            adverselyAffected: '',
+            timing: '12 months',
+            catalysts: '',
+            evidence: [{ kind: 'assumption', text: 'Old assumption', sourceUrl: '', sourceDate: '', note: '' }],
+            counterevidence: [{ kind: 'assumption', text: '', sourceUrl: '', sourceDate: '', note: '' }],
+            marketExpectations: '',
+            supportConditions: '',
+            invalidateConditions: 'A dated filing',
+            nextReviewDate: '2026-12-01',
+            example: false
+        }]
+    };
+    const storage = memoryStorage(JSON.stringify(legacy));
+    const loaded = T.readStored(storage);
+    assert('an older thesis without a journal still loads', loaded.ok && loaded.theses[0].title === 'Older note' && Array.isArray(loaded.theses[0].journal) && loaded.theses[0].journal.length === 0 && loaded.theses[0].holding == null);
+    const open = loaded.theses[0];
+    const first = T.emptyJournalEntry('2026-11-01T12:00:00.000Z', 'note-1');
+    first.observationDate = '2026-11-02';
+    first.changed = 'Later observation';
+    first.source = 'Personal observation';
+    first.implication = 'Watch the next filing';
+    const earlier = T.emptyJournalEntry('2026-10-01T12:00:00.000Z', 'note-0');
+    earlier.observationDate = '2026-10-15';
+    earlier.changed = 'Earlier observation';
+    open.journal = [first, earlier];
+    open.holding = { label: 'Sample issuer', shares: '4', tradeDate: '', costBasis: '' };
+    const saved = T.commitSave(loaded.theses.filter(function (t) { return t.id !== open.id; }), open, storage, ISO2);
+    assert('journal save keeps both entries', saved.ok && saved.open.journal.length === 2);
+    const again = T.readStored(storage);
+    assert('journal history reloads in observation order', again.ok && again.theses[0].journal.map(function (e) { return e.observationDate; }).join() === '2026-10-15,2026-11-02');
+    const quiet = T.thesisMarkdown(again.theses[0], { includePrivate: false });
+    const spoken = T.thesisMarkdown(again.theses[0], { includePrivate: true });
+    assert('private notes and the sample holding are omitted unless requested', quiet.indexOf('Sample issuer') < 0 && quiet.indexOf('Earlier observation') < 0 && quiet.indexOf('omitted') >= 0);
+    assert('an explicit copy includes the journal and the sample holding', spoken.indexOf('Earlier observation') >= 0 && spoken.indexOf('Sample issuer') >= 0 && spoken.indexOf('4') >= 0);
+    const round = T.exportDocument(again.theses, ISO2);
+    const imported = T.applyImport([], round.text, 'skip');
+    assert('exported journal imports without dropping earlier entries', imported.ok && imported.theses[0].journal.length === 2 && imported.theses[0].journal[0].changed === 'Earlier observation');
+}
+
+section('case notes stay separate from thesis storage');
+{
+    const storage = memoryStorage(null);
+    storage.getItem = function (key) { return key === 'kutun.caseJournal.v1' ? this.caseRaw : this.raw; };
+    storage.setItem = function (key, value) { if (key === 'kutun.caseJournal.v1') this.caseRaw = value; else this.raw = value; };
+    const entry = T.emptyJournalEntry(ISO, 'case-note-1');
+    entry.caseId = 'case-ai-na-2026';
+    entry.observationDate = '2026-10-04';
+    entry.changed = 'Queue commentary';
+    entry.outcomeId = 'out-bind';
+    entry.linkId = 'rel-c-bind';
+    const stored = T.appendCaseJournal(storage, entry);
+    assert('a case note appends without a thesis record', stored.ok && stored.entries.length === 1 && storage.raw == null);
+    const second = T.emptyJournalEntry(ISO2, 'case-note-2');
+    second.caseId = 'case-ai-na-2026';
+    second.observationDate = '2026-10-06';
+    second.changed = 'Follow-up';
+    const both = T.appendCaseJournal(storage, second);
+    assert('a later case note keeps the earlier one', both.ok && both.entries.length === 2 && both.entries[0].id === 'case-note-1');
+}
+
 console.log('\n' + '─'.repeat(50));
 console.log('Results: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

@@ -670,12 +670,16 @@ function renderDataStatusPanel() {
             </div>`);
     }
 
+    const names = ['equities', 'sectors', 'commodities', 'news', 'events'];
+    const loadedCount = names.filter(function (name) { return datasetStatus[name] && datasetStatus[name].status === 'loaded'; }).length;
     panel.innerHTML = `
-        <div class="ds-header">
-            <span class="ds-title">DATA STATUS</span>
-            <span class="ds-subtitle">Static snapshots · Not streaming · Freshness flag: &gt;${STALE_DAYS} calendar days (not exchange-calendar)</span>
-        </div>
-        ${rows.join('')}
+        <details class="ds-fold">
+            <summary class="ds-header">
+                <span class="ds-title">DATA STATUS</span>
+                <span class="ds-subtitle">${loadedCount} of ${names.length} datasets loaded · Static snapshots · Not streaming · Freshness flag: &gt;${STALE_DAYS} calendar days. Open for per-dataset dates.</span>
+            </summary>
+            ${rows.join('')}
+        </details>
     `;
 }
 
