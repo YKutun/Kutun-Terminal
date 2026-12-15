@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-10-02 (Stage 3B1)
+**Last updated:** 2026-10-04 (Stage 3B2.1)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -37,6 +37,23 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 4. Live Chrome confirmation of Stage 2E (table in the Stage 2E section). **NOT VERIFIED**.
 5. Live Chrome confirmation of Stage 3A (manual steps in the Stage 3A section). **NOT VERIFIED**.
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
+7. Live Chrome confirmation of Stage 3B2.1. **NOT VERIFIED**.
+
+---
+
+## Stage 3B2.1 (2026-10-04)
+
+One research case, `world/ai-infra-case.json`, shown in the existing World Monitor. Logic is `world/research.js`. The fictional demo stays behind **Fictional demo**. Nothing is written to thesis storage or market files.
+
+Research cutoff: **2026-10-04T17:30:00Z**. Sources actually retrieved: ERCOT (Batch Zero release 2026-06-18, trending-topics PDF, 2026-07-29 Senate slides), PJM 2026 Load Forecast Report and 2026-01-23 method slides, NERC 2025 LTRA and infographic, EIA June 2025 STEO and 2026-01-13 press release, Microsoft FY2026 Q4 call page, GE Vernova Q2 2026 release, First Trust GRID holdings display dated 2026-10-02, State Street XLU holdings as of 2026-09-14.
+
+Working assessment, not a probability: implementation (connection studies, transmission timing, equipment cycle) is the leading 12–24 month constraint hypothesis. Prices, PJM's megawatt table, and several company filings were not retrieved.
+
+**Tests this session:** `node tests/test_research_case.js` 18/0. `test_world_monitor.js` 23/0. `test_thesis.js` 29/0. `test_data_status.js` 42/0. `test_event_analysis.js` 969/0. Syntax checks on `world/research.js` and `world/monitor.js` exit 0. Passing tests do not prove the research is correct. Chrome **NOT VERIFIED**.
+
+Manual Chrome: hard-reload, open World Monitor, confirm the research badge and cutoff, switch the three outcomes and a causal link, open Current State and see Unavailable on prices, export the packet, switch to Fictional demo and back, then open Research / Theses.
+
+Next checkpoint: Stage 3B2.2, a dated valuation only after a documented price source. Not started.
 
 ---
 

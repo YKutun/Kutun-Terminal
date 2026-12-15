@@ -1,0 +1,714 @@
+{
+  "schema": 1,
+  "kind": "kutun-research-case",
+  "id": "case-ai-na-2026",
+  "title": "North American AI infrastructure, 12–24 months",
+  "label": "Research case — not a recommendation",
+  "cutoffUtc": "2026-10-04T17:30:00Z",
+  "question": "What is most likely to constrain North American AI infrastructure deployment over the next 12–24 months, who captures the resulting economic value, and what evidence would change that assessment?",
+  "horizon": "12–24 months from the cutoff. This is a research horizon, not a required holding period. Shorter catalysts are listed on the decisions.",
+  "defaultOutcomeId": "out-bind",
+  "defaultLayers": ["demand", "power", "equipment"],
+  "layers": [
+    { "id": "demand", "label": "Demand regions" },
+    { "id": "power", "label": "Power regions" },
+    { "id": "equipment", "label": "Equipment" },
+    { "id": "fuel", "label": "Fuel" }
+  ],
+  "sources": [
+    {
+      "id": "src-ercot-senate",
+      "publisher": "ERCOT",
+      "title": "ERCOT Update, Senate panel slides",
+      "url": "https://www.ercot.com/files/docs/2026/07/29/ERCOT-Senate-July-29-Panel-1-Assessing-The-Grid.pdf",
+      "publicationDate": "2026-07-29",
+      "retrieved": "2026-10-04",
+      "locator": "Large Load Interconnection Requests as of June 2026; generation queue as of June 30, 2026"
+    },
+    {
+      "id": "src-ercot-news",
+      "publisher": "ERCOT",
+      "title": "PUCT approves ERCOT Batch Zero process",
+      "url": "https://www.ercot.com/news/release/06182026-puct-approves-ercots",
+      "publicationDate": "2026-06-18",
+      "retrieved": "2026-10-04",
+      "locator": "News release"
+    },
+    {
+      "id": "src-ercot-topics",
+      "publisher": "ERCOT",
+      "title": "Trending Topics: batch connection process for large electricity users",
+      "url": "https://www.ercot.com/files/docs/2026/06/18/Trending-Topics-ERCOT-s-New-Batch-Connection-Process-for-Large-Electricity-Users-v2.pdf",
+      "publicationDate": "2026-06-18",
+      "retrieved": "2026-10-04",
+      "locator": "Queue total and all-time peak comparison"
+    },
+    {
+      "id": "src-pjm-report",
+      "publisher": "PJM",
+      "title": "2026 Load Forecast Report",
+      "url": "https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report.pdf",
+      "publicationDate": null,
+      "retrieved": "2026-10-04",
+      "locator": "Near-term comparison with the 2025 forecast; load-adjustment zones. A separate cover date was not copied."
+    },
+    {
+      "id": "src-pjm-method",
+      "publisher": "PJM",
+      "title": "2026 PJM Long-Term Load Forecast presentation",
+      "url": "https://www.pjm.com/-/media/DotCom/committees-groups/subcommittees/las/2026/20260123/20260123-item-03---pjm-2026-long-term-load-forecast---presentation.pdf",
+      "publicationDate": "2026-01-23",
+      "retrieved": "2026-10-04",
+      "locator": "Firm versus non-firm screen, 36-month ramp, 70 percent utilization"
+    },
+    {
+      "id": "src-nerc-ltra",
+      "publisher": "NERC",
+      "title": "2025 Long-Term Reliability Assessment",
+      "url": "https://www.nerc.com/globalassets/our-work/assessments/nerc_ltra_2025.pdf",
+      "publicationDate": null,
+      "retrieved": "2026-10-04",
+      "locator": "Demand trends; PJM and ERCOT risk summaries. NERC's website listed the file as modified 2026-02-24. The PDF cover date was not copied separately."
+    },
+    {
+      "id": "src-nerc-info",
+      "publisher": "NERC",
+      "title": "2025 Long-Term Reliability Assessment infographic",
+      "url": "https://www.nerc.com/globalassets/our-work/assessments/ltra_infographic_2025.pdf",
+      "publicationDate": null,
+      "retrieved": "2026-10-04",
+      "locator": "Infrastructure pace: supply chain, interconnection and approval delays"
+    },
+    {
+      "id": "src-eia-steo",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "Short-Term Energy Outlook, June 2025",
+      "url": "https://www.eia.gov/outlooks/steo/archives/Jun25.pdf",
+      "publicationDate": null,
+      "retrieved": "2026-10-04",
+      "locator": "Electricity demand section. The file is dated June 2025; the day of the month was not printed as a single date."
+    },
+    {
+      "id": "src-eia-press",
+      "publisher": "U.S. Energy Information Administration",
+      "title": "Press release: strongest four-year growth in U.S. electricity demand since 2000",
+      "url": "https://www.eia.gov/pressroom/releases/press582.php",
+      "publicationDate": "2026-01-13",
+      "retrieved": "2026-10-04",
+      "locator": "Opening paragraphs"
+    },
+    {
+      "id": "src-msft-call",
+      "publisher": "Microsoft",
+      "title": "Fiscal year 2026 fourth-quarter earnings conference call",
+      "url": "https://www.microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q4",
+      "publicationDate": null,
+      "retrieved": "2026-10-04",
+      "locator": "Capital expenditure and capacity remarks. A date was not extracted from the transcript text; Reuters dated the earnings news 2026-07-29, which is secondary timing."
+    },
+    {
+      "id": "src-gev",
+      "publisher": "GE Vernova",
+      "title": "Second quarter 2026 earnings press release",
+      "url": "https://www.gevernova.com/news/press-releases/ge-vernova-reports-second-quarter-2026-financial-results-raises-2026-financial",
+      "publicationDate": "2026-07-22",
+      "retrieved": "2026-10-04",
+      "locator": "Orders, backlog, gas equipment and electrification data-center orders. The date is taken from the issuer file name 07222026."
+    },
+    {
+      "id": "src-grid",
+      "publisher": "First Trust",
+      "title": "GRID holdings as displayed for the US fund",
+      "url": "https://www.firsttrust.ca/Retail/Etf/EtfHoldingsListing.aspx?Ticker=SGRD",
+      "publicationDate": "2026-10-02",
+      "retrieved": "2026-10-04",
+      "locator": "Holdings of GRID as at 2026-10-02 on the First Trust Canada page. This is an issuer-family display, not a US factsheet PDF."
+    },
+    {
+      "id": "src-xlu",
+      "publisher": "State Street",
+      "title": "State Street Utilities Select Sector SPDR ETF (XLU) top holdings",
+      "url": "https://www.ssga.com/us/en/intermediary/etfs/state-street-utilities-select-sector-spdr-etf-xlu",
+      "publicationDate": "2026-09-14",
+      "retrieved": "2026-10-04",
+      "locator": "Fund top holdings as of Sep 14 2026"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "ind-ercot-requests",
+      "name": "ERCOT large-load interconnection requests",
+      "kind": "observed",
+      "value": "about 474 GW",
+      "units": "GW of requested interconnection, not consumption",
+      "geography": "ERCOT",
+      "period": "as of June 2026",
+      "sourceIds": ["src-ercot-senate"],
+      "note": "ERCOT said about 90 percent were data centers. A request is not operating load and is not a commitment to build."
+    },
+    {
+      "id": "ind-ercot-requests-june18",
+      "name": "Earlier ERCOT large-load request total",
+      "kind": "observed",
+      "value": "more than 438,000 MW",
+      "units": "MW of requests",
+      "geography": "ERCOT",
+      "period": "as of mid-2026, published 2026-06-18",
+      "sourceIds": ["src-ercot-news", "src-ercot-topics"],
+      "note": "Nearly 89 percent data centers in the June 18 release. Do not average this with the later 474 GW figure."
+    },
+    {
+      "id": "ind-ercot-peak",
+      "name": "ERCOT all-time peak demand",
+      "kind": "observed",
+      "value": "85,508 MW",
+      "units": "MW",
+      "geography": "ERCOT",
+      "period": "2023-08-10",
+      "sourceIds": ["src-ercot-topics"],
+      "note": "Historical peak. It is not a forecast and it is not comparable to a request queue as if both were energy."
+    },
+    {
+      "id": "ind-ercot-gen-queue",
+      "name": "ERCOT active generation interconnection requests",
+      "kind": "observed",
+      "value": "462,785 MW",
+      "units": "MW of requests",
+      "geography": "ERCOT",
+      "period": "as of 2026-06-30",
+      "sourceIds": ["src-ercot-senate"],
+      "note": "Includes solar 161,554 MW, wind 47,991 MW, storage 170,945 MW and gas 77,607 MW. Storage was also described as 171 GW / 410 GWh. Megawatts of capacity are not megawatt-hours of energy. Requests are not operating plants."
+    },
+    {
+      "id": "ind-eia-commercial",
+      "name": "EIA commercial electricity consumption growth",
+      "kind": "forecast",
+      "value": "3 percent in 2025 and 5 percent in 2026",
+      "units": "percent growth in commercial-sector electricity use",
+      "geography": "United States",
+      "period": "forecast years 2025 and 2026",
+      "sourceIds": ["src-eia-steo"],
+      "note": "EIA cited data centers as an expanding commercial demand source, especially in ERCOT and PJM. This is not a data-center-only total."
+    },
+    {
+      "id": "ind-eia-total",
+      "name": "EIA total U.S. electricity-use growth",
+      "kind": "forecast",
+      "value": "1 percent in 2026 and 3 percent in 2027",
+      "units": "percent growth in total electricity use",
+      "geography": "United States",
+      "period": "January 2026 Short-Term Energy Outlook horizon",
+      "sourceIds": ["src-eia-press"],
+      "note": "EIA attributed the multi-year rise largely to large computing facilities. It is not a measure of data-center megawatts."
+    },
+    {
+      "id": "ind-nerc-peak",
+      "name": "NERC aggregated summer peak demand growth",
+      "kind": "forecast",
+      "value": "over 224 GW",
+      "units": "GW of summer peak demand over 10 years",
+      "geography": "North American bulk power system",
+      "period": "10-year assessment in the 2025 LTRA",
+      "sourceIds": ["src-nerc-ltra"],
+      "note": "NERC said new data centers account for most of the projected increase. This is a peak-demand forecast, not energy and not a count of projects that will operate."
+    },
+    {
+      "id": "ind-pjm-method",
+      "name": "PJM near-term large-load screen",
+      "kind": "observed",
+      "value": "Near-term forecast lower than the 2025 vintage; RTO megawatt total not copied",
+      "units": null,
+      "geography": "PJM",
+      "period": "2026 Long-Term Load Forecast",
+      "sourceIds": ["src-pjm-report", "src-pjm-method"],
+      "note": "The 2026 forecast is lower than PJM's own 2025 forecast through 2032, partly because near-term years count firm electric-service or construction commitments and derate other projects. A 36-month minimum ramp and a 70 percent utilization default were described. The RTO megawatt table was not copied in this retrieval, so no PJM gigawatt total is stated."
+    },
+    {
+      "id": "ind-msft-capex",
+      "name": "Microsoft quarterly capital expenditure",
+      "kind": "company-reported",
+      "value": "41 billion dollars",
+      "units": "USD, fiscal fourth quarter",
+      "geography": "Company-wide, not North America only",
+      "period": "quarter discussed on the FY2026 Q4 call",
+      "sourceIds": ["src-msft-call"],
+      "note": "About two thirds was short-lived CPUs and GPUs. Finance leases were 5.6 billion dollars, described as primarily large datacenter sites. This is not a grid measurement."
+    },
+    {
+      "id": "ind-msft-gw",
+      "name": "Microsoft capacity addition",
+      "kind": "company-reported",
+      "value": "another gigawatt",
+      "units": "GW of company capacity",
+      "geography": "Company-wide",
+      "period": "the quarter discussed on the FY2026 Q4 call",
+      "sourceIds": ["src-msft-call"],
+      "note": "Management also said the company remained on track to roughly double overall capacity in two years. That is company guidance about its own fleet, not ERCOT or PJM load."
+    },
+    {
+      "id": "ind-gev-rpo",
+      "name": "GE Vernova backlog",
+      "kind": "company-reported",
+      "value": "176 billion dollars",
+      "units": "USD of remaining performance obligation",
+      "geography": "Company-wide",
+      "period": "as of 2026-06-30",
+      "sourceIds": ["src-gev"],
+      "note": "Orders in the quarter were 24.2 billion dollars. Electrification data-center orders were over 5 billion dollars year to date, more than double the 2025 total. Not a North America-only figure."
+    },
+    {
+      "id": "ind-gev-gas",
+      "name": "GE Vernova gas equipment under contract",
+      "kind": "guidance",
+      "value": "116 GW reported; at least 125 GW anticipated by year-end 2026",
+      "units": "GW of equipment and slot reservations, not MWh",
+      "geography": "Company-wide; the call named the US, Brazil and Qatar among order locations",
+      "period": "second quarter 2026, with a year-end 2026 expectation",
+      "sourceIds": ["src-gev"],
+      "note": "Slot reservations are not delivered turbines. Annual output expectations of 20 GW, 24 GW and 30 GW are company plans for later years, not observed North American generation."
+    },
+    {
+      "id": "ind-fuel-price",
+      "name": "Regional fuel price or delivered-gas cost",
+      "kind": "unavailable",
+      "value": null,
+      "units": null,
+      "geography": "North America",
+      "period": "not retrieved",
+      "sourceIds": [],
+      "note": "No regional fuel price was retrieved for this cutoff. EIA discussed natural gas in the January 2026 press release, but that sentence is not used here as a price."
+    },
+    {
+      "id": "ind-prices",
+      "name": "Current stock and ETF prices",
+      "kind": "unavailable",
+      "value": null,
+      "units": null,
+      "geography": "Listed markets",
+      "period": "not retrieved",
+      "sourceIds": [],
+      "note": "Saved terminal price files are not treated as current prices. No valuation or return is estimated."
+    }
+  ],
+  "claims": [
+    {
+      "id": "cl-requests-not-load",
+      "fact": "ERCOT publishes large-load interconnection requests separately from its historical peak demand, and it says not every request becomes a built project.",
+      "interpretation": "The request queue cannot be read as electricity that will be consumed in the next 12–24 months.",
+      "sourceIds": ["src-ercot-senate", "src-ercot-topics", "src-ercot-news"],
+      "counter": "Applicants told ERCOT that a majority of the tracked requests expect to be operational by 2030. That expectation is not a count of projects under construction.",
+      "status": "documented distinction",
+      "informationDate": "2026-07-29"
+    },
+    {
+      "id": "cl-bind",
+      "fact": "NERC says data centers can be developed faster than generation and transmission, and its infographic names supply chain, interconnection and approval delays. PJM now keeps non-firm large loads out of the near-term forecast. ERCOT's batch process studies large users together because the grid cannot accept every request at once.",
+      "interpretation": "On the documents retrieved, the leading 12–24 month constraint hypothesis is implementation: connection studies, transmission timing and equipment delivery, not a lack of announced demand. This is not a probability.",
+      "sourceIds": ["src-nerc-ltra", "src-nerc-info", "src-pjm-report", "src-ercot-news"],
+      "counter": "Microsoft said demand for its cloud exceeded available supply, and GE Vernova reported a large order book. Either fact can mean the constraint is inside the supplier, or that orders are already being filled. PJM's lower near-term forecast can also mean some announced load was never committed.",
+      "status": "analyst interpretation",
+      "informationDate": "2026-10-04"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node-ercot",
+      "name": "ERCOT region",
+      "layer": "power",
+      "lat": 31.0,
+      "lon": -99.2,
+      "marker": "regional",
+      "note": "Regional marker for the ERCOT interconnection area. Not a plant, substation or data-center campus."
+    },
+    {
+      "id": "node-pjm",
+      "name": "PJM region",
+      "layer": "power",
+      "lat": 40.2,
+      "lon": -77.8,
+      "marker": "regional",
+      "note": "Approximate regional marker for the PJM footprint. Not a surveyed centroid and not a facility."
+    },
+    {
+      "id": "node-dom",
+      "name": "Dominion zone",
+      "layer": "demand",
+      "lat": 37.54,
+      "lon": -77.46,
+      "marker": "regional",
+      "note": "Approximate marker for the PJM Dominion zone, which includes Northern Virginia data-center load in PJM's forecast notes. Not a campus coordinate."
+    },
+    {
+      "id": "node-equip",
+      "name": "Electrical and turbine equipment supply",
+      "layer": "equipment",
+      "lat": null,
+      "lon": null,
+      "marker": "not pinned",
+      "note": "Not pinned. GE Vernova's reported orders are company-wide, including locations outside North America. A headquarters dot would not be a load."
+    }
+  ],
+  "links": [
+    {
+      "id": "rel-struct-queue",
+      "kind": "structural",
+      "fromId": "node-ercot",
+      "toId": "node-pjm",
+      "outcomeIds": [],
+      "sourceIds": ["src-ercot-topics", "src-pjm-report"],
+      "mechanism": "Both operators publish large-load figures that are planning inputs. ERCOT separates requests from its historical peak. PJM separates firm commitments from other requests. Neither figure is metered consumption.",
+      "affected": ["power generators", "data-center demand"],
+      "direction": "documented classification, not a flow of power from Texas to PJM",
+      "timing": "Already in the cited 2026 documents. The lag from request to operation is not a single number.",
+      "assumptions": "The documents' categories are used as published.",
+      "supportingEvidence": "ERCOT request totals and peak; PJM firm versus non-firm description.",
+      "counterevidence": "The two regions do not use the same megawatt definition, so their totals are not added in this case.",
+      "invalidation": "Breaks if a later primary document shows the figures were actually metered load."
+    },
+    {
+      "id": "rel-struct-dom",
+      "kind": "structural",
+      "fromId": "node-dom",
+      "toId": "node-pjm",
+      "outcomeIds": [],
+      "sourceIds": ["src-pjm-report"],
+      "mechanism": "PJM lists the Dominion zone among zones adjusted for data-center load growth. Dominion load is inside the PJM forecast, so it is not an extra national total on top of PJM.",
+      "affected": ["data-center demand", "electric utilities"],
+      "direction": "zone inside the RTO forecast",
+      "timing": "In the 2026 forecast vintage.",
+      "assumptions": "The zone adjustment is the data-center item PJM describes, not a count of buildings.",
+      "supportingEvidence": "PJM 2026 Load Forecast Report zone table.",
+      "counterevidence": "The megawatt size of the Dominion adjustment was not copied in this retrieval.",
+      "invalidation": "Breaks if PJM removes the Dominion data-center adjustment."
+    },
+    {
+      "id": "rel-c-bind",
+      "kind": "causal",
+      "fromId": "node-equip",
+      "toId": "node-ercot",
+      "outcomeIds": ["out-bind"],
+      "alsoOutcomeId": "out-shift",
+      "sourceIds": ["src-gev", "src-nerc-info", "src-ercot-news"],
+      "mechanism": "Hypothesis: equipment lead times and the new batch connection study slow how much of the ERCOT request queue can be served in 12–24 months. GE Vernova's backlog is evidence of a long equipment cycle, not proof of an ERCOT delivery date.",
+      "affected": ["electrical equipment", "gas-turbine suppliers", "power generators"],
+      "direction": "equipment and study timing toward connection of large load",
+      "timing": "Unknown as a single lag. ERCOT expects a Batch Zero transmission plan in fall 2027, which is inside a 12–24 month window from October 2026 only at the far end.",
+      "assumptions": "A material share of requested load still seeks connection, and equipment remains on a multi-year cycle.",
+      "supportingEvidence": "ERCOT batch design; NERC supply-chain and interconnection language; GE Vernova backlog and gas-equipment guidance.",
+      "counterevidence": "Backlog growth can mean the supplier is taking orders, not that it cannot deliver. Microsoft described data-center buildings as a flexible, smaller part of its cost.",
+      "invalidation": "Weakens if Batch Zero allocations and equipment deliveries show requested load connecting inside the horizon, or if the request queue shrinks because projects are cancelled."
+    },
+    {
+      "id": "rel-c-proceed",
+      "kind": "causal",
+      "fromId": "node-dom",
+      "toId": "node-pjm",
+      "outcomeIds": ["out-proceed"],
+      "sourceIds": ["src-pjm-method", "src-msft-call"],
+      "mechanism": "Hypothesis: projects with firm service or construction commitments proceed, and hyperscaler spending continues to add company capacity. PJM's own rule lets firm projects affect the near-term forecast.",
+      "affected": ["data-center demand", "electric utilities", "chip suppliers"],
+      "direction": "firm commitments and company spending toward deployment",
+      "timing": "PJM applies a minimum 36-month ramp unless otherwise supported. That lag can extend beyond 24 months for a project that has just committed.",
+      "assumptions": "Firm commitments are not cancelled and company capacity additions are not only outside North America.",
+      "supportingEvidence": "PJM firm-commitment rule; Microsoft quarterly capex and a reported gigawatt of capacity.",
+      "counterevidence": "Microsoft's gigawatt is company-wide. PJM's near-term forecast was reduced relative to its prior vintage, which cuts against a story that every announcement proceeds.",
+      "invalidation": "Fails if firm projects slip or company capacity guidance is cut."
+    },
+    {
+      "id": "rel-c-shift",
+      "kind": "causal",
+      "fromId": "node-equip",
+      "toId": "node-pjm",
+      "outcomeIds": ["out-shift"],
+      "alsoOutcomeId": "out-bind",
+      "sourceIds": ["src-msft-call", "src-pjm-report"],
+      "mechanism": "Hypothesis: deployment is deferred or moved rather than cancelled. Microsoft said the timing of land and buildings can be staggered. PJM's lower near-term forecast is consistent with some load not being firm yet.",
+      "affected": ["data-center demand", "electrical equipment"],
+      "direction": "timing shift, not a measured relocation",
+      "timing": "Inside the 12–24 month horizon if schedules slip; the documents do not give one delay in months.",
+      "assumptions": "Flexibility in construction timing is used, and non-firm load stays out of near-term plans.",
+      "supportingEvidence": "Microsoft call on flexible builds; PJM 2026 versus 2025 forecast comparison.",
+      "counterevidence": "Microsoft also said demand exceeded available supply, which argues against a voluntary pause. No project-level cancellation list was retrieved.",
+      "invalidation": "Fails if the next PJM forecast restores the near-term load or company guides show no schedule slip."
+    }
+  ],
+  "scenario": {
+    "id": "rs-ai-na",
+    "code": "Case",
+    "title": "North American AI infrastructure, 12–24 months",
+    "summary": "One evidence-backed case with three competing outcomes. The fictional demo is a separate selection.",
+    "whatChanged": "Retrieved documents show very large interconnection requests and continued company spending, while grid operators screen which requests enter near-term plans.",
+    "mechanism": "Announced computing load becomes served electricity only after connection studies, transmission and equipment. Those steps are the constraint hypothesis. They are not a forecast of profit.",
+    "industries": ["data-center demand", "electric utilities", "electrical equipment", "gas-turbine supply", "computing hardware"],
+    "counterarguments": [
+      "Microsoft said demand exceeded its available supply, so the scarce item may be the cloud provider's own capacity rather than the grid.",
+      "PJM lowered its near-term forecast versus its own prior vintage, so some announced load may never have been committed.",
+      "Equipment backlogs can be a sign of orders being accepted, not of an inability to deliver."
+    ],
+    "unresolved": [
+      "No current share prices or valuation multiples were retrieved.",
+      "PJM's RTO large-load megawatt table was not copied.",
+      "Observed operating large-load megawatts in ERCOT were not cleanly extracted.",
+      "No regional fuel price was retrieved."
+    ],
+    "nextSteps": [
+      "Read ERCOT's Batch Zero classification and the fall 2027 transmission plan when published.",
+      "Copy the next PJM official large-load table instead of relying on the method description alone.",
+      "Replace company-wide capex with a North American project schedule if a filing provides one."
+    ],
+    "nodeIds": ["node-ercot", "node-pjm", "node-dom", "node-equip"],
+    "relatedIds": [],
+    "outcomes": [
+      {
+        "id": "out-proceed",
+        "label": "Deployment broadly proceeds",
+        "summary": "Firm commitments and company capacity additions are assumed to connect on the published planning timetable.",
+        "assumptions": "Firm PJM projects stay firm, and company capacity additions are relevant to North American load.",
+        "invalidation": "A further cut to near-term firm load, or a cut to company capacity plans."
+      },
+      {
+        "id": "out-bind",
+        "label": "Physical or implementation constraints bind",
+        "summary": "Working assessment: connection studies, transmission timing and equipment cycles limit what is served within 12–24 months. Not a probability.",
+        "assumptions": "A large share of requests remains active and cannot be served at the historical pace of peak growth.",
+        "invalidation": "Batch allocations and equipment deliveries that show the queue converting to served load inside the horizon."
+      },
+      {
+        "id": "out-shift",
+        "label": "Demand, financing or efficiency shifts deployment",
+        "summary": "Schedules slip or move, or non-firm load stays out of near-term plans, without a claim that the end demand disappears.",
+        "assumptions": "Construction timing is flexible, as Microsoft described for buildings, or utilities keep non-firm load out of the forecast.",
+        "invalidation": "The next planning cycle puts that load back into the near-term forecast and company guides show no slip."
+      }
+    ],
+    "market": {
+      "evidenceStatus": "Partial. Planning and company figures are loaded. Prices are not.",
+      "evidenceNeeded": "A dated price or valuation source, a North American project schedule, and the unpublished PJM megawatt table.",
+      "expectation": "Not assigned. No statement is made about what is or is not in the price.",
+      "differingOutcome": "The shift outcome would differ from an expectation that every interconnection request is served on its requested date. That is a planning statement, not a return.",
+      "businessImpact": "Utilities, equipment suppliers and computing buyers sit on different sides of the same delay. Effects are not added into one portfolio result.",
+      "assetReturn": "Not assigned. No return target is estimated."
+    }
+  },
+  "decisions": [
+    {
+      "id": "dec-puct",
+      "actor": "Public Utility Commission of Texas and ERCOT",
+      "title": "Batch Zero large-load connection process",
+      "status": "Approved 2026-06-18. Implementation is separate from the approval.",
+      "statedObjective": "ERCOT's release says large users connect only in quantities and locations the grid can support.",
+      "inferredObjective": "Not inferred. Other commercial aims are possible and are not stated here as facts.",
+      "options": "The adopted design studies qualified projects of 75 MW and above as a batch rather than one by one.",
+      "constraints": "Classification notices were expected in August 2026. A full transmission plan was expected in fall 2027. Applicant expectations are not a construction schedule.",
+      "responses": "Developers, utilities, generators and consumer advocates were part of the stakeholder process described by ERCOT. Their later filings were not retrieved.",
+      "timing": "Rules final 2026-06-18. Transmission plan expected fall 2027. Batch 1 applications expected summer 2027.",
+      "signals": "Whether the published allocation is smaller than the request queue.",
+      "mechanism": "The study result can limit where and how much large load connects. It does not set a stock return."
+    },
+    {
+      "id": "dec-pjm",
+      "actor": "PJM",
+      "title": "Firm versus non-firm large-load adjustment in the 2026 forecast",
+      "status": "Used in the posted 2026 Long-Term Load Forecast. It is a planning method, not a statute retrieved here.",
+      "statedObjective": "PJM describes the screen as a way to reflect commitment and uncertainty in the forecast.",
+      "inferredObjective": "Not inferred.",
+      "options": "Count only firm electric-service or construction commitments in near-term years, and derate other projects.",
+      "constraints": "The method depends on information from utilities and load-serving entities. A 36-month ramp and 70 percent utilization default were described unless otherwise supported.",
+      "responses": "Zone submissions, including Dominion, determine what PJM accepts. Those underlying spreadsheets were not retrieved.",
+      "timing": "The described cycle runs from a July request to a January official forecast. The date of the next official posting was not copied.",
+      "signals": "Whether the next official forecast raises or lowers the near-term large-load adjustment.",
+      "mechanism": "Only the accepted adjustment enters PJM's planning forecast and, for firm projects, RPM. That can change who must build, not who earns a given return."
+    },
+    {
+      "id": "dec-nerc",
+      "actor": "NERC",
+      "title": "Large-load reliability assessment and identified planning gaps",
+      "status": "Assessment published in the 2025 LTRA and infographic. An enacted continent-wide standard was not retrieved.",
+      "statedObjective": "NERC frames the issue as resource adequacy and the speed of new load relative to generation and transmission.",
+      "inferredObjective": "Not inferred.",
+      "options": "The infographic recommends streamlining system growth, managing retirements, and coordinating electric and gas planning. Adoption by each region is separate.",
+      "constraints": "13 of 23 assessment areas are described as facing adequacy challenges over 10 years. PJM and ERCOT are elevated risk for 2026–2028 and high risk from 2029 in the LTRA text retrieved.",
+      "responses": "Regional operators, including ERCOT and PJM, publish their own processes. Those processes are not the same document as the NERC assessment.",
+      "timing": "No single decision date was stated.",
+      "signals": "A later LTRA that changes the risk labels, or a standard that sets large-load performance requirements.",
+      "mechanism": "A reliability standard could change interconnection requirements. Until a text is retrieved, that path stays conditional."
+    }
+  ],
+  "forecastQuestions": [
+    {
+      "id": "fq-batch",
+      "question": "Draft forecast, not adopted by the user: does ERCOT's Batch Zero transmission plan allocate less large-load megawatts than the June 2026 request total?",
+      "deadline": "2027-12-31",
+      "resolution": "An ERCOT document that states both the studied allocation and the comparison with the request queue. A news paraphrase is not enough."
+    },
+    {
+      "id": "fq-pjm",
+      "question": "Draft forecast, not adopted by the user: is PJM's next official near-term large-load adjustment higher or lower than the 2026 vintage?",
+      "deadline": "2027-02-28",
+      "resolution": "The next PJM Load Forecast Report or its large-load supplement, with the megawatt table."
+    },
+    {
+      "id": "fq-gev",
+      "question": "Draft forecast, not adopted by the user: does GE Vernova report at least 125 GW of gas equipment under contract by year-end 2026, as it anticipated?",
+      "deadline": "2027-02-28",
+      "resolution": "The company's year-end 2026 results. Meeting the figure would not by itself prove North American data-center load was served."
+    }
+  ],
+  "instruments": [
+    {
+      "id": "ins-msft",
+      "name": "Microsoft",
+      "ticker": "MSFT",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "exposure": "Company-reported capital spending and capacity additions for its own cloud and AI infrastructure.",
+      "sourceIds": ["src-msft-call"],
+      "scenarioEffect": "A binding grid or equipment outcome can slow buildings even if chip purchases continue, because management said buildings are the more flexible part of the spend. A proceed outcome is consistent with continued capacity additions. No margin math is estimated.",
+      "captureRisk": "Most of the cited quarterly capex was short-lived chips, not the local grid. Capacity additions are company-wide. Office, gaming, LinkedIn and other businesses are outside this mechanism.",
+      "unrelated": "Productivity software and consumer businesses are not this case.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "FY2026 Q4 call, retrieved 2026-10-04"
+    },
+    {
+      "id": "ins-gev",
+      "name": "GE Vernova",
+      "ticker": "GEV",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "Electrical equipment and gas-turbine equipment. Data-center-related electrification orders and a company-wide backlog were reported.",
+      "sourceIds": ["src-gev"],
+      "scenarioEffect": "A binding-constraint outcome is the setting in which equipment orders and long delivery cycles matter. Revenue still depends on delivery, not on the size of the request queue.",
+      "captureRisk": "Orders include slot reservations and locations outside North America. A large backlog can be cancelled or delayed. Wind and other segments are in the same company.",
+      "unrelated": "The company is not a North American utility and not a data-center landlord.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "Quarter ended 2026-06-30, release dated from the issuer file name 2026-07-22"
+    },
+    {
+      "id": "ins-d",
+      "name": "Dominion Energy",
+      "ticker": "D",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "PJM names the Dominion zone, which includes Northern Virginia, as a zone with a data-center load adjustment.",
+      "sourceIds": ["src-pjm-report", "src-xlu"],
+      "scenarioEffect": "If firm load in that zone is served, a utility there faces connection and capital needs. Whether that raises earnings is not estimated. XLU held Dominion at 4.35 percent of fund holdings as of 2026-09-14, which is overlap with the utilities ETF, not a purity claim.",
+      "captureRisk": "The zone adjustment is not a disclosure of Dominion's data-center revenue. Regulation, fuel and other customers can dominate. No company filing was retrieved for this checkpoint.",
+      "unrelated": "Gas distribution and other regulated businesses are not isolated here.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "PJM 2026 forecast vintage; XLU holdings 2026-09-14"
+    },
+    {
+      "id": "ins-ceg",
+      "name": "Constellation Energy",
+      "ticker": "CEG",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "Independent power producer included in XLU. Relevance is electricity supply, not a retrieved data-center contract.",
+      "sourceIds": ["src-xlu"],
+      "scenarioEffect": "If large load is served, generators may see higher demand for energy or capacity. The price and the contract terms were not retrieved, so no revenue effect is stated.",
+      "captureRisk": "XLU weight is not evidence of a data-center power-purchase agreement. Nuclear outages, hedges and other sales can dominate.",
+      "unrelated": "Holdings weight is not a business disclosure.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "XLU holdings as of 2026-09-14. Weight then was 6.50 percent."
+    },
+    {
+      "id": "ins-eaton",
+      "name": "Eaton",
+      "ticker": "ETN",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "Electrical equipment. GRID listed Eaton at 8.45 percent of holdings as of 2026-10-02.",
+      "sourceIds": ["src-grid"],
+      "scenarioEffect": "Equipment constraints would matter to an electrical-equipment supplier if its orders match the constrained equipment. Eaton's own backlog was not retrieved, so the order link is not established from a company filing.",
+      "captureRisk": "The ETF weight is not Eaton's data-center revenue. Vehicle, aerospace and other electrical markets are outside this case.",
+      "unrelated": "Diversified industrial end markets.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "GRID holdings as of 2026-10-02"
+    },
+    {
+      "id": "ins-pwr",
+      "name": "Quanta Services",
+      "ticker": "PWR",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "Grid construction and contracting. GRID listed Quanta at 8.68 percent of holdings as of 2026-10-02, the largest weight in that table.",
+      "sourceIds": ["src-grid"],
+      "scenarioEffect": "Transmission and interconnection work is the implementation step in the binding outcome. Quanta's backlog and margins were not retrieved.",
+      "captureRisk": "Index membership is not a contract award. Labor, permitting and customer mix can offset volume.",
+      "unrelated": "Communications and other infrastructure contracting.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "GRID holdings as of 2026-10-02"
+    },
+    {
+      "id": "ins-abb",
+      "name": "ABB",
+      "ticker": "ABB",
+      "exchange": "NYSE",
+      "currency": "USD",
+      "exposure": "Global electrical equipment. GRID listed ABB at 7.88 percent as of 2026-10-02.",
+      "sourceIds": ["src-grid"],
+      "scenarioEffect": "A global equipment supplier can benefit if North American orders are in its book. That book was not retrieved.",
+      "captureRisk": "Orders may be outside North America. Robotics and automation are separate exposures.",
+      "unrelated": "Non-grid automation businesses.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "GRID holdings as of 2026-10-02"
+    },
+    {
+      "id": "ins-nvda",
+      "name": "NVIDIA",
+      "ticker": "NVDA",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "exposure": "Computing hardware. Microsoft said about two thirds of the cited quarterly capex was CPUs and GPUs. NVIDIA's share of that spend was not retrieved.",
+      "sourceIds": ["src-msft-call", "src-grid"],
+      "scenarioEffect": "Chip spending can continue when building schedules slip, which is the split Microsoft described. A grid delay is therefore not automatically an NVIDIA delay. GRID also held NVIDIA at 2.06 percent, which shows the grid ETF is not a pure electrical-equipment basket.",
+      "captureRisk": "Customers can buy other accelerators. Export rules, competition and non-data-center gaming demand are outside the retrieved evidence.",
+      "unrelated": "Gaming graphics.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "Microsoft call retrieved 2026-10-04; GRID holdings 2026-10-02"
+    },
+    {
+      "id": "ins-grid",
+      "name": "First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund",
+      "ticker": "GRID",
+      "exchange": "Nasdaq",
+      "currency": "USD",
+      "exposure": "Index fund of smart-grid and electric-infrastructure companies. 123 holdings excluding cash as of 2026-10-02. Largest weights included Quanta 8.68 percent, Eaton 8.45 percent, ABB 7.88 percent and GE Vernova 1.04 percent.",
+      "sourceIds": ["src-grid"],
+      "scenarioEffect": "The fund is a diversified equipment and grid basket, not a claim that the index moves with ERCOT requests.",
+      "captureRisk": "Holdings include companies with modest or indirect grid exposure, including NVIDIA at 2.06 percent. Weights change.",
+      "unrelated": "The index is not a data-center REIT and not a utilities-only fund.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "2026-10-02"
+    },
+    {
+      "id": "ins-xlu",
+      "name": "State Street Utilities Select Sector SPDR ETF",
+      "ticker": "XLU",
+      "exchange": "NYSE Arca",
+      "currency": "USD",
+      "exposure": "U.S. utilities sector fund. As of 2026-09-14, top holdings included NextEra 13.07 percent, Constellation 6.50 percent and Dominion 4.35 percent.",
+      "sourceIds": ["src-xlu"],
+      "scenarioEffect": "If large load is served, regulated utilities and independent power producers in the fund may need capital or may sell more electricity. The fund also holds utilities with no retrieved data-center exposure.",
+      "captureRisk": "It is not a data-center fund. Overlap with Dominion and Constellation is real at the cited weights and date, and those weights are not additive to a stock-plus-ETF position.",
+      "unrelated": "Water, gas distribution and ordinary residential load.",
+      "valuation": "Not assigned. No current price was retrieved.",
+      "dataDate": "2026-09-14"
+    }
+  ],
+  "gaps": [
+    { "area": "Demand", "text": "No single observed North American data-center consumption series was retrieved. Forecasts of commercial or total electricity use are not that series." },
+    { "area": "Supply and infrastructure", "text": "ERCOT operating large-load megawatts and PJM's official megawatt table were not copied. Equipment delivery months for transformers were not retrieved from a manufacturer filing other than GE Vernova's company-wide backlog." },
+    { "area": "Policy", "text": "No enacted NERC large-load standard was retrieved. The fall 2027 ERCOT transmission plan does not exist yet." },
+    { "area": "Company economics", "text": "Dominion, Constellation, Eaton, Quanta, ABB and NVIDIA lack a retrieved filing that isolates data-center profit. Microsoft and GE Vernova figures are company-wide." },
+    { "area": "Market expectations", "text": "No prices, multiples or independent consensus were retrieved. Saved terminal prices are not used." },
+    { "area": "Investability", "text": "There is no position size, hedge, overlap-adjusted portfolio or return estimate. GRID and XLU overlap the selected stocks." }
+  ],
+  "challenge": {
+    "competing": "The scarce item may be the cloud provider's own chips and power contracts, not the public grid. Microsoft said demand exceeded available supply.",
+    "weakest": "The link from GE Vernova's global backlog to a 12–24 month ERCOT connection delay. Backlog is not a dated delivery to that region.",
+    "doubleCount": "Dominion's data-center adjustment sits inside PJM. ERCOT requests, PJM adjustments and EIA commercial growth are different definitions and are not added.",
+    "implementation": "Request queues and announcements are larger than historical peaks. ERCOT and PJM both warn that requests are not built projects.",
+    "changer": "A Batch Zero allocation, the next PJM megawatt table, or a company filing that shows North American capacity slipping or connecting on time."
+  }
+}

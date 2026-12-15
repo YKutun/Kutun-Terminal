@@ -4,7 +4,9 @@
     'use strict';
 
     var M = root.KutunWorldModel;
-    var state = M.createState();
+    var active = M;
+    var researchCase = null;
+    var state = active.createState();
     var docRef = null;
     var map = null;
     var mapReady = false;
@@ -50,30 +52,41 @@
     function renderList() {
         var list = docRef.getElementById('world-scenario-list');
         clear(list);
-        M.SCENARIOS.forEach(function (sc) {
+        var packs = el('div', 'world-sections');
+        var researchBtn = el('button', 'world-btn' + (active.kind === 'research' ? ' on' : ''), 'Research case');
+        var demoBtn = el('button', 'world-btn' + (active.kind === 'research' ? '' : ' on'), 'Fictional demo');
+        researchBtn.type = 'button';
+        demoBtn.type = 'button';
+        researchBtn.addEventListener('click', function () { setPack('research'); });
+        demoBtn.addEventListener('click', function () { setPack('demo'); });
+        packs.appendChild(researchBtn);
+        packs.appendChild(demoBtn);
+        list.appendChild(packs);
+        if (!researchCase) list.appendChild(el('p', 'world-note', 'Research case file is not loaded. The fictional demo remains available.'));
+        active.SCENARIOS.forEach(function (sc) {
             var btn = el('button', 'world-item' + (sc.id === state.scenarioId ? ' active' : ''));
             btn.type = 'button';
             btn.appendChild(el('span', '', sc.code + '. ' + sc.title));
             var small = el('small', '', sc.summary);
             btn.appendChild(small);
             btn.addEventListener('click', function () {
-                state = M.selectScenario(state, sc.id);
+                state = active.selectScenario(state, sc.id);
                 paint();
             });
             list.appendChild(btn);
         });
-        M.LAYERS.forEach(function (layer) {
+        active.LAYERS.forEach(function (layer) {
             var box = docRef.getElementById('layer-' + layer.id);
             if (box) box.checked = state.layers.indexOf(layer.id) >= 0;
         });
         var empty = docRef.getElementById('world-filter-empty');
         clear(empty);
-        if (M.filtersEmpty(state)) {
-            empty.appendChild(el('p', 'world-note', 'No layers are selected, so the map has no demo nodes. This is not a statement about those regions.'));
+        if (active.filtersEmpty(state)) {
+            empty.appendChild(el('p', 'world-note', 'No layers are selected, so this view has no markers. That is not a statement about those regions.'));
             var restore = el('button', 'world-btn', 'Show all layers');
             restore.type = 'button';
             restore.addEventListener('click', function () {
-                state = M.resetLayers(state);
+                state = active.resetLayers(state);
                 paint();
             });
             empty.appendChild(restore);
@@ -83,10 +96,10 @@
     function renderBrief() {
         var brief = docRef.getElementById('world-brief');
         clear(brief);
-        var view = M.selectedBrief(state);
+        var view = active.selectedBrief(state);
         if (!view) return;
         brief.appendChild(el('h2', '', 'Strategy brief'));
-        brief.appendChild(el('p', 'world-badge', M.DEMO_LABEL));
+        brief.appendChild(el('p', 'world-badge', active.DEMO_LABEL));
         var dl = el('dl', 'world-brief');
         function row(label, value) {
             dl.appendChild(el('dt', '', label));
@@ -102,7 +115,7 @@
             dl.appendChild(dd);
         }
         row('Scenario', view.scenario.code + '. ' + view.scenario.title);
-        row('What changed in the demonstration', view.scenario.whatChanged);
+        row('What changed', view.scenario.whatChanged);
         row('Selected outcome', view.outcome ? view.outcome.label + ' — ' + view.outcome.summary : '');
         row('Main economic mechanism', view.scenario.mechanism);
         row('Potentially affected industries', view.scenario.industries);
@@ -149,7 +162,7 @@
             var follow = el('button', 'world-btn', 'Follow shared dependency');
             follow.type = 'button';
             follow.addEventListener('click', function () {
-                var jumped = M.followLink(state, rel.id);
+                var jumped = active.followLink(state, rel.id);
                 if (jumped.ok) state = jumped.state;
                 paint();
             });
@@ -162,17 +175,17 @@
         var pane = docRef.getElementById('world-explorer');
         clear(pane);
         if (!state.explorerOpen) return;
-        var view = M.selectedBrief(state);
+        var view = active.selectedBrief(state);
         pane.appendChild(el('h2', '', 'Scenario explorer'));
-        pane.appendChild(el('p', 'world-badge', M.DEMO_LABEL));
-        var sections = [
+        pane.appendChild(el('p', 'world-badge', active.DEMO_LABEL));
+        var sections = (active.explorerSections ? active.explorerSections() : [
             ['overview', 'Overview'],
             ['domino', 'Domino network'],
             ['outcomes', 'Alternative outcomes'],
             ['market', 'Market expectations'],
             ['related', 'Related scenarios'],
             ['evidence', 'Evidence and research questions']
-        ];
+        ]);
         var nav = el('div', 'world-sections');
         sections.forEach(function (pair) {
             var b = el('button', 'world-btn' + (state.explorerSection === pair[0] ? ' on' : ''), pair[1]);
@@ -185,20 +198,67 @@
         });
         pane.appendChild(nav);
         var body = el('div');
-        if (state.explorerSection === 'overview') {
+        if (state.explorerSection === 'current' && view.indicators) {
+            body.appendChild(el('p', 'world-note', 'Research cutoff ' + view.cutoff + '. Values are not combined across incompatible definitions.'));
+            view.indicators.forEach(function (ind) {
+                var card = el('div', 'thesis-card');
+                card.appendChild(el('p', '', ind.name));
+                card.appendChild(el('p', '', displayValue(ind)));
+                card.appendChild(el('p', 'world-note', ind.note || ''));
+                body.appendChild(card);
+            });
+        } else if (state.explorerSection === 'policy' && view.decisions) {
+            view.decisions.forEach(function (d) {
+                var card = el('div', 'thesis-card');
+                card.appendChild(el('p', '', d.actor + ' — ' + d.title));
+                card.appendChild(el('p', '', 'Status: ' + d.status));
+                card.appendChild(el('p', '', d.mechanism));
+                card.appendChild(el('p', 'world-note', 'Timing: ' + d.timing));
+                body.appendChild(card);
+            });
+            body.appendChild(el('h2', '', 'Draft forecast questions, not adopted by the user'));
+            (view.forecastQuestions || []).forEach(function (q) {
+                body.appendChild(el('p', '', q.question + ' Deadline: ' + q.deadline + '. Resolution: ' + q.resolution));
+            });
+        } else if (state.explorerSection === 'exposures' && view.instruments) {
+            body.appendChild(el('p', 'world-note', 'Research candidates, not recommendations and not a portfolio.'));
+            view.instruments.forEach(function (ins) {
+                var card = el('div', 'thesis-card');
+                card.appendChild(el('p', '', ins.name + ' (' + ins.ticker + ', ' + ins.exchange + ', ' + ins.currency + ')'));
+                card.appendChild(el('p', '', ins.exposure));
+                card.appendChild(el('p', '', 'Why capture can fail: ' + ins.captureRisk));
+                card.appendChild(el('p', 'world-note', 'Valuation: ' + ins.valuation));
+                body.appendChild(card);
+            });
+        } else if (state.explorerSection === 'gaps' && view.gaps) {
+            view.gaps.forEach(function (g) {
+                body.appendChild(el('p', '', g.area + ': ' + g.text));
+            });
+            if (view.challenge) {
+                body.appendChild(el('h2', '', 'Analytical challenge'));
+                body.appendChild(el('p', '', 'Strongest competing explanation: ' + view.challenge.competing));
+                body.appendChild(el('p', '', 'Weakest causal link: ' + view.challenge.weakest));
+                body.appendChild(el('p', '', 'Possible double counting: ' + view.challenge.doubleCount));
+                body.appendChild(el('p', '', 'Announcement versus implementation: ' + view.challenge.implementation));
+                body.appendChild(el('p', '', 'Evidence that would change the assessment: ' + view.challenge.changer));
+                body.appendChild(el('p', 'world-note', 'This review does not prove the case is complete or correct.'));
+            }
+        } else if (state.explorerSection === 'overview') {
             body.appendChild(el('p', '', view.scenario.summary));
             body.appendChild(el('p', '', view.scenario.whatChanged));
             body.appendChild(el('p', '', 'Mechanism: ' + view.scenario.mechanism));
         } else if (state.explorerSection === 'domino') {
-            body.appendChild(el('p', 'world-note', 'Structural lines are geography in the demo. Causal and feedback lines are hypothetical and depend on the selected outcome.'));
+            body.appendChild(el('p', 'world-note', active.kind === 'research'
+                ? 'Structural links are documented relationships. Other links are hypotheses and follow the selected outcome.'
+                : 'Structural lines are geography in the demo. Causal and feedback lines are hypothetical and depend on the selected outcome.'));
             view.links.forEach(function (rel) {
                 var b = el('button', 'world-item world-linkbtn' + (state.linkId === rel.id ? ' active' : ''));
                 b.type = 'button';
-                var from = M.node(rel.fromId);
-                var to = M.node(rel.toId);
+                var from = active.node(rel.fromId);
+                var to = active.node(rel.toId);
                 b.appendChild(el('span', 'kind-' + rel.kind, rel.kind + ': ' + (from ? from.name : rel.fromId) + ' → ' + (to ? to.name : rel.toId)));
                 b.addEventListener('click', function () {
-                    state = M.selectLink(state, rel.id);
+                    state = active.selectLink(state, rel.id);
                     paint();
                 });
                 body.appendChild(b);
@@ -212,7 +272,7 @@
                 var small = el('small', '', o.summary);
                 b.appendChild(small);
                 b.addEventListener('click', function () {
-                    state = M.setOutcome(state, o.id);
+                    state = active.setOutcome(state, o.id);
                     paint();
                 });
                 body.appendChild(b);
@@ -231,11 +291,11 @@
             });
         } else if (state.explorerSection === 'related') {
             view.scenario.relatedIds.forEach(function (id) {
-                var other = M.scenario(id);
+                var other = active.scenario(id);
                 var b = el('button', 'world-item', other.code + '. ' + other.title);
                 b.type = 'button';
                 b.addEventListener('click', function () {
-                    state = M.selectScenario(state, id);
+                    state = active.selectScenario(state, id);
                     state.explorerOpen = true;
                     state.explorerSection = 'overview';
                     paint();
@@ -264,8 +324,8 @@
         clear(box);
         box.classList.toggle('show', useSchematic);
         if (!useSchematic) return;
-        box.appendChild(el('div', 'world-schema-label', 'Schematic fallback — not geographic geometry. ' + M.DEMO_LABEL));
-        M.visibleNodes(state).forEach(function (n) {
+        box.appendChild(el('div', 'world-schema-label', 'Schematic fallback — not geographic geometry. ' + active.DEMO_LABEL));
+        active.visibleNodes(state).forEach(function (n) {
             var pos = SCHEMATIC[n.id] || [50, 50];
             var dot = el('button', 'world-dot');
             dot.type = 'button';
@@ -274,7 +334,7 @@
             dot.style.background = n.layer === 'fuel' && state.scenarioId === 'sc-lng' && state.outcomeId === 'out-lng-persists' ? '#ff4c4c' : (n.layer === 'demand' ? '#00d1ff' : '#ffb800');
             dot.title = n.name;
             dot.addEventListener('click', function () {
-                state = M.selectScenario(state, state.scenarioId);
+                state = active.selectScenario(state, state.scenarioId);
                 paint();
             });
             box.appendChild(dot);
@@ -284,7 +344,7 @@
     function nodeCollection() {
         return {
             type: 'FeatureCollection',
-            features: M.visibleNodes(state).map(function (n) {
+            features: active.visibleNodes(state).filter(function (n) { return typeof n.lat === 'number' && typeof n.lon === 'number'; }).map(function (n) {
                 return {
                     type: 'Feature',
                     properties: {
@@ -301,9 +361,13 @@
     function lineCollection() {
         return {
             type: 'FeatureCollection',
-            features: M.activeLinks(state).map(function (rel) {
-                var a = M.node(rel.fromId);
-                var b = M.node(rel.toId);
+            features: active.activeLinks(state).filter(function (rel) {
+                var a = active.node(rel.fromId);
+                var b = active.node(rel.toId);
+                return a && b && typeof a.lat === 'number' && typeof b.lat === 'number';
+            }).map(function (rel) {
+                var a = active.node(rel.fromId);
+                var b = active.node(rel.toId);
                 var adverse = state.scenarioId === 'sc-lng' && state.outcomeId === 'out-lng-persists' && rel.kind !== 'structural';
                 return {
                     type: 'Feature',
@@ -413,13 +477,44 @@
         }
     }
 
+    function displayValue(ind) {
+        var bits = [ind.kind, ind.value == null ? 'Unavailable' : String(ind.value)];
+        if (ind.units) bits.push(ind.units);
+        if (ind.geography) bits.push(ind.geography);
+        if (ind.period) bits.push(ind.period);
+        return bits.join(' · ');
+    }
+
+    function setPack(kind) {
+        var projection = state.projection;
+        if (kind === 'research' && researchCase && root.KutunResearch) {
+            active = root.KutunResearch.createApi(researchCase);
+        } else {
+            active = M;
+        }
+        state = active.createState();
+        state.projection = projection;
+        paint();
+        if (map) map.resize();
+    }
+
+    function exportPacket() {
+        if (!researchCase || !root.KutunResearch) return;
+        var text = root.KutunResearch.exportMarkdown(researchCase);
+        var a = docRef.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+        a.download = 'kutun-ai-infra-case.md';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+
     function mount(documentRef) {
         docRef = documentRef;
-        M.LAYERS.forEach(function (layer) {
+        active.LAYERS.forEach(function (layer) {
             var box = docRef.getElementById('layer-' + layer.id);
             if (!box) return;
             box.addEventListener('change', function () {
-                state = M.setLayer(state, layer.id, box.checked);
+                state = active.setLayer(state, layer.id, box.checked);
                 paint();
             });
         });
@@ -447,6 +542,20 @@
         });
         docRef.getElementById('world-data-status').addEventListener('click', function () {
             docRef.getElementById('data-status-panel').classList.toggle('ds-open');
+        });
+        var exportBtn = docRef.getElementById('world-export-case');
+        if (exportBtn) exportBtn.addEventListener('click', exportPacket);
+        fetch('world/ai-infra-case.json').then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }).then(function (data) {
+            var check = root.KutunResearch && root.KutunResearch.validateCase(data);
+            if (!check || !check.ok) throw new Error(check ? check.errors[0] : 'validator missing');
+            researchCase = data;
+            setPack('research');
+        }).catch(function () {
+            researchCase = null;
+            paint();
         });
         paint();
     }
