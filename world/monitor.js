@@ -576,7 +576,7 @@
         });
         var exportBtn = docRef.getElementById('world-export-case');
         if (exportBtn) exportBtn.addEventListener('click', exportPacket);
-        fetch('world/ai-infra-case.json').then(function (res) {
+        fetch('world/ai-infra-case.json', { cache: 'no-store' }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
         }).then(function (data) {

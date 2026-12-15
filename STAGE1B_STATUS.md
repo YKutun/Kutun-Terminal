@@ -38,7 +38,7 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 5. Live Chrome confirmation of Stage 3A (manual steps in the Stage 3A section). **NOT VERIFIED**.
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
 7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
-8. Live confirmation of Stage 3B2.2. Recorded in the Stage 3B2.2 section after the browser pass.
+8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
 
 ---
 
@@ -52,7 +52,9 @@ GEV uses the existing second-quarter 2026 issuer figures. Reported backlog and t
 
 Outstanding before any valuation or return can be assigned: a sourced GEV price and a sourced ETN price, each with its own observation date and retrieval date; a documented financial denominator whose period is shown separately from the price date; for ETN, an issuer filing that ties orders, backlog, or revenue to the constrained equipment; for GEV, a sourced North American data-center share and a delivery timing inside or outside the 12–24 month horizon. Consensus, targets, and multiples were not added.
 
-**Tests this session:** filled in after the run.
+**Tests this session:** `node tests/test_research_case.js` 39/0. `test_world_monitor.js` 23/0. `test_thesis.js` 29/0. `test_data_status.js` 42/0. `node --check` on `world/research.js` and `world/monitor.js` exited 0. Passing tests do not prove the research is correct.
+
+Browser, on `http://127.0.0.1:8000/Kutun-Terminal-main/` because port 8000 serves the outer folder: Market expectations shows the GEV and ETN notes, unavailable prices, unset assumptions, GEV guidance, and the Eaton holding caveat. Expectation and asset return stay "Not assigned." The export contains both notes, the October 4, 2026 cutoff, and "Price: Unavailable." Bind, proceed, and shift each change the active path. Fictional demo shows the demo badge and drops the valuation notes; switching back restores the research case. A cached `monitor.js` hid the new case until the script URLs were versioned (`?v=3b22`) and the case fetch used `cache: 'no-store'`.
 
 ---
 
@@ -68,7 +70,7 @@ Working assessment, not a probability: implementation (connection studies, trans
 
 Manual Chrome: hard-reload, open World Monitor, confirm the research badge and cutoff, switch the three outcomes and a causal link, open Current State and see Unavailable on prices, export the packet, switch to Fictional demo and back, then open Research / Theses.
 
-Next checkpoint: Stage 3B2.2, a dated valuation only after a documented price source. Not started.
+Stage 3B2.2 later added valuation notes without assigning a price or a return. See the Stage 3B2.2 section.
 
 ---
 
