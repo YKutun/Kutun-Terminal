@@ -74,6 +74,49 @@ section('export matches the case');
     assert('export keeps source text as text', dumped.indexOf('<script>alert(1)</script>') >= 0 && dumped.indexOf('innerHTML') < 0);
 }
 
+section('valuation notes stay unassigned');
+{
+    const notes = data.instruments.filter(function (ins) { return ins.valuationNote; });
+    assert('only GEV and ETN carry valuation notes', notes.length === 2 && notes.map(function (ins) { return ins.ticker; }).sort().join(',') === 'ETN,GEV');
+    notes.forEach(function (ins) {
+        const note = ins.valuationNote;
+        assert(ins.ticker + ' price is null and its metadata is empty', note.price == null && note.priceDate == null && note.priceSourceId == null && note.currency == null && note.retrieved == null);
+        assert(ins.ticker + ' assumptions are unset', note.assumptions == null && note.statements.filter(function (st) { return st.kind === 'assumption'; }).every(function (st) { return st.value == null; }));
+        assert(ins.ticker + ' status does not assign a valuation', note.status.indexOf('Not assigned') === 0);
+    });
+    const gev = data.instruments.filter(function (ins) { return ins.ticker === 'GEV'; })[0].valuationNote;
+    const etn = data.instruments.filter(function (ins) { return ins.ticker === 'ETN'; })[0].valuationNote;
+    assert('GEV separates company-reported figures, guidance and plans', ['company-reported', 'guidance', 'plan'].every(function (kind) { return gev.statements.some(function (st) { return st.kind === kind; }); }));
+    assert('GEV scope stays company-wide and the horizon share is unverified', gev.statements.some(function (st) { return /Company-wide/.test(st.scope || ''); }) && gev.statements.some(function (st) { return st.kind === 'assumption' && /unverified/.test(st.text); }));
+    assert('ETN records the GRID weight as a holding, not an operating input', etn.statements.some(function (st) { return st.kind === 'observed' && /not an Eaton operating metric/.test(st.text) && /not a valuation input/.test(st.text); }) && etn.statements.some(function (st) { return st.kind === 'unavailable' && /no company guidance/.test(st.text); }));
+    assert('prices and market expectation stay unassigned', data.indicators.some(function (ind) { return ind.id === 'ind-prices' && ind.kind === 'unavailable' && ind.value == null; }) && data.scenario.market.expectation.indexOf('Not assigned') === 0 && data.scenario.market.assetReturn.indexOf('Not assigned') === 0 && data.cutoffUtc === '2026-10-04T17:30:00Z');
+    function priced(patch) {
+        const copy = JSON.parse(JSON.stringify(data));
+        const note = copy.instruments.filter(function (ins) { return ins.ticker === 'GEV'; })[0].valuationNote;
+        note.price = 100;
+        note.priceDate = '2026-10-03';
+        note.priceSourceId = 'src-gev';
+        note.currency = 'USD';
+        note.retrieved = '2026-10-04';
+        Object.keys(patch).forEach(function (key) { note[key] = patch[key]; });
+        return R.validateCase(copy);
+    }
+    assert('a priced note with source, observation date, currency and retrieval date validates', priced({}).ok);
+    assert('a non-null price without a source fails', priced({ priceSourceId: null }).ok === false);
+    assert('a non-null price with an unknown source fails', priced({ priceSourceId: 'src-missing' }).ok === false);
+    assert('a non-null price without an observation date fails', priced({ priceDate: null }).ok === false);
+    assert('a non-null price without a currency fails', priced({ currency: null }).ok === false);
+    assert('a non-null price without a retrieval date fails', priced({ retrieved: null }).ok === false);
+    const half = JSON.parse(JSON.stringify(data));
+    half.instruments.filter(function (ins) { return ins.ticker === 'ETN'; })[0].valuationNote.priceDate = '2026-10-02';
+    assert('a null price with metadata filled in fails', R.validateCase(half).ok === false);
+    const text = R.exportMarkdown(data);
+    assert('export includes both notes and does not assign a valuation', text.indexOf('### GEV valuation note') >= 0 && text.indexOf('### ETN valuation note') >= 0 && text.indexOf('Not assigned') >= 0 && text.indexOf('Price: Unavailable') >= 0);
+    assert('export keeps the cutoff and does not claim a price is implied', text.indexOf(data.cutoffUtc) >= 0 && text.indexOf('priced in') < 0 && text.indexOf('target price') < 0);
+    const src = fs.readFileSync(path.join(rootDir, 'world', 'research.js'), 'utf8');
+    assert('valuation logic does not read saved price files', src.indexOf('equity_data') < 0 && src.indexOf('sector_historical') < 0);
+}
+
 section('thesis storage is untouched by the research module');
 {
     const src = fs.readFileSync(path.join(rootDir, 'world', 'research.js'), 'utf8');

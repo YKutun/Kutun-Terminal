@@ -483,7 +483,7 @@
     ],
     "market": {
       "evidenceStatus": "Partial. Planning and company figures are loaded. Prices are not.",
-      "evidenceNeeded": "A dated price or valuation source, a North American project schedule, and the unpublished PJM megawatt table.",
+      "evidenceNeeded": "A sourced price and a documented financial denominator, with those dates shown separately, before any multiple. Also a North American project schedule and the unpublished PJM megawatt table. A fund holding weight is not that denominator.",
       "expectation": "Not assigned. No statement is made about what is or is not in the price.",
       "differingOutcome": "The shift outcome would differ from an expectation that every interconnection request is served on its requested date. That is a planning statement, not a return.",
       "businessImpact": "Utilities, equipment suppliers and computing buyers sit on different sides of the same delay. Effects are not added into one portfolio result.",
@@ -581,7 +581,70 @@
       "captureRisk": "Orders include slot reservations and locations outside North America. A large backlog can be cancelled or delayed. Wind and other segments are in the same company.",
       "unrelated": "The company is not a North American utility and not a data-center landlord.",
       "valuation": "Not assigned. No current price was retrieved.",
-      "dataDate": "Quarter ended 2026-06-30, release dated from the issuer file name 2026-07-22"
+      "dataDate": "Quarter ended 2026-06-30, release dated from the issuer file name 2026-07-22",
+      "valuationNote": {
+        "id": "val-gev",
+        "status": "Not assigned. No price, multiple, consensus, target, or return is estimated.",
+        "price": null,
+        "priceDate": null,
+        "priceSourceId": null,
+        "currency": null,
+        "retrieved": null,
+        "multipleRule": "No multiple is calculated. A future multiple needs a sourced price and a documented financial denominator, and the price date stays separate from the metric period.",
+        "assumptions": null,
+        "statements": [
+          {
+            "kind": "company-reported",
+            "text": "Remaining performance obligation was 176 billion dollars. Orders in the quarter were 24.2 billion dollars. Electrification data-center orders were over 5 billion dollars year to date, more than double the 2025 total.",
+            "period": "as of 2026-06-30; orders are for the quarter ended that date; data-center orders are year to date",
+            "scope": "Company-wide, not a North America-only total",
+            "value": null,
+            "sourceIds": ["src-gev"]
+          },
+          {
+            "kind": "company-reported",
+            "text": "116 GW of gas equipment and slot reservations were reported under contract. Slot reservations are not delivered turbines.",
+            "period": "second quarter 2026",
+            "scope": "Company-wide. The call named the United States, Brazil and Qatar among order locations.",
+            "value": null,
+            "sourceIds": ["src-gev"]
+          },
+          {
+            "kind": "guidance",
+            "text": "The company anticipated at least 125 GW of gas equipment under contract by year-end 2026. That anticipation is guidance, not an observed delivery.",
+            "period": "year-end 2026 expectation, stated with the second-quarter 2026 results",
+            "scope": "Company-wide",
+            "value": null,
+            "sourceIds": ["src-gev"]
+          },
+          {
+            "kind": "plan",
+            "text": "Annual output expectations of 20 GW, 24 GW and 30 GW are company plans for later years, not observed North American generation.",
+            "period": "later years described in the second-quarter 2026 release",
+            "scope": "Company-wide",
+            "value": null,
+            "sourceIds": ["src-gev"]
+          },
+          {
+            "kind": "assumption",
+            "text": "The share of this backlog or of these orders that is North American data-center equipment, and the share delivered within 12–24 months of the research cutoff, is unverified and is not set.",
+            "period": null,
+            "scope": "Not established",
+            "value": null,
+            "sourceIds": []
+          }
+        ],
+        "sensitivities": [
+          "No North American data-center share is set, so the exposure claim has no numeric sensitivity to that share.",
+          "No share is set as deliverable inside 12–24 months, so the horizon claim has no numeric sensitivity to delivery timing."
+        ],
+        "gaps": [
+          "No sourced share price, and therefore no multiple.",
+          "No segment margin, North American delivery schedule, or cancellation terms.",
+          "North American data-center exposure and delivery within 12–24 months are unverified."
+        ],
+        "invalidation": "A later GE Vernova filing that moves the relevant orders outside North America or outside the 12–24 month horizon, or that cuts the gas-equipment or data-center equipment outlook used here, invalidates this exposure thesis. A share-price change by itself does not."
+      }
     },
     {
       "id": "ins-d",
@@ -623,7 +686,52 @@
       "captureRisk": "The ETF weight is not Eaton's data-center revenue. Vehicle, aerospace and other electrical markets are outside this case.",
       "unrelated": "Diversified industrial end markets.",
       "valuation": "Not assigned. No current price was retrieved.",
-      "dataDate": "GRID holdings as of 2026-10-02"
+      "dataDate": "GRID holdings as of 2026-10-02",
+      "valuationNote": {
+        "id": "val-etn",
+        "status": "Not assigned. No price, multiple, consensus, target, or return is estimated.",
+        "price": null,
+        "priceDate": null,
+        "priceSourceId": null,
+        "currency": null,
+        "retrieved": null,
+        "multipleRule": "No multiple is calculated. The GRID holding weight is not an operating metric and is not a valuation input. A future multiple needs a sourced Eaton price and a documented financial denominator from an Eaton filing, with those dates shown separately.",
+        "assumptions": null,
+        "statements": [
+          {
+            "kind": "observed",
+            "text": "GRID listed Eaton at 8.45 percent of holdings as of 2026-10-02. That weight is a fund holding. It is not an Eaton operating metric and it is not a valuation input.",
+            "period": "holdings as of 2026-10-02",
+            "scope": "GRID fund holdings, not Eaton's financial statements",
+            "value": null,
+            "sourceIds": ["src-grid"]
+          },
+          {
+            "kind": "unavailable",
+            "text": "No Eaton filing was retrieved. There is no company-reported backlog, segment sales, or data-center revenue, and no company guidance.",
+            "period": "not retrieved",
+            "scope": "Eaton",
+            "value": null,
+            "sourceIds": []
+          },
+          {
+            "kind": "assumption",
+            "text": "Which Eaton end markets match the constrained electrical equipment is not set.",
+            "period": null,
+            "scope": "Not established",
+            "value": null,
+            "sourceIds": []
+          }
+        ],
+        "sensitivities": [
+          "No Eaton operating share is set, so there is no sensitivity result. A later filing that states a data-center or grid share would be a new company figure, not a reuse of the GRID weight."
+        ],
+        "gaps": [
+          "An Eaton filing that shows orders, backlog, or revenue in the equipment constrained by connection studies and delivery cycles would be the issuer evidence that could establish the link. That filing was not retrieved.",
+          "No sourced Eaton share price, and no Eaton financial denominator."
+        ],
+        "invalidation": "The exposure thesis is not established from a company filing. It fails if a retrieved Eaton filing shows the constrained equipment is absent from Eaton's orders. An ETF weight alone does not establish it."
+      }
     },
     {
       "id": "ins-pwr",
@@ -701,7 +809,7 @@
     { "area": "Supply and infrastructure", "text": "ERCOT operating large-load megawatts and PJM's official megawatt table were not copied. Equipment delivery months for transformers were not retrieved from a manufacturer filing other than GE Vernova's company-wide backlog." },
     { "area": "Policy", "text": "No enacted NERC large-load standard was retrieved. The fall 2027 ERCOT transmission plan does not exist yet." },
     { "area": "Company economics", "text": "Dominion, Constellation, Eaton, Quanta, ABB and NVIDIA lack a retrieved filing that isolates data-center profit. Microsoft and GE Vernova figures are company-wide." },
-    { "area": "Market expectations", "text": "No prices, multiples or independent consensus were retrieved. Saved terminal prices are not used." },
+    { "area": "Market expectations", "text": "GEV and ETN have valuation notes. No prices, multiples, consensus, or returns were retrieved. Saved terminal prices are not used. The GRID weight is not an Eaton operating metric or a valuation input." },
     { "area": "Investability", "text": "There is no position size, hedge, overlap-adjusted portfolio or return estimate. GRID and XLU overlap the selected stocks." }
   ],
   "challenge": {

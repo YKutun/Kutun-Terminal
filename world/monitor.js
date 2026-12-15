@@ -171,6 +171,30 @@
         return box;
     }
 
+    function renderValuationNote(parent, ins) {
+        var note = ins.valuationNote;
+        if (!note) return;
+        parent.appendChild(el('p', '', ins.ticker + ' valuation note'));
+        parent.appendChild(el('p', 'world-note', note.status));
+        parent.appendChild(el('p', '', 'Price: ' + (note.price == null ? 'Unavailable' : String(note.price)) + '. Observation date: ' + (note.priceDate || 'not recorded') + '. Currency: ' + (note.currency || 'not recorded') + '. Retrieved: ' + (note.retrieved || 'not recorded') + '.'));
+        parent.appendChild(el('p', '', note.multipleRule));
+        parent.appendChild(el('p', '', 'User assumptions: ' + (note.assumptions == null ? 'unset' : String(note.assumptions))));
+        (note.statements || []).forEach(function (st) {
+            var bits = '[' + st.kind + '] ' + st.text;
+            if (st.period) bits += ' Period: ' + st.period + '.';
+            if (st.scope) bits += ' Scope: ' + st.scope + '.';
+            if (st.sourceIds && st.sourceIds.length) bits += ' Sources: ' + st.sourceIds.join(', ') + '.';
+            parent.appendChild(el('p', '', bits));
+        });
+        (note.sensitivities || []).forEach(function (s) {
+            parent.appendChild(el('p', '', 'Sensitivity: ' + s));
+        });
+        (note.gaps || []).forEach(function (g) {
+            parent.appendChild(el('p', '', 'Missing evidence: ' + g));
+        });
+        parent.appendChild(el('p', '', 'Invalidation: ' + note.invalidation));
+    }
+
     function renderExplorer() {
         var pane = docRef.getElementById('world-explorer');
         clear(pane);
@@ -228,6 +252,7 @@
                 card.appendChild(el('p', '', ins.exposure));
                 card.appendChild(el('p', '', 'Why capture can fail: ' + ins.captureRisk));
                 card.appendChild(el('p', 'world-note', 'Valuation: ' + ins.valuation));
+                renderValuationNote(card, ins);
                 body.appendChild(card);
             });
         } else if (state.explorerSection === 'gaps' && view.gaps) {
@@ -286,6 +311,12 @@
             body.appendChild(el('p', '', 'Business impact (industries, not assets): ' + view.market.businessImpact));
             body.appendChild(el('p', '', 'Asset return: ' + view.market.assetReturn));
             body.appendChild(el('p', 'world-note', 'Shared exposure is listed so the same dependency can be seen in more than one scenario. Effects are not summed and this is not a portfolio recommendation.'));
+            (view.instruments || []).forEach(function (ins) {
+                if (!ins.valuationNote) return;
+                var card = el('div', 'thesis-card');
+                renderValuationNote(card, ins);
+                body.appendChild(card);
+            });
             view.shared.forEach(function (s) {
                 body.appendChild(el('p', '', s.label + ': ' + s.scenarioIds.join(', ')));
             });

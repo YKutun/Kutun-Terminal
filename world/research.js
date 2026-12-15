@@ -1,9 +1,12 @@
-// Stage 3B2.1 research-case logic. Reads a versioned JSON case.
+// Stage 3B2.2 research-case logic. Reads a versioned JSON case.
 // Does not read or write browser-saved personal research records or market datasets.
+// Valuation notes may record a null price. They do not read saved price files.
 (function (root) {
     'use strict';
 
     var KINDS = ['observed', 'forecast', 'estimated', 'guidance', 'company-reported', 'unavailable'];
+    var NOTE_KINDS = ['observed', 'company-reported', 'guidance', 'plan', 'assumption', 'unavailable'];
+    var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
     function clone(v) { return JSON.parse(JSON.stringify(v)); }
     function byId(list, id) {
@@ -50,7 +53,28 @@
         (data && data.instruments || []).forEach(function (ins) {
             if (!ins.ticker || !ins.valuation) errors.push('instrument incomplete: ' + (ins && ins.id));
             (ins.sourceIds || []).forEach(function (id) { needSource(id, ins.id); });
+            if (ins.valuationNote) validateValuationNote(ins.valuationNote, ins.id);
         });
+        function blank(v) { return v == null || v === ''; }
+        function validateValuationNote(note, path) {
+            if (!note.id || !note.status || !note.multipleRule || !note.invalidation) errors.push('valuation note incomplete: ' + path);
+            (note.statements || []).forEach(function (st, i) {
+                if (NOTE_KINDS.indexOf(st.kind) < 0) errors.push('valuation statement kind invalid: ' + path + '#' + i);
+                if (!st.text) errors.push('valuation statement needs text: ' + path + '#' + i);
+                (st.sourceIds || []).forEach(function (id) { needSource(id, path); });
+                if (st.kind === 'assumption' && st.value != null) errors.push('assumption value must stay unset: ' + path);
+            });
+            if (blank(note.price)) {
+                if (!blank(note.priceDate) || !blank(note.priceSourceId) || !blank(note.currency) || !blank(note.retrieved)) {
+                    errors.push('null price must keep price metadata empty: ' + path);
+                }
+                return;
+            }
+            if (!note.priceSourceId || !sourceIds[note.priceSourceId]) errors.push('price needs an existing source: ' + path);
+            if (!DATE_RE.test(note.priceDate || '')) errors.push('price needs an observation date: ' + path);
+            if (blank(note.currency)) errors.push('price needs a currency: ' + path);
+            if (!DATE_RE.test(note.retrieved || '')) errors.push('price needs a retrieval date: ' + path);
+        }
         return { ok: errors.length === 0, errors: errors };
     }
 
@@ -222,6 +246,25 @@
         lines.push('Research candidates only. Not recommendations.');
         data.instruments.forEach(function (ins) {
             lines.push('- ' + ins.name + ' ' + ins.ticker + ' ' + ins.exchange + ' ' + ins.currency + '. ' + ins.exposure + ' Capture risk: ' + ins.captureRisk + ' Valuation: ' + ins.valuation);
+        });
+        lines.push('');
+        lines.push('## Valuation notes');
+        lines.push('Prices, multiples, consensus, targets and returns stay unassigned until a sourced price and a documented financial denominator are both stored. Their dates would be shown separately. Saved terminal price files are not used.');
+        data.instruments.forEach(function (ins) {
+            var note = ins.valuationNote;
+            if (!note) return;
+            lines.push('');
+            lines.push('### ' + ins.ticker + ' valuation note');
+            lines.push('Status: ' + note.status);
+            lines.push('Price: ' + (note.price == null ? 'Unavailable' : note.price) + '. Observation date: ' + (note.priceDate || 'not recorded') + '. Currency: ' + (note.currency || 'not recorded') + '. Retrieved: ' + (note.retrieved || 'not recorded') + '. Price source: ' + (note.priceSourceId || 'none') + '.');
+            lines.push(note.multipleRule);
+            lines.push('User assumptions: ' + (note.assumptions == null ? 'unset' : note.assumptions));
+            (note.statements || []).forEach(function (st) {
+                lines.push('- [' + st.kind + '] ' + st.text + (st.period ? ' Period: ' + st.period + '.' : '') + (st.scope ? ' Scope: ' + st.scope + '.' : '') + ((st.sourceIds && st.sourceIds.length) ? ' Sources: ' + st.sourceIds.join(', ') + '.' : ''));
+            });
+            (note.sensitivities || []).forEach(function (s) { lines.push('- Sensitivity: ' + s); });
+            (note.gaps || []).forEach(function (g) { lines.push('- Missing evidence: ' + g); });
+            lines.push('Invalidation: ' + note.invalidation);
         });
         lines.push('');
         lines.push('## Sources');

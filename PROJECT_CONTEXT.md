@@ -10,9 +10,9 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated Stage 3B2.1)
+## CURRENT STATE (authoritative — read this first; updated Stage 3B2.2)
 
-**Current stage:** Stage 3B2.1 adds one evidence-backed North American AI-infrastructure case inside the World Monitor. The fictional demo remains a separate selection. Thesis storage and market datasets were not changed. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open.
+**Current stage:** Stage 3B2.2 adds structured valuation notes for GE Vernova (GEV) and Eaton (ETN) inside the existing AI-infrastructure research case. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 evidence cutoff is unchanged. The fictional demo, thesis storage, the Valuation & Credit placeholder, and saved market datasets were not changed. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. The research-case follow button still appears only for demo links that set `alsoScenarioId`.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -44,9 +44,10 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 | Frontend fetch cache, date-associated tooltips, single-observation disclosure | Stage 2E — JS tests only; live browser **NOT VERIFIED** |
 | Research / Theses workspace (local save, export/import) | Stage 3A — logic tests; Chrome **NOT VERIFIED** |
 | World Monitor and Scenario Explorer (demo globe) | Stage 3B1 — model tests; Chrome **NOT PERFORMED** |
-| AI-infrastructure research case | **Stage 3B2.1 (this checkpoint)** — record tests; Chrome **NOT VERIFIED** |
-| Dated valuation and return work | Next research checkpoint (Stage 3B2.2). Not started |
-| Event-offset / event-methodology repair | Still open; not part of Stage 3B2.1 |
+| AI-infrastructure research case | Stage 3B2.1 — committed `5a13b19`. Browser checked 2026-12-15. Follow-to-other-outcome control still absent on research links |
+| Dated valuation notes for GEV and ETN | **Stage 3B2.2 (this checkpoint)** — notes only. No price, multiple, or return is assigned |
+| Sourced prices and a return estimate | Still blocked on a sourced price and a documented financial denominator, with those dates kept separate |
+| Event-offset / event-methodology repair | Still open; not part of Stage 3B2.2 |
 | First domino-thesis pilot | Started as the thesis workspace; review workflow and market comparison are not built |
 | Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
 | Later product work (energy deep-dive, news, map, journal, paper portfolio) | Not started; see Product Direction |
@@ -64,7 +65,7 @@ Deferred: full DCF/comps portal, world map, automated trading, leverage optimisa
 ### Current features (implemented)
 - Static-snapshot dashboard: commodities, sector ETFs, equities, news, macro-event archive, data-status panel.
 - Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. Browser storage only; not investment advice and not loaded from the repository.
-- World Monitor: a globe (MapLibre GL JS 5.6.2) with local Natural Earth country shapes, a fictional demo, and one evidence-backed AI-infrastructure research case. The case is not a recommendation. Personal theses stay in browser storage.
+- World Monitor: a globe (MapLibre GL JS 5.6.2) with local Natural Earth country shapes, a fictional demo, and one evidence-backed AI-infrastructure research case. GEV and ETN have valuation notes that separate company-reported figures, guidance, plans, and unset assumptions. Prices remain unavailable. The case is not a recommendation. Personal theses stay in browser storage.
 - Historical event mode shared by the main terminal and the FX & Commodities tab: event selector, event horizons (1W/1M/3M/6M/Event-year end/1Y/5Y/MAX, observation-based), validated chronological series views, 7-day baseline-age limit, pre-event baseline, multi-series date alignment, event audit table (T+1/T+5/T+22/T+252), Latest Snapshot reset.
 - Sector panel disclosure: "Sector ETF price returns use provider Close and exclude distributions. Data before each ETF's available history is unavailable." Event mode names ETFs with no history before the event.
 

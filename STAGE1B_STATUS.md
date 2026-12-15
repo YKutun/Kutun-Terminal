@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-10-04 (Stage 3B2.1)
+**Last updated:** 2026-12-15 (Stage 3B2.2)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -37,7 +37,22 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 4. Live Chrome confirmation of Stage 2E (table in the Stage 2E section). **NOT VERIFIED**.
 5. Live Chrome confirmation of Stage 3A (manual steps in the Stage 3A section). **NOT VERIFIED**.
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
-7. Live Chrome confirmation of Stage 3B2.1. **NOT VERIFIED**.
+7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
+8. Live confirmation of Stage 3B2.2. Recorded in the Stage 3B2.2 section after the browser pass.
+
+---
+
+## Stage 3B2.2 (2026-12-15)
+
+Valuation notes on `ins-gev` and `ins-eaton` only, in `world/ai-infra-case.json`. `validateCase`, the Market expectations and Stock and ETF Exposures sections, and `exportMarkdown` read those notes. No other instrument has a note.
+
+The research cutoff remains **2026-10-04T17:30:00Z**. Both prices are null, and `scenario.market.expectation` and `scenario.market.assetReturn` stay "Not assigned." Saved price files are not inputs. A non-null price now fails validation unless it has an existing source id, an observation date, a currency, and a retrieval date.
+
+GEV uses the existing second-quarter 2026 issuer figures. Reported backlog and the 116 GW contract figure stay company-reported and company-wide. The year-end 125 GW figure is guidance. The 20/24/30 GW output figures are plans. North American data-center share and delivery inside 12–24 months are unset. ETN records the GRID 8.45 percent holding as of 2026-10-02 as a fund fact, and states that it is not an operating metric or a valuation input. No Eaton filing or company guidance was retrieved.
+
+Outstanding before any valuation or return can be assigned: a sourced GEV price and a sourced ETN price, each with its own observation date and retrieval date; a documented financial denominator whose period is shown separately from the price date; for ETN, an issuer filing that ties orders, backlog, or revenue to the constrained equipment; for GEV, a sourced North American data-center share and a delivery timing inside or outside the 12–24 month horizon. Consensus, targets, and multiples were not added.
+
+**Tests this session:** filled in after the run.
 
 ---
 
