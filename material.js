@@ -63,6 +63,32 @@
         return { items: selected, start: range.start, end: range.end, timeZone: zone };
     }
 
+    function relatedEvidence(items, options) {
+        var opt = options || {};
+        var zone = opt.timeZone || 'America/Toronto';
+        var keys = (opt.keys || []).map(function (k) { return String(k || '').trim().toUpperCase(); }).filter(Boolean);
+        var baseline = opt.baseline || '';
+        var matched = [];
+        (items || []).forEach(function (item) {
+            var reason = '';
+            var tickers = (item.tickers || []).map(function (t) { return String(t).toUpperCase(); });
+            var headline = String(item.headline || '').toUpperCase();
+            keys.forEach(function (key) {
+                if (reason) return;
+                if (tickers.indexOf(key) >= 0) reason = 'Ticker ' + key;
+                else if (key.length >= 3 && headline.indexOf(key) >= 0) reason = 'Headline contains ' + key;
+            });
+            if (!reason) return;
+            var day = calendarDate(item.time, zone);
+            matched.push({ item: item, reason: reason, day: day, isNew: !!(baseline && day && day > baseline) });
+        });
+        return {
+            matched: matched,
+            newCount: baseline ? matched.filter(function (row) { return row.isNew; }).length : null,
+            baselineMissing: !baseline
+        };
+    }
+
     function quoteFromSaved(dataset, symbol) {
         var key = String(symbol || '').trim().toUpperCase();
         if (!key) return { status: 'unavailable', reason: 'No symbol was entered.' };
@@ -94,6 +120,7 @@
         bounds: bounds,
         dedupeItems: dedupeItems,
         filterItems: filterItems,
+        relatedEvidence: relatedEvidence,
         quoteFromSaved: quoteFromSaved
     };
 })(typeof window !== 'undefined' ? window : globalThis);

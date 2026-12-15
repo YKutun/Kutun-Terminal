@@ -1,9 +1,15 @@
 """Refresh Material News from official or publisher feeds.
 
 Writes cache/material_feed.json. Does not write theses, prices, or credentials.
+Keeps 120 days and at most 400 items per provider. A failed provider keeps its last
+successful items and is labeled stale. Coverage dates use America/Toronto.
 Run from the inner project folder:
 
     py material_feed.py
+    py material_feed.py --serve 8765
+
+The second command serves this inner folder at http://127.0.0.1:8765/ and accepts
+POST /refresh-news from loopback only. A plain static server can still read the cache.
 
 Sources:
 - SEC latest filings Atom (acceptance time, not the issuer's press time)
@@ -20,6 +26,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from urllib.request import Request, urlopen
 
@@ -118,47 +125,200 @@ def globe_items(raw: bytes) -> list[dict]:
     return items
 
 
-def dedupe(items: list[dict]) -> list[dict]:
-    seen = set()
-    out = []
+RETENTION_DAYS = 120
+MAX_PER_PROVIDER = 400
+
+
+def item_key(item: dict) -> str:
+    return (item.get("url") or "").strip().lower() + "|" + (item.get("headline") or "").strip().lower()
+
+
+def parse_time(value: str):
+    text = (value or "").strip()
+    if not text:
+        return None
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def coverage_dates(items: list[dict]) -> tuple[str, str]:
+    days = []
     for item in items:
-        key = (item.get("url") or "").strip().lower() + "|" + (item.get("headline") or "").strip().lower()
-        if key in seen:
+        when = parse_time(item.get("time") or "")
+        if when:
+            days.append(when.astimezone(ZoneInfo("America/Toronto")).date().isoformat())
+    if not days:
+        return "", ""
+    return min(days), max(days)
+
+
+def merge_provider(old_items: list[dict], new_items: list[dict], now: datetime) -> list[dict]:
+    """Keep prior observations and add new ones. Drop duplicates and items older than RETENTION_DAYS."""
+    cutoff = now.timestamp() - RETENTION_DAYS * 86400
+    seen = set()
+    kept = []
+    for item in list(new_items) + list(old_items):
+        key = item_key(item)
+        if not key.strip("|") or key in seen:
             continue
         seen.add(key)
-        out.append(item)
-    return out
+        when = parse_time(item.get("time") or "")
+        if when is not None and when.timestamp() < cutoff:
+            continue
+        kept.append(item)
+    kept.sort(key=lambda row: row.get("time") or "", reverse=True)
+    return kept[:MAX_PER_PROVIDER]
 
 
-def main() -> None:
+def load_cache() -> dict:
+    if not os.path.exists(OUT):
+        return {"schema": 1, "kind": "kutun-material-feed", "providers": [], "items": []}
+    try:
+        with open(OUT, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, json.JSONDecodeError):
+        return {"schema": 1, "kind": "kutun-material-feed", "providers": [], "items": []}
+    if not isinstance(doc, dict):
+        return {"schema": 1, "kind": "kutun-material-feed", "providers": [], "items": []}
+    doc.setdefault("providers", [])
+    doc.setdefault("items", [])
+    return doc
+
+
+def build_document(previous: dict, results: list[dict], now: datetime) -> dict:
+    """results entries: id, name, coverage, items (success) or error (failure)."""
+    prev_items: dict[str, list[dict]] = {}
+    for item in previous.get("items") or []:
+        prev_items.setdefault(item.get("provider") or "", []).append(item)
+    prev_meta = {row.get("id"): row for row in (previous.get("providers") or [])}
     providers = []
     items: list[dict] = []
-    jobs = [
-        ("sec-edgar", "SEC EDGAR latest filings", "US filings, plus Canadian issuers that file with the SEC. Not a SEDAR+ feed. The feed date is acceptance time.", SEC_URL, sec_items),
-        ("globenewswire-canada", "GlobeNewswire Canada", "Canadian-distributed press releases from this publisher. Not every Canadian issuer and not SEDAR+ filings.", GLOBE_URL, globe_items),
-    ]
-    for pid, name, coverage, url, parser in jobs:
-        try:
-            parsed = parser(fetch(url))
-            items.extend(parsed)
-            providers.append({"id": pid, "name": name, "status": "ok", "coverage": coverage, "itemCount": len(parsed), "error": ""})
-        except Exception as exc:  # noqa: BLE001 — record the provider failure, keep the other feed
-            providers.append({"id": pid, "name": name, "status": "unavailable", "coverage": coverage, "itemCount": 0, "error": f"{type(exc).__name__}: {exc}"})
-    items = dedupe(items)
+    now_iso = now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for result in results:
+        pid = result["id"]
+        old = prev_items.get(pid, [])
+        if result.get("error"):
+            status = "stale" if old else "unavailable"
+            kept = old
+            last = (prev_meta.get(pid) or {}).get("lastSuccess") or ""
+            error = result["error"]
+        else:
+            kept = merge_provider(old, result.get("items") or [], now)
+            status = "empty" if not kept else "ok"
+            last = now_iso
+            error = ""
+        start, end = coverage_dates(kept)
+        providers.append({
+            "id": pid,
+            "name": result["name"],
+            "status": status,
+            "coverage": result["coverage"],
+            "itemCount": len(kept),
+            "error": error,
+            "lastSuccess": last,
+            "coverageStart": start,
+            "coverageEnd": end,
+        })
+        items.extend(kept)
     items.sort(key=lambda row: row.get("time") or "", reverse=True)
-    doc = {
+    statuses = {row["status"] for row in providers}
+    if not statuses or statuses <= {"unavailable"}:
+        overall = "unavailable"
+    elif "stale" in statuses or "unavailable" in statuses:
+        overall = "partial"
+    else:
+        overall = "ok"
+    return {
         "schema": 1,
         "kind": "kutun-material-feed",
-        "fetchedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "fetchedAt": now_iso,
+        "retentionDays": RETENTION_DAYS,
+        "status": overall,
         "providers": providers,
-        "items": items[:120],
+        "items": items,
     }
+
+
+def write_cache(doc: dict) -> None:
     os.makedirs("cache", exist_ok=True)
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=2)
+        fh.write("\n")
     os.replace(tmp, OUT)
-    print(f"wrote {OUT} items={len(doc['items'])} providers={[(p['id'], p['status']) for p in providers]}")
+
+
+def refresh(now: datetime | None = None) -> dict:
+    previous = load_cache()
+    moment = now or datetime.now(timezone.utc)
+    results = []
+    jobs = [
+        ("sec-edgar", "SEC EDGAR latest filings", "US filings, plus Canadian issuers that file with the SEC. Acceptance time, not a SEDAR+ filing and not the issuer's press time.", SEC_URL, sec_items),
+        ("globenewswire-canada", "GlobeNewswire Canada", "Canadian-distributed press releases from this publisher. Publication time. Not SEDAR+ and not every Canadian issuer.", GLOBE_URL, globe_items),
+    ]
+    for pid, name, coverage, url, parser in jobs:
+        try:
+            results.append({"id": pid, "name": name, "coverage": coverage, "items": parser(fetch(url))})
+        except Exception as exc:  # noqa: BLE001 — keep the other provider and label this one stale
+            results.append({"id": pid, "name": name, "coverage": coverage, "error": f"{type(exc).__name__}: {exc}"})
+    doc = build_document(previous, results, moment)
+    write_cache(doc)
+    return doc
+
+
+def serve(port: int) -> None:
+    """Serve this folder and POST /refresh-news on loopback only."""
+    import threading
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    lock = threading.Lock()
+
+    class Handler(SimpleHTTPRequestHandler):
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            super().end_headers()
+
+        def do_POST(self):
+            host = (self.client_address or ("", 0))[0]
+            if host not in ("127.0.0.1", "::1"):
+                self.send_error(403, "refresh is loopback only")
+                return
+            if self.path.split("?", 1)[0] != "/refresh-news":
+                self.send_error(404, "unknown refresh")
+                return
+            if not lock.acquire(blocking=False):
+                body = b'{"ok":false,"error":"refresh already running"}'
+                self.send_response(429)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            try:
+                doc = refresh()
+                body = json.dumps({"ok": True, "status": doc.get("status"), "fetchedAt": doc.get("fetchedAt")}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            finally:
+                lock.release()
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news")
+    httpd.serve_forever()
+
+
+def main() -> None:
+    import sys
+    if len(sys.argv) >= 3 and sys.argv[1] == "--serve":
+        serve(int(sys.argv[2]))
+        return
+    doc = refresh()
+    print(f"wrote {OUT} items={len(doc['items'])} status={doc['status']} providers={[(p['id'], p['status'], p['itemCount']) for p in doc['providers']]}")
 
 
 if __name__ == "__main__":

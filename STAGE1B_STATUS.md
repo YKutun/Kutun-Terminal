@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (thesis workspace, revisions, and material news; uncommitted)
+**Last updated:** 2026-12-15 (review desk and retained material news; uncommitted)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -39,10 +39,28 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
 7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
 8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
-9. A review queue for journal dates, sourced prices, and the research-link follow button (`alsoOutcomeId`) are still open.
-10. SEDAR+ has no public filings feed in this pass. Live quotes are not fetched. See the thesis-workspace section.
+9. Sourced prices and the research-link follow button (`alsoOutcomeId`) are still open. The review desk now lists due theses and the research case.
+10. SEDAR+ has no public filings feed. Live quotes are not fetched. GlobeNewswire Canada is a press-release feed, not a SEDAR+ filing.
 
 ---
+
+## Review desk and retained material news (2026-12-15)
+
+Uncommitted work on local `main` after `6f08514`. The previous handoff's "uncommitted thesis workspace at `57bf395`" was already committed as `6f08514` before this pass.
+
+Research / Theses shows a Review Desk above the saved-thesis list. Overdue and Due today are always visible. Upcoming is a disclosure. Unscheduled is a count. One row per saved thesis and one row for `world/ai-infra-case.json` (`case-ai-na-2026`). The fictional demo is not a row. The review date is the newest journal `nextReviewDate` when that entry has one, otherwise the record's `nextReviewDate`. An older note does not add a second row. Dates are America/Toronto calendar dates. The row shows title, review date, latest journal summary, the newest non-empty decision, and related new-evidence count. A missing journal observation is labeled as no review baseline, and the count stays empty. Holdings are not on the row. Clicking a thesis opens it. Clicking the case switches to World Monitor and applies the journal outcome and causal link when those ids still exist. Unsaved edits use the existing dirty guard. A journal-only save, including a future review date, does not append a thesis revision.
+
+`material_feed.py` merges each successful fetch into the gitignored cache. Retention is 120 days and 400 items per provider. Duplicate key is URL plus headline. On a provider error, that provider's previous items stay and its status is `stale`, with `lastSuccess` unchanged. If it has no previous items, status is `unavailable`. Overall status is `ok`, `partial`, or `unavailable`. Coverage start and end are America/Toronto dates of the retained items. `py material_feed.py --serve 8765` binds `127.0.0.1`, serves the inner folder, and accepts `POST /refresh-news` from loopback only, one refresh at a time. A static server cannot run that endpoint; Refresh news then says so and keeps the last cache. The request body is empty. Notes and holdings are not sent.
+
+Related news matches ticker lists at any length and headlines only when the key is at least 3 characters. The match reason is shown. Unmatched items stay available as broad headlines. "New" means a Toronto date strictly after the latest journal observation. Linking the same URL twice is refused. The link stays unsaved until Save. A manual URL, headline, and date can be added for coverage the feeds lack. That path says it is not a SEDAR+ filing.
+
+Verified feeds, from the thesis-workspace pass on 2026-12-15 and reused here: SEC latest-filings Atom with the full `getcurrent` query returned XML; GlobeNewswire Canada RSS returned RSS. Newsfile, newswire.ca, and SEDAR+ did not provide a filings feed. Those limits are unchanged. A live refresh in this pass is recorded in the handoff after it is run.
+
+**How to try it:** static read-only app at `http://127.0.0.1:8000/Kutun-Terminal-main/` when the server is started in the outer folder. Refreshable app: from the inner folder, `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`. That server serves the inner folder.
+
+Browser on `http://127.0.0.1:8765/?review=4` with `thesis.js?v=review3` and `monitor.js?v=review2`: a disposable due thesis opened in Research / Theses, and the due research case opened World Monitor on the binding outcome and the equipment link. A later journal note with a future review date left one upcoming row and did not add a revision. Last 7 days showed 102 items and Last 30 days showed 103 after one controlled 2026-11-20 fixture; the live cache alone is all 2026-12-15 in America/Toronto. One GlobeNewswire result was linked, saved, present after reload, and a second link was refused. A stale GlobeNewswire label kept the prior items, then the live cache was restored. An untrusted Download Markdown click created no file. Globe shows a spherical edge; Flat fills the map rectangle. The case panel was about 612×280 in that narrow view. Disposable browser records were removed.
+
+**Tests this session:** `node tests/test_thesis.js` 58/0. `node tests/test_material.js` 13/0. `node tests/test_research_case.js` 41/0. `node tests/test_world_monitor.js` 23/0. `node tests/test_data_status.js` 42/0. `py -m unittest tests.test_material_feed` 2/0. `node --check` on `thesis.js`, `material.js`, and `world/monitor.js`, and `py -m py_compile material_feed.py`, exited 0.
 
 ## Thesis workspace, pricing drivers, and material news (2026-12-15)
 

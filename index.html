@@ -10,7 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <!-- MapLibre GL JS 5.6.2 (BSD-3-Clause). Pinned. Used only by the World Monitor. -->
     <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
-    <link href="world/monitor.css?v=workspace" rel="stylesheet">
+    <link href="world/monitor.css?v=review1" rel="stylesheet">
     <style>
         :root {
             --bg:        #000000;
@@ -787,6 +787,8 @@
         .driver-step.state-assumption { border-left: 3px solid var(--amber); }
         .driver-step.state-missing { border-left: 3px solid #666; }
         .driver-k { display: block; color: #c8c8c8; font-size: 0.68rem; }
+        .review-desk { margin: 0 0 12px; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; background: #101010; }
+        .review-row { display: grid; grid-template-columns: minmax(8rem, 1.4fr) 6.5rem minmax(8rem, 1.6fr) 6rem 7rem; gap: 8px; width: 100%; text-align: left; background: transparent; color: #f2f2f2; border: 0; border-top: 1px solid rgba(255,255,255,0.06); padding: 6px 0; font-family: var(--font); cursor: pointer; }
         .thesis-ok { color: var(--green); }
         .thesis-warn { color: var(--amber); }
         .thesis-bad { color: var(--red); }
@@ -1076,6 +1078,7 @@
          TAB 8: RESEARCH / THESES
     ════════════════════════════════════════ -->
     <div id="research" class="tab-content">
+        <section id="review-desk" class="review-desk"></section>
         <div class="thesis-shell">
             <div class="thesis-pane" id="thesis-list-pane">
                 <div class="quad-header" style="margin:-10px -12px 8px;"><span>RESEARCH / THESES</span></div>
@@ -1152,11 +1155,11 @@
 
 <!-- ── App Logic ── -->
 <script src="app.js?v=workspace"></script>
-<script src="material.js?v=workspace"></script>
-<script src="thesis.js?v=workspace2"></script>
+<script src="material.js?v=review1"></script>
+<script src="thesis.js?v=review3"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <script src="world/model.js?v=workspace"></script>
 <script src="world/research.js?v=workspace"></script>
-<script src="world/monitor.js?v=workspace3"></script>
+<script src="world/monitor.js?v=review2"></script>
 </body>
 </html>

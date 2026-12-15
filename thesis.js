@@ -62,6 +62,7 @@
             invalidateConditions: '',
             nextReviewDate: '',
             ticker: '',
+            aliases: [],
             drivers: defaultDrivers(),
             revisions: [],
             journal: [],
@@ -98,11 +99,25 @@
         return DRIVER_STEPS.map(function (pair) { return emptyDriver(pair[0], 'main'); });
     }
 
+    function stableJson(value) {
+        if (Array.isArray(value)) return value.map(stableJson);
+        if (value && typeof value === 'object') {
+            var out = {};
+            Object.keys(value).sort().forEach(function (key) { out[key] = stableJson(value[key]); });
+            return out;
+        }
+        return value;
+    }
+
     function revisionBody(thesis) {
         var snap = clone(thesis);
         delete snap.revisions;
         delete snap.journal;
         delete snap.updatedAt;
+        if (typeof snap.ticker !== 'string') snap.ticker = '';
+        if (!Array.isArray(snap.aliases)) snap.aliases = [];
+        snap.aliases = snap.aliases.filter(function (a) { return typeof a === 'string' && a.trim(); });
+        if (snap.holding == null) snap.holding = null;
         return snap;
     }
 
@@ -110,9 +125,9 @@
         var n = clone(thesis);
         if (!Array.isArray(n.revisions)) n.revisions = [];
         var body = revisionBody(n);
-        var encoded = JSON.stringify(body);
+        var encoded = JSON.stringify(stableJson(body));
         var last = n.revisions[n.revisions.length - 1];
-        if (last && JSON.stringify(last.snapshot) === encoded) return n;
+        if (last && JSON.stringify(stableJson(revisionBody(last.snapshot))) === encoded) return n;
         n.revisions = n.revisions.concat([{
             id: createId().replace(/^thesis-/, 'rev-'),
             savedAt: iso,
@@ -332,6 +347,8 @@
         n.journal = sortJournal(n.journal);
         if (n.holding == null) n.holding = null;
         if (typeof n.ticker !== 'string') n.ticker = '';
+        if (!Array.isArray(n.aliases)) n.aliases = [];
+        n.aliases = n.aliases.filter(function (a) { return typeof a === 'string' && a.trim(); });
         if (!Array.isArray(n.drivers) || !n.drivers.length) n.drivers = defaultDrivers();
         if (!Array.isArray(n.revisions)) n.revisions = [];
         return n;
@@ -405,6 +422,10 @@
         }
         if (t.holding != null) validateHolding(t.holding, errors);
         if (t.ticker != null) asString(t.ticker, errors, 'ticker');
+        if (t.aliases != null) {
+            if (!Array.isArray(t.aliases)) errors.push('aliases must be an array');
+            else t.aliases.forEach(function (a, i) { asString(a, errors, 'aliases[' + i + ']'); });
+        }
         if (t.drivers != null) {
             if (!Array.isArray(t.drivers)) errors.push('drivers must be an array');
             else t.drivers.forEach(function (d, i) { validateDriver(d, 'drivers[' + i + ']', errors); });
@@ -681,6 +702,66 @@
         return node;
     }
 
+    function reviewDateOf(record) {
+        var latest = latestJournalEntry(record.journal || []);
+        if (latest && latest.nextReviewDate) return latest.nextReviewDate;
+        return record.nextReviewDate || '';
+    }
+
+    function latestDecision(entries) {
+        var sorted = sortJournal(entries || []);
+        for (var i = sorted.length - 1; i >= 0; i--) {
+            if (sorted[i].decision) return sorted[i].decision;
+        }
+        return '';
+    }
+
+    function reviewBucket(date, today) {
+        if (!date) return 'unscheduled';
+        if (date < today) return 'overdue';
+        if (date === today) return 'today';
+        return 'upcoming';
+    }
+
+    function buildReviewDesk(input) {
+        var today = input.today;
+        var zone = input.timeZone || 'America/Toronto';
+        var news = input.news || [];
+        var rows = [];
+        function add(record, kind) {
+            var latest = latestJournalEntry(record.journal || []);
+            var date = reviewDateOf(record);
+            var keys = [];
+            if (record.ticker) keys.push(record.ticker);
+            (record.aliases || []).forEach(function (a) { if (a) keys.push(a); });
+            (record.keys || []).forEach(function (a) { if (a) keys.push(a); });
+            var related = root.KutunMaterial && root.KutunMaterial.relatedEvidence
+                ? root.KutunMaterial.relatedEvidence(news, { keys: keys, baseline: latest ? latest.observationDate : '', timeZone: zone })
+                : { newCount: null, baselineMissing: !(latest && latest.observationDate), matched: [] };
+            rows.push({
+                id: record.id,
+                kind: kind,
+                title: record.title || '(untitled)',
+                reviewDate: date,
+                bucket: reviewBucket(date, today),
+                journalSummary: latest && latest.changed ? latest.changed : '',
+                decision: latestDecision(record.journal),
+                newCount: related.newCount,
+                baselineMissing: !!related.baselineMissing,
+                outcomeId: latest && latest.outcomeId ? latest.outcomeId : '',
+                linkId: latest && latest.linkId ? latest.linkId : ''
+            });
+        }
+        (input.theses || []).forEach(function (t) { add(t, 'thesis'); });
+        (input.cases || []).forEach(function (c) { add(c, 'case'); });
+        var order = { overdue: 0, today: 1, upcoming: 2, unscheduled: 3 };
+        rows.sort(function (a, b) {
+            if (order[a.bucket] !== order[b.bucket]) return order[a.bucket] - order[b.bucket];
+            return String(a.reviewDate || '9999').localeCompare(String(b.reviewDate || '9999'));
+        });
+        return rows;
+    }
+
     function mount(doc) {
         var listEl = doc.getElementById('thesis-list');
         var editorEl = doc.getElementById('thesis-editor');
@@ -709,7 +790,121 @@
             return false;
         }
 
+        function deskButton(row) {
+            var b = el(doc, 'button', 'review-row');
+            b.type = 'button';
+            var evidence = row.baselineMissing ? 'No review baseline' : (row.newCount == null ? 'News count unavailable' : (row.newCount + ' new'));
+            b.appendChild(el(doc, 'span', '', row.title));
+            b.appendChild(el(doc, 'span', '', row.reviewDate || 'Unscheduled'));
+            b.appendChild(el(doc, 'span', '', row.journalSummary || 'No journal summary'));
+            b.appendChild(el(doc, 'span', '', row.decision ? decisionLabel(row.decision) : 'No decision'));
+            b.appendChild(el(doc, 'span', '', evidence));
+            b.addEventListener('click', function () {
+                if (row.kind === 'case') {
+                    if (!guardDirty()) return;
+                    if (typeof root.switchTab === 'function') root.switchTab('world');
+                    root.dispatchEvent(new CustomEvent('kutun-open-case', { detail: { caseId: row.id, outcomeId: row.outcomeId, linkId: row.linkId } }));
+                    return;
+                }
+                if (state.open && state.open.id === row.id) return;
+                if (!guardDirty()) return;
+                var found = state.saved.find(function (s) { return s.id === row.id; });
+                if (!found) return;
+                state.open = clone(found);
+                state.dirty = false;
+                state.editing = false;
+                state.viewRevisionId = '';
+                state.detail = 'overview';
+                try { if (session) session.setItem(OPEN_KEY, found.id); } catch (e) { /* reopen hint only */ }
+                renderList();
+                renderEditor();
+            });
+            return b;
+        }
+
+        function renderDesk() {
+            var host = doc.getElementById('review-desk');
+            if (!host) return;
+            while (host.firstChild) host.removeChild(host.firstChild);
+            var zone = 'America/Toronto';
+            var today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            var journal = readCaseJournalBrowser();
+            var caseRow = null;
+            if (state.caseMeta) {
+                caseRow = {
+                    id: state.caseMeta.id,
+                    title: state.caseMeta.title,
+                    keys: state.caseMeta.keys,
+                    journal: (journal.ok ? journal.entries : []).filter(function (entry) { return entry.caseId === state.caseMeta.id; })
+                };
+            }
+            var rows = buildReviewDesk({
+                today: today,
+                timeZone: zone,
+                news: state.newsDoc && state.newsDoc.items || [],
+                theses: state.saved,
+                cases: caseRow ? [caseRow] : []
+            });
+            host.appendChild(el(doc, 'h2', 'thesis-label', 'Review desk'));
+            host.appendChild(el(doc, 'p', 'thesis-note', 'America/Toronto. One row each. The newest journal review date wins; otherwise the thesis date. Holdings are not shown. A journal note does not create a thesis revision.'));
+            var refresh = el(doc, 'button', 'thesis-btn', 'Refresh news');
+            refresh.type = 'button';
+            refresh.addEventListener('click', requestNewsRefresh);
+            host.appendChild(refresh);
+            function paintGroup(bucket, label) {
+                var group = rows.filter(function (r) { return r.bucket === bucket; });
+                host.appendChild(el(doc, 'h3', 'thesis-label', label + ' (' + group.length + ')'));
+                if (!group.length) host.appendChild(el(doc, 'p', 'thesis-note', 'None.'));
+                group.forEach(function (row) { host.appendChild(deskButton(row)); });
+            }
+            paintGroup('overdue', 'Overdue');
+            paintGroup('today', 'Due today');
+            var upcoming = rows.filter(function (r) { return r.bucket === 'upcoming'; });
+            var fold = el(doc, 'details');
+            fold.appendChild(el(doc, 'summary', '', 'Upcoming (' + upcoming.length + ')'));
+            if (!upcoming.length) fold.appendChild(el(doc, 'p', 'thesis-note', 'None.'));
+            upcoming.forEach(function (row) { fold.appendChild(deskButton(row)); });
+            var uns = rows.filter(function (r) { return r.bucket === 'unscheduled'; }).length;
+            fold.appendChild(el(doc, 'p', 'thesis-note', uns + ' unscheduled. They are not listed as overdue.'));
+            host.appendChild(fold);
+            var feed = state.newsDoc;
+            if (!feed) host.appendChild(el(doc, 'p', 'thesis-note', 'No news cache loaded. Refresh, or run py material_feed.py.'));
+            else {
+                host.appendChild(el(doc, 'p', 'thesis-note', 'Feed ' + (feed.status || 'loaded') + ' · fetched ' + (feed.fetchedAt || 'unknown') + ' · retention ' + (feed.retentionDays || 'not recorded') + ' days. Coverage is only what has been retained.'));
+                (feed.providers || []).forEach(function (p) {
+                    host.appendChild(el(doc, 'p', p.status === 'ok' ? 'thesis-note' : 'thesis-warn', p.name + ': ' + p.status + (p.lastSuccess ? ' · last success ' + p.lastSuccess : '') + (p.coverageStart ? ' · ' + p.coverageStart + ' to ' + p.coverageEnd : '') + (p.error ? ' · ' + p.error : '') + '. ' + p.coverage));
+                });
+            }
+        }
+
+        function loadNewsCache(done) {
+            fetch('cache/material_feed.json', { cache: 'no-store' }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (docu) {
+                state.newsDoc = docu;
+                renderDesk();
+                if (done) done(null, docu);
+            }).catch(function (err) {
+                state.newsDoc = state.newsDoc || null;
+                renderDesk();
+                if (done) done(err, state.newsDoc);
+            });
+        }
+
+        function requestNewsRefresh() {
+            setMessage('Refreshing news…', 'warn');
+            fetch('/refresh-news', { method: 'POST' }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                loadNewsCache(function () { setMessage('News refreshed.', 'ok'); renderEditor(); });
+            }).catch(function () {
+                setMessage('This server cannot refresh news. From the inner folder run py material_feed.py --serve 8765 and open http://127.0.0.1:8765/ . The last cache stays readable.', 'bad');
+                loadNewsCache(function () { renderEditor(); });
+            });
+        }
+
         function renderList() {
+            renderDesk();
             while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
             if (!state.saved.length) {
                 listEl.appendChild(el(doc, 'p', 'thesis-note', 'No saved theses yet. New thesis starts a blank record. Sample preview opens an unsaved illustration. Backup / restore imports a JSON file only after you confirm it.'));
@@ -957,32 +1152,46 @@
                 parent.appendChild(el(doc, 'p', 'thesis-bad', 'News filter is unavailable.'));
                 return;
             }
-            var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+            var zone = 'America/Toronto';
             var today = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-            parent.appendChild(el(doc, 'p', 'thesis-note', 'Dates use ' + zone + '. Custom runs from the thesis review date, or today, through today.'));
+            parent.appendChild(el(doc, 'p', 'thesis-note', 'Dates use America/Toronto. A press release is not a SEDAR+ filing. An empty range can mean the retained cache does not cover it. Retention is labeled on the review desk.'));
             fetch('cache/material_feed.json', { cache: 'no-store' }).then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
             }).then(function (docu) {
                 if (!parent.isConnected) return;
+                state.newsDoc = docu;
                 (docu.providers || []).forEach(function (p) {
-                    parent.appendChild(el(doc, 'p', p.status === 'ok' ? 'thesis-note' : 'thesis-bad', p.name + ': ' + p.status + '. ' + p.coverage + (p.error ? ' ' + p.error : '') + ' Items: ' + p.itemCount + '.'));
+                    parent.appendChild(el(doc, 'p', p.status === 'ok' ? 'thesis-note' : 'thesis-bad', p.name + ': ' + p.status + (p.lastSuccess ? '. Last success ' + p.lastSuccess : '') + (p.coverageStart ? '. Observed ' + p.coverageStart + ' to ' + p.coverageEnd : '') + '. ' + p.coverage + (p.error ? ' ' + p.error : '') + ' Items: ' + p.itemCount + '.'));
                 });
-                var filtered = root.KutunMaterial.filterItems(docu.items || [], {
+                var pool = docu.items || [];
+                var keys = [thesis.ticker].concat(thesis.aliases || []).filter(Boolean);
+                var latestNote = latestJournalEntry(thesis.journal || []);
+                var baseline = latestNote && latestNote.observationDate ? latestNote.observationDate : '';
+                if (state.newsTickerOnly) {
+                    pool = root.KutunMaterial.relatedEvidence(pool, { keys: keys, baseline: baseline, timeZone: zone }).matched.map(function (row) { return row.item; });
+                }
+                var filtered = root.KutunMaterial.filterItems(pool, {
                     range: state.newsRange,
                     today: today,
                     timeZone: zone,
-                    ticker: state.newsTickerOnly ? (thesis.ticker || '') : '',
+                    ticker: '',
                     materialOnly: state.materialOnly,
                     customStart: thesis.nextReviewDate || today
                 });
-                parent.appendChild(el(doc, 'p', 'thesis-note', filtered.start + ' through ' + filtered.end + ' · ' + filtered.items.length + ' item(s). Fetched ' + (docu.fetchedAt || 'unknown') + '.'));
+                var reasonByUrl = {};
+                var relAll = root.KutunMaterial.relatedEvidence(filtered.items, { keys: keys, baseline: baseline, timeZone: zone });
+                relAll.matched.forEach(function (row) { reasonByUrl[(row.item.url || '') + '|' + (row.item.headline || '')] = row; });
+                parent.appendChild(el(doc, 'p', 'thesis-note', filtered.start + ' through ' + filtered.end + ' · ' + filtered.items.length + ' item(s). Fetched ' + (docu.fetchedAt || 'unknown') + '. An empty range describes this cache, not every publication.'));
+                if (!baseline) parent.appendChild(el(doc, 'p', 'thesis-note', 'No review baseline. Related items are not counted as new until a journal observation date exists.'));
+                else parent.appendChild(el(doc, 'p', 'thesis-note', relAll.newCount + ' related item(s) are newer than the journal observation ' + baseline + '.'));
                 if (!filtered.items.length) parent.appendChild(el(doc, 'p', '', 'No items in this range.'));
                 filtered.items.slice(0, 30).forEach(function (item) {
                     var card = el(doc, 'div', 'thesis-card');
+                    var why = reasonByUrl[(item.url || '') + '|' + (item.headline || '')];
                     card.appendChild(el(doc, 'p', '', item.headline || '(no headline)'));
                     card.appendChild(el(doc, 'p', 'thesis-note', (item.publisher || 'Unknown publisher') + ' · ' + (item.time || 'time missing') + ' · ' + (item.timeBasis || 'time basis not labeled')));
-                    card.appendChild(el(doc, 'p', 'thesis-note', 'Matched: ' + (item.matchReason || 'feed item') + ((item.categories || []).length ? ' · ' + item.categories.join(', ') : '')));
+                    card.appendChild(el(doc, 'p', 'thesis-note', (why ? ('Matched: ' + why.reason + (why.isNew ? ' · newer than the last journal observation' : '')) : (keys.length ? 'Broad headline. Not matched to the ticker or aliases.' : 'No ticker or alias, so this stays a broad headline.')) + ((item.categories || []).length ? ' · ' + item.categories.join(', ') : '')));
                     if (item.url) {
                         var a = doc.createElement('a');
                         fillLink(a, item.url, item.url);
@@ -991,10 +1200,16 @@
                     var link = el(doc, 'button', 'thesis-btn', 'Link as evidence');
                     link.type = 'button';
                     link.addEventListener('click', function () {
-                        thesis.evidence = (thesis.evidence || []).concat([{ kind: 'sourced', text: item.headline || '', sourceUrl: item.url || '', sourceDate: root.KutunMaterial.calendarDate(item.time, zone), note: 'Linked from material news. Not an automatic revision.' }]);
+                        var url = (item.url || '').trim();
+                        if (url && (thesis.evidence || []).some(function (c) { return (c.sourceUrl || '').trim() === url; })) {
+                            setMessage('That source is already linked. No duplicate was added.', 'warn');
+                            return;
+                        }
+                        thesis.evidence = (thesis.evidence || []).concat([{ kind: 'sourced', text: item.headline || '', sourceUrl: url, sourceDate: root.KutunMaterial.calendarDate(item.time, zone), note: 'Linked from material news. Not a SEDAR+ filing. Not saved until you click Save.' }]);
                         state.dirty = true;
-                        setMessage('Evidence linked. Save to keep it. This did not create a revision.', 'warn');
                         renderList();
+                        renderEditor();
+                        setMessage('Unsaved evidence link. Save to keep it. This has not created a revision.', 'warn');
                     });
                     card.appendChild(link);
                     parent.appendChild(card);
@@ -1008,6 +1223,32 @@
                 ? (quote.symbol + ' ' + quote.price + ' · currency ' + quote.currency + ' · ' + quote.timing + ' · ' + quote.timestamp + ' · ' + quote.source + '. ' + quote.note)
                 : ('Quote: unavailable. ' + (quote.reason || '')));
             parent.appendChild(q);
+            parent.appendChild(el(doc, 'h3', 'thesis-label', 'Add a source link'));
+            parent.appendChild(el(doc, 'p', 'thesis-note', 'For coverage the feeds do not have, including a Canadian issuer that is not on SEC EDGAR or GlobeNewswire. This is your link. It is not a SEDAR+ filing.'));
+            var manualUrl = input(doc, '');
+            var manualTitle = input(doc, '');
+            var manualDate = doc.createElement('input');
+            manualDate.type = 'date';
+            manualDate.className = 'thesis-field';
+            parent.appendChild(field(doc, 'Source URL', manualUrl));
+            parent.appendChild(field(doc, 'Headline', manualTitle));
+            parent.appendChild(field(doc, 'Observation date', manualDate));
+            var addManual = el(doc, 'button', 'thesis-btn', 'Add source link');
+            addManual.type = 'button';
+            addManual.addEventListener('click', function () {
+                var url = manualUrl.value.trim();
+                if (!isSafeHttpUrl(url) || !url) { setMessage('Enter an http(s) source URL.', 'bad'); return; }
+                if ((thesis.evidence || []).some(function (c) { return (c.sourceUrl || '').trim() === url; })) {
+                    setMessage('That source is already linked. No duplicate was added.', 'warn');
+                    return;
+                }
+                thesis.evidence = (thesis.evidence || []).concat([{ kind: 'sourced', text: manualTitle.value.trim() || url, sourceUrl: url, sourceDate: manualDate.value || '', note: 'Manual source link. Not a SEDAR+ filing. Not saved until you click Save.' }]);
+                state.dirty = true;
+                setMessage('Unsaved source link. Save before it becomes part of a revision.', 'warn');
+                renderList();
+                renderEditor();
+            });
+            parent.appendChild(addManual);
         }
 
         function renderHistory(parent, thesis) {
@@ -1082,6 +1323,12 @@
             edit.type = 'button';
             edit.addEventListener('click', function () { state.viewRevisionId = ''; state.editing = true; renderEditor(); });
             editorEl.appendChild(edit);
+            if (state.dirty) {
+                var keep = el(doc, 'button', 'thesis-btn primary', 'Save');
+                keep.type = 'button';
+                keep.addEventListener('click', onSave);
+                editorEl.appendChild(keep);
+            }
             handoffActions(editorEl, t);
             if (state.detail === 'overview') renderJournal(editorEl, t);
         }
@@ -1106,6 +1353,11 @@
             var ticker = input(doc, t.ticker);
             bindText(ticker, function (v) { t.ticker = v; });
             editorEl.appendChild(field(doc, 'Ticker, if you know it', ticker));
+            var aliasBox = input(doc, (t.aliases || []).join(', '));
+            bindText(aliasBox, function (v) {
+                t.aliases = v.split(',').map(function (part) { return part.trim(); }).filter(Boolean);
+            });
+            editorEl.appendChild(field(doc, 'Issuer or aliases, comma-separated', aliasBox));
             if (!Array.isArray(t.drivers) || !t.drivers.length) t.drivers = defaultDrivers();
             editorEl.appendChild(el(doc, 'h3', 'thesis-label', 'Pricing drivers'));
             renderDriverFlow(editorEl, t, true);
@@ -1473,6 +1725,18 @@
             renderList();
             renderEditor();
         }
+        fetch('world/ai-infra-case.json', { cache: 'no-store' }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }).then(function (data) {
+            state.caseMeta = {
+                id: data.id,
+                title: data.title,
+                keys: (data.instruments || []).map(function (ins) { return ins.ticker; }).filter(Boolean)
+            };
+            renderDesk();
+        }).catch(function () { /* the desk still lists theses */ });
+        loadNewsCache();
     }
 
     root.KutunThesis = {
@@ -1507,6 +1771,8 @@
         readCaseJournalBrowser: readCaseJournalBrowser,
         appendCaseJournalBrowser: appendCaseJournalBrowser,
         decisionLabel: decisionLabel,
+        buildReviewDesk: buildReviewDesk,
+        reviewDateOf: reviewDateOf,
         sampleProducerThesis: sampleProducerThesis,
         attachRevision: attachRevision,
         readRevision: readRevision,

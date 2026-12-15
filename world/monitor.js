@@ -676,7 +676,7 @@
                     });
                     mapReady = true;
                     syncMap();
-                    setText('world-map-status', 'Globe: Natural Earth 110m countries. Neutral grey means not monitored in this prototype, not that a region is safe.');
+                    setText('world-map-status', (state.projection === 'mercator' ? 'Flat map' : 'Globe') + ': Natural Earth 110m countries. Neutral grey means not monitored in this prototype, not that a region is safe.');
                 }).catch(function () {
                     showSchematic('Country geometry failed to load. Schematic fallback is not a geographic map.');
                 });
@@ -788,13 +788,13 @@
                     if (state.projection !== type) return;
                     var again = applyProjection(type);
                     var status = docRef.getElementById('world-map-status');
-                    if (status && again) status.textContent = 'Projection change failed: ' + again;
+                    if (status) status.textContent = again ? ('Projection change failed: ' + again) : ((type === 'mercator' ? 'Flat map' : 'Globe') + ': Natural Earth 110m countries. Neutral grey means not monitored in this prototype, not that a region is safe.');
                 });
                 err = '';
             }
             paint();
             var status = docRef.getElementById('world-map-status');
-            if (status && err) status.textContent = 'Projection change failed: ' + err;
+            if (status) status.textContent = err ? ('Projection change failed: ' + err) : ((type === 'mercator' ? 'Flat map' : 'Globe') + ': Natural Earth 110m countries. Neutral grey means not monitored in this prototype, not that a region is safe.');
         }
         docRef.getElementById('world-proj-globe').addEventListener('click', function () { chooseProjection('globe'); });
         docRef.getElementById('world-proj-flat').addEventListener('click', function () { chooseProjection('mercator'); });
@@ -817,6 +817,21 @@
         if (exportBtn) exportBtn.addEventListener('click', exportPacket);
         var copyBtn = docRef.getElementById('world-copy-llm');
         if (copyBtn) copyBtn.addEventListener('click', copyPacket);
+        root.addEventListener('kutun-open-case', function (ev) {
+            var detail = ev.detail || {};
+            if (!researchCase || (detail.caseId && detail.caseId !== researchCase.id)) return;
+            setPack('research');
+            if (detail.outcomeId) {
+                var next = active.setOutcome(state, detail.outcomeId);
+                if (next.outcomeId === detail.outcomeId) state = next;
+            }
+            if (detail.linkId) {
+                var linked = active.selectLink(state, detail.linkId);
+                if (linked.linkId === detail.linkId) state = linked;
+            }
+            paint();
+            if (map) map.resize();
+        });
         fetch('world/ai-infra-case.json', { cache: 'no-store' }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();

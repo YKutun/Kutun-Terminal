@@ -10,9 +10,11 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; updated thesis workspace)
+## CURRENT STATE (authoritative — read this first; updated review desk)
 
-**Current stage:** Research / Theses is a searchable list and a detail pane with Overview, Pricing Drivers, History, and Related News. Meaningful saves record immutable revisions. Journal entries stay on the same timeline and do not create a revision by themselves. Material News reads `cache/material_feed.json` from `py material_feed.py` (SEC EDGAR latest filings and GlobeNewswire Canada). A saved equity close can be shown from `equity_data.json` as end-of-day, with currency not recorded in that file. Copy for LLM stays separate from Download Markdown. A download starts only from a real activation of Download Markdown or the backup export button. Prices, multiples, consensus, targets and returns stay unassigned. The October 4, 2026 research-case cutoff is unchanged. There is still no Review Queue. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. This checkpoint is uncommitted on local `main`. HEAD is `57bf395`.
+**Current stage:** Research / Theses opens with a Review Desk. Overdue and due today are listed first. Upcoming is a separate disclosure. Unscheduled records are counted, not treated as overdue. One row is a saved thesis or the evidence-backed AI-infrastructure case. The review date is the newest journal entry's next review date, otherwise the record's own date. A row shows the title, review date, latest journal summary, the latest explicit decision, and a count of related news newer than the latest journal observation. Holdings are not on the desk. Opening a row opens that thesis or the World Monitor case, and restores a journal outcome or causal link when the id is still valid. A journal-only note does not create a thesis revision.
+
+Material News still uses SEC EDGAR latest filings (acceptance time) and GlobeNewswire Canada (publication time). `py material_feed.py` merges into `cache/material_feed.json`, keeps 120 days, caps 400 items per provider, and labels a failed provider stale while keeping its last successful items. `py material_feed.py --serve 8765` serves the inner folder at `http://127.0.0.1:8765/` and accepts loopback `POST /refresh-news`. A static server stays read-only and still shows the cache. Related items match an explicit ticker, issuer, or alias. Broad headlines stay separate. A source can be linked once; Save is required before it is stored. A manual link is not a SEDAR+ filing. Saved equity closes stay end-of-day, with currency not recorded. Prices, multiples, consensus, targets, and returns stay unassigned. The October 4, 2026 research-case cutoff is unchanged. Stage 2E and Stage 3B1 Chrome checks, and the event-offset repair, remain open. This checkpoint is uncommitted on local `main`. HEAD is `6f08514`.
 
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main` (the ZIP nests two `Kutun-Terminal-main` folders; the inner one holds `index.html` and `app.js`).
 
@@ -26,7 +28,7 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 - Equities, news and events: unchanged since earlier stages. News is stale (latest pub 2026-03-15).
 - Runtime JSON is fetched with `cache: 'no-store'` (Stage 2E). Serving/reloading still does not run collectors. A browser that has cached **`app.js`** can still show old frontend behaviour until a hard reload.
 
-**How to start:** double-click `start-terminal.cmd`, or from the project root run `py -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. Stop with Ctrl+C. Serving does **not** refresh data.
+**How to start:** from the outer folder, `py -m http.server 8000 --bind 127.0.0.1` serves the directory listing. The app is `http://127.0.0.1:8000/Kutun-Terminal-main/`. That server does not refresh news. From the inner folder, `py material_feed.py --serve 8765` serves the app at `http://127.0.0.1:8765/` and refreshes news on loopback `POST /refresh-news`. `py material_feed.py` writes the cache once. Serving does **not** refresh prices or collectors.
 
 **Refresh commands — what is safe:**
 - Commodities: `py commodity_tracker.py` (Stage 2B safety rules; reuse a staging `--output-dir` for reviews).
@@ -47,10 +49,11 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 | AI-infrastructure research case | Stage 3B2.1 — committed `5a13b19`. Browser checked 2026-12-15. Follow-to-other-outcome control still absent on research links |
 | Dated valuation notes for GEV and ETN | Stage 3B2.2 — committed `e1e3373`, browser pass `9b78452`. Notes only. No price, multiple, or return is assigned |
 | Situation workspace, dated journal, LLM handoff | Committed `57bf395` |
-| Thesis workspace, pricing drivers, revisions, material news | **This checkpoint, uncommitted** |
+| Thesis workspace, pricing drivers, revisions, material news | Committed `6f08514` |
+| Review desk and retained material news | **This checkpoint, uncommitted** |
 | Sourced prices and a return estimate | Still blocked on a sourced price and a documented financial denominator, with those dates kept separate |
 | Event-offset / event-methodology repair | Still open |
-| First domino-thesis pilot | Thesis summary and dated journal exist. A review queue and market comparison are not built |
+| First domino-thesis pilot | Review desk lists due theses and the research case. Market comparison is not built |
 | Open data items: Lumber history, Gold backup revisions, stale news, equity/news/event collector safety | Not scheduled |
 | Later product work (energy deep-dive, news, review queue) | Not started; see Product Direction |
 
@@ -66,14 +69,14 @@ Deferred: full DCF/comps portal, world map, automated trading, leverage optimisa
 
 ### Current features (implemented)
 - Static-snapshot dashboard: commodities, sector ETFs, equities, news, macro-event archive, data-status panel.
-- Research / Theses: a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. A saved thesis opens as a summary (status, horizon, next review, invalidation, latest journal line). Edit opens the grouped form. Dated journal entries and an optional private holding live on the thesis and travel in the JSON backup. Browser storage only; not investment advice and not loaded from the repository.
+- Research / Theses: a Review Desk plus a local workspace for a titled thesis, ordered causal links, sourced claims versus assumptions, export/import. The desk uses America/Toronto dates. A saved thesis opens as a summary (status, horizon, next review, invalidation, latest journal line). Edit opens the grouped form. Dated journal entries and an optional private holding live on the thesis and travel in the JSON backup. Holdings stay off the desk and off public export. Browser storage only; not investment advice and not loaded from the repository.
 - World Monitor: a globe (MapLibre GL JS 5.6.2) with local Natural Earth country shapes, a fictional demo, and one evidence-backed AI-infrastructure research case. The case opens with cutoff, horizon, active outcome, what changed, and what to watch, plus a flowchart and a text view of the same relationships. GEV and ETN have valuation notes that separate company-reported figures, guidance, plans, and unset assumptions. Prices remain unavailable. The case is not a recommendation. Case notes stay in a separate browser store from theses.
 - Historical event mode shared by the main terminal and the FX & Commodities tab: event selector, event horizons (1W/1M/3M/6M/Event-year end/1Y/5Y/MAX, observation-based), validated chronological series views, 7-day baseline-age limit, pre-event baseline, multi-series date alignment, event audit table (T+1/T+5/T+22/T+252), Latest Snapshot reset.
 - Sector panel disclosure: "Sector ETF price returns use provider Close and exclude distributions. Data before each ETF's available history is unavailable." Event mode names ETFs with no history before the event.
 
 ### Planned (NOT implemented — do not assume these exist)
 - Competing-scenario modelling beyond one thesis record and the three research-case outcomes.
-- Market-expectation comparison against prices, candidate-exposure shortlists, and a review queue for past decisions.
+- Market-expectation comparison against prices and candidate-exposure shortlists. The review desk exists; it does not compare prices.
 - An in-app LLM call. Copy for LLM only prepares the packet.
 
 ### Event-window conventions (settled in code and tests)

@@ -46,5 +46,20 @@ assert('saved quote uses the latest dated close and names the file', quote.statu
 const missing = M.quoteFromSaved({}, 'ZZZZ');
 assert('a missing symbol is unavailable', missing.status === 'unavailable');
 
+const multi = [
+    { headline: 'ACME day one', url: 'https://example.com/d1', time: '2026-12-01T15:00:00Z', tickers: ['ACME'], categories: [] },
+    { headline: 'ACME day two', url: 'https://example.com/d2', time: '2026-12-14T15:00:00Z', tickers: [], categories: [] },
+    { headline: 'Other issuer', url: 'https://example.com/d3', time: '2026-12-14T15:00:00Z', tickers: ['ZZ'], categories: [] }
+];
+const weekOnly = M.filterItems(multi, { range: '7d', today: '2026-12-15', timeZone: zone });
+const month = M.filterItems(multi, { range: '30d', today: '2026-12-15', timeZone: zone });
+assert('seven days and thirty days return different retained items', weekOnly.items.length === 2 && month.items.length === 3);
+const related = M.relatedEvidence(multi, { keys: ['ACME'], baseline: '2026-12-10', timeZone: zone });
+assert('related evidence matches a ticker or a headline and counts only newer days', related.matched.length === 2 && related.newCount === 1 && related.matched.some(row => row.reason === 'Headline contains ACME'));
+const noBase = M.relatedEvidence(multi, { keys: ['ACME'], baseline: '', timeZone: zone });
+assert('without a journal observation, new evidence is not counted', noBase.baselineMissing === true && noBase.newCount == null);
+const shortKey = M.relatedEvidence([{ headline: 'A filing', url: 'https://example.com/a', time: '2026-12-14T15:00:00Z', tickers: [] }], { keys: ['A'], timeZone: zone });
+assert('a one-letter alias does not match every headline', shortKey.matched.length === 0);
+
 console.log('\nResults: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

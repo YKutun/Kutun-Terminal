@@ -270,6 +270,11 @@ section('version history and older backups');
     journaled.journal.push(Object.assign(T.emptyJournalEntry('2026-10-03T00:00:00.000Z', 'j-1'), { observationDate: '2026-10-03', changed: 'Journal only' }));
     const third = T.commitSave(second.saved, journaled, storage, '2026-10-03T00:00:00.000Z');
     assert('a journal-only save does not add a revision', third.ok && third.open.revisions.length === 2 && third.open.journal.length === 1);
+    const legacyBody = JSON.parse(JSON.stringify(third.open));
+    delete legacyBody.aliases;
+    legacyBody.journal.push(Object.assign(T.emptyJournalEntry('2026-10-04T00:00:00.000Z', 'j-2'), { observationDate: '2026-10-04', changed: 'After reload' }));
+    const reloaded = T.commitSave([legacyBody], legacyBody, storage, '2026-10-04T00:00:00.000Z');
+    assert('a journal note after alias normalization does not add a revision', reloaded.ok && reloaded.open.revisions.length === 2 && reloaded.open.journal.length === 2);
     const viewed = T.readRevision(third.open, third.open.revisions[0].id);
     viewed.drivers[0].assumption = 'mutated history';
     assert('reading history does not change the current thesis', third.open.drivers[0].assumption === 'Commodity move is larger');
@@ -308,6 +313,46 @@ section('explicit downloads');
     assert('an untrusted click does not start a markdown download', T.mayStartDownload({ type: 'click', isTrusted: false, currentTarget: button }, 'markdown') === false);
     assert('a trusted click on Download Markdown can start a download', T.mayStartDownload({ type: 'click', isTrusted: true, currentTarget: button }, 'markdown') === true);
     assert('a navigation event cannot start a download', T.mayStartDownload({ type: 'load', isTrusted: true, currentTarget: button }, 'markdown') === false);
+}
+
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'material.js'), 'utf8'), sandbox, { filename: 'material.js' });
+
+section('review desk dates');
+{
+    const news = [
+        { headline: 'ACME raises guidance', url: 'https://example.com/n1', time: '2026-12-14T15:00:00Z', tickers: ['ACME'], categories: ['guidance'] },
+        { headline: 'ACME files', url: 'https://example.com/n2', time: '2026-12-10T15:00:00Z', tickers: ['ACME'], categories: ['earnings'] }
+    ];
+    const thesis = T.blankThesis(ISO, 't-desk');
+    thesis.title = 'ACME thesis';
+    thesis.ticker = 'ACME';
+    thesis.nextReviewDate = '2026-11-01';
+    thesis.holding = { shares: '10' };
+    thesis.journal = [Object.assign(T.emptyJournalEntry(ISO, 'j1'), {
+        observationDate: '2026-12-12', nextReviewDate: '2026-12-15', changed: 'Still watching', decision: 'watch'
+    })];
+    const rows = T.buildReviewDesk({ today: '2026-12-15', news: news, theses: [thesis], cases: [] });
+    assert('one thesis produces one desk row', rows.length === 1 && rows[0].id === 't-desk');
+    assert('the newest journal review date wins over the thesis date', rows[0].reviewDate === '2026-12-15' && rows[0].bucket === 'today');
+    assert('the row shows the journal summary and decision', rows[0].journalSummary === 'Still watching' && rows[0].decision === 'watch');
+    assert('new evidence counts items after the journal observation', rows[0].newCount === 1);
+    assert('the desk row does not carry a holding', rows[0].holding == null && JSON.stringify(rows[0]).indexOf('shares') < 0);
+    thesis.journal.push(Object.assign(T.emptyJournalEntry(ISO2, 'j2'), {
+        observationDate: '2026-12-15', nextReviewDate: '2027-01-20', changed: 'Rescheduled', decision: 'pass'
+    }));
+    const moved = T.buildReviewDesk({ today: '2026-12-15', news: news, theses: [thesis], cases: [] });
+    assert('a future review date moves the same row to upcoming', moved.length === 1 && moved[0].bucket === 'upcoming' && moved[0].reviewDate === '2027-01-20' && moved[0].decision === 'pass');
+    const caseRow = {
+        id: 'case-ai-na-2026', title: 'AI infrastructure', keys: ['GEV'],
+        journal: [{ observationDate: '2026-12-01', nextReviewDate: '2026-12-14', changed: 'Case note', decision: 'watch', outcomeId: 'out-bind', linkId: 'rel-c-bind' }]
+    };
+    const both = T.buildReviewDesk({ today: '2026-12-15', news: [], theses: [thesis], cases: [caseRow] });
+    const opened = both.find(function (row) { return row.kind === 'case'; });
+    assert('a due research case is a separate overdue row', opened && opened.bucket === 'overdue' && opened.outcomeId === 'out-bind' && opened.linkId === 'rel-c-bind');
+    const blank = T.blankThesis(ISO, 't-none');
+    blank.title = 'No date';
+    const uns = T.buildReviewDesk({ today: '2026-12-15', news: news, theses: [blank], cases: [] });
+    assert('a missing review date is unscheduled and has no new-count baseline', uns[0].bucket === 'unscheduled' && uns[0].baselineMissing === true && uns[0].newCount == null);
 }
 
 console.log('\n' + '─'.repeat(50));
