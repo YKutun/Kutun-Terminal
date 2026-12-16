@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!python3
 """
 repair_equity_data.py — Kutun Terminal Stage 1B
 ================================================

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!python3
 """
 equity_engine.py — Kutun Terminal Stage 1B
 ==========================================
