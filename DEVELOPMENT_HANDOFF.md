@@ -1,61 +1,100 @@
-# Kutun Terminal Development Handoff
+# Development handoff — 16 Dec 2026
 
-Date: 2026-12-16
+## 1. Objective and workflows
 
-## 1. Objective and completed workflows
+Tenaz is the first decision case: a private holding, a dated market observation, a thesis under investigation, a DCF, a reserve NAV, a peer comparison, a provisional WACC, and a one-variable reading of what the observed price requires.
 
-Open Portfolio and read a holding with its owner, dates, entry, fees state, and price change. Add the reported Tenaz lot once. Open the linked thesis, valuation, or timeline. Validate market datasets without replacing them. Record a future catalyst, change only the expected date, and keep the previous window.
+Completed on this pass:
 
-## 2. Branch and files
+- The Decision section is the first valuation screen. It shows the private Tenaz lot, the filed CAD 42.11 observation, common equity and the algebraic residual separately, NAV, the Vermilion EV/FFO multiple, the WACC range, the tax-base sensitivity, peer coverage, and the one-variable price searches.
+- Portfolio still reads `data/private/holdings.json` and shows the same CAD 42.11 observation.
+- Research can load and save `data/private/thesis.json`. Import is offered only when that file is missing or empty.
+- Copy Tenaz research review packet builds text and does not download a file. Private holdings stay out unless a private include flag is set. A pasted review can be accepted as a dated thesis draft without changing model inputs.
 
-`main` at `07b0f08`. This milestone is uncommitted and was not pushed. `commodities_data.json` and `commodities_data_meta.json` were already dirty and were not edited here.
+## 2. Git
 
-Changed for this milestone: `holdings.js`, `index.html`, `equity_engine.py` (adds Yahoo `TNZ.TO` for canonical `tsx:TNZ`), `material_feed.py`, `refresh_market_data.py`, `world/timeline-core.js`, `world/timeline.js`, `world/analogues.js`, `world/tenaz-catalysts.json`, `tests/test_workspace.js`, `tests/test_timeline.js`, `tests/test_refresh_market_data.py`, `PROJECT_CONTEXT.md`, `STAGE1B_STATUS.md`.
+Branch `main`. HEAD `c2dfba6` (the equity shebang fix). That commit is on top of `ecda163` (commodity snapshot) and `d0557b3` (private holdings file). The earlier handoff that left the shebang uncommitted, and that stopped at `ecda163`, is out of date. The holdings file implementation is committed. The holdings file itself is gitignored.
 
-## 3. Whose browser was written
+This milestone is not committed and was not pushed. Dirty files: `README_private_data.md`, `equity_data.json`, `equity_data_meta.json`, `index.html`, `material_feed.py`, `model/tenaz-data.json`, `model/valuation-ui.js`, `thesis.js`. New files: `model/wacc.js`, `model/case-screen.js`, `thesis_file.py`, `tests/test_decision_workspace.js`, `tests/test_thesis_file.py`. `data/private/holdings.json` remains untracked by git. `data/private/thesis.json` has not been created.
 
-The holding and the three Tenaz catalyst cards were saved in the browser used to check the app. That is not your own browser profile. In your browser, Portfolio still needs **Add my reported Tenaz position** once. Repeating it does not create a second lot.
+## 3. Market observations
 
-## 4. Holding
+Eligible observation for the holding and the decision screen: CAD 42.11 on 2026-12-15, TMX Money close (QuoteMedia), same close on stockanalysis.com and ldmicro.com. URL `https://money.tmx.com/en/quote/TNZ`. Not a live quote and not a total return. The reported entry, CAD 42.17 on 2026-12-14, is a separate comparison. Price change on 10 shares is CAD -0.60, or -0.142281%, before fees. Fees are null.
 
-Owner Me. Account blank. Entered by is separate and was left blank. TSX:TNZ, `tsx:TNZ`. 10 shares on 2026-12-14 at CAD 42.17. Cost before fees CAD 421.70. Fees unknown, not treated as zero. Dated observation CAD 42.11 on 2026-12-15 from TMX Money / QuoteMedia, also printed on stockanalysis.com and ldmicro.com. Market value CAD 421.10. Price change CAD -0.60, or -0.142281%, before fees. Not a total return and not the model value. Storage is `localStorage` key `kutun.holdings.v1` for `http://127.0.0.1:8765` only. Schema 1 books migrate to schema 2 with owner Me. Backup and restore sit under **Backup, owners, and market-data refresh**.
+Equity collector, after the `#!python3` fix: `py equity_engine.py` exited 0. 62 of 62 tickers refreshed, no fallback. `TNZ.TO` saved 252 observations. Latest observation date 2026-12-16, close 44.05. Yahoo `currentPrice` 44.05. The metadata record has no currency field; the symbol is the Toronto listing. The collector calls `history(period="1y")` and does not set `auto_adjust`, so the adjustment basis is whatever the installed yfinance default did. That series is not copied into the holding or the decision price. It is a different source and a different date from CAD 42.11.
 
-## 5. Commands
+Commodities were not downloaded again. The committed snapshot remains partial because Lumber had no usable new prices.
 
-App: `py material_feed.py --serve 8765` at `http://127.0.0.1:8765/`.
+Saved valuation assumptions were not edited.
 
-Validation only: `py refresh_market_data.py --validate-only`.
+## 4. WACC
 
-Market refresh: `py refresh_market_data.py`. Commodities and equities use their own collectors. Sectors are staged and compared, and the production sector file is not replaced. `macro_engine.py` is not run.
+Status: provisional. It is not an accurate WACC.
 
-News only: `py material_feed.py`.
+- Valuation date 2026-12-15. Cash-flow currency CAD.
+- Risk-free rate 3.56% on 2026-12-15. Bank of Canada 10-year benchmark. https://www.bankofcanada.ca/rates/interest-rates/canadian-bonds/
+- Equity risk premium 4.23% for Canada, country premium 0, Damodaran table updated 5 Jan 2026. Not an implied premium on the valuation date. https://pages.stern.nyu.edu/adamodar/New_Home_Page/datafile/ctryprem.html
+- Beta is not estimated. No sample, no peer beta. The range uses an explicit assumption of 0.8 to 1.2.
+- Debt proxy is the 12% note coupon at 30 Sep 2026, not a traded yield.
+- Market equity at CAD 42.11 and 33,062 thousand basic shares is about C$1,392 million. Net debt is C$366.1 million at 30 Sep 2026. Equity weight is about 79%.
+- Tax shield in the base row is 0, because loss pools absorb cash tax. Statutory Netherlands CIT 25.8% is only a sensitivity.
+- No size premium is added.
+- Cost of equity about 6.9% to 8.6%. WACC about 7.4% to 9.3%.
+- The user band 9.5%–10.2% sits above that range. The saved model rate is still 12%. The reserve evaluator column is 10%. Those three are not this worksheet.
+- Re-running the saved model at 9.5%, 10.0%, 10.2%, and 12% is on the Decision screen. It does not replace the saved 12%.
 
-The new `POST /refresh-market-data` route is in `material_feed.py`. The server process that was already listening on port 8765 was started before that route existed, so the button will not work until that process is restarted. This session did not stop it.
+## 5. NAV and DCF
 
-## 6. Coverage and observation dates
+Unchanged saved result: common equity C$0.00 per basic share, algebraic residual about C$-0.01, reserve NAV after tax C$17.62 per basic share. The zero is the floor. The residual is the shortfall. The gap to CAD 42.11 is not an expected return.
 
-Validation on 16 Dec 2026 reported commodities and sectors consistent, and `equity_data.json` readable. Commodity sidecar `as_of_utc_date` is 2026-12-16. Those two commodity files are the uncommitted local edits. Sector latest observation in the sidecar is 2026-10-01. Equity latest valid date in the sidecar is 2026-09-18. `TNZ.TO` is now on the equity request list and is not yet in the saved history. There is no FX collector. Commodity series are not FX. Holdings quotes remain `POST /refresh-quote` (Alpha Vantage `TNZ.TRT`, not OTC). News cache last fetched 2026-12-15T23:41:25Z.
+Why they differ: reserve effective date 31 Dec 2025 versus valuation date 15 Dec 2026; consultant euro deck versus the scenario TTF path; evaluator life versus the capital-limited DCF; hedges and abandonment live in one schedule and are not deducted twice; basic shares at 30 Sep 2026 are the denominator, and the diluted average is not.
 
-## 7. Timeline and history
+Opening Netherlands tax base remains an undisclosed assumption of zero. The screen shows, without saving it, that an explicit C$500 million base moves common equity to about C$3.78. A 5-year tax life is a separate assumption on the same screen. A tax-pool continuity schedule would resolve it. The deferred-tax balance is not that pool. Canada pool continuity is still open. Frozen baselines were not rewritten.
 
-World Monitor gains a Timeline. Lanes are monetary policy, elections and policy, geopolitics, supply and demand, and company catalysts. The Tenaz cards are user beliefs or a reporting cycle, not observed December 2026 facts. Market-consensus dates are "not established". Saving an expected date keeps the previous window. Official dates are not edited. A proposed model change is copied only into a new valuation scenario. Base is not edited. The analogue helper uses the last finite price strictly before the event date and does not fill missing prices with zero. Volatility is omitted below 20 return observations. The existing event archive was not repaired in this pass, and no Tenaz historical window was calculated from `equity_data.json` because that symbol is not in the file yet.
+## 6. Peers
 
-## 8. Checks
+Vermilion is the only peer in the CAD median. Market cap C$2,896.3 million (C$19.13, 151.4 million shares, 30 Oct 2026) plus net debt C$1,165.4 million at 30 Sep 2026 gives enterprise value about C$4,062 million. LTM FFO C$941.2 million. EV/FFO about 4.32x. LTM FCF is on file. EBITDA is not reported. Production is a nine-month average and is not called LTM. Leases and decommissioning are not added on top of net debt.
 
-`node tests/test_workspace.js`, `node tests/test_timeline.js`, and `py -m unittest tests.test_refresh_market_data` passed. `py refresh_market_data.py --validate-only` passed. In the test browser the Tenaz row survived reload, including owner Me, CAD 42.17, CAD 42.11 on 2026-12-15, and -0.142281%. A second add did not duplicate the lot. The gas-stress expected date moved from 2027-01-01 to 2027-05-01 and the previous date stayed on the revision. No download ran by itself.
+Serica, Kistos, Harbour, and Ithaca stay out of the median. Their production and EBITDAX figures are six- or nine-month, not LTM. EBITDAX is not relabelled. No price is paired with a share count, so no enterprise value is calculated. Pence quotes are not used. No FX conversion was invented.
 
-## 9. Valuation backlog, still open
+## 7. Valuation change
 
-Full peer pages. Enterprise-value bridges for Serica, Kistos, Harbour, and Ithaca using the latest disclosed share count, known later issuance or buybacks, and the dates of both. LTM metrics rather than six- or nine-month figures. EBITDA, EBITDAX, FFO, cash from operations, and free cash flow kept distinct. A WACC worksheet. The undisclosed Netherlands opening tax base and Canadian pool continuity. NAV versus DCF reconciliation. Only Vermilion is in the Canadian multiple.
+No corrected model was saved. Before and after this pass, the saved Base case is still common equity C$0.00 and residual about C$-0.01 at the 12% assumption. The C$3.78 figure is a displayed sensitivity, not a new baseline.
 
-## 10. Limitations
+## 8. What the price requires
 
-Your browser does not yet contain the holding. The in-app refresh button needs a server restart. Pointer dragging on the timeline was not built; the date control is the edit. Sector production data is not auto-promoted. FX is absent. The equity file has no Tenaz history until a refresh succeeds. The historical event engine's older window defects were not closed.
+Against CAD 42.11, one TTF shift of about +29 EUR/MWh in every period makes the algebraic residual match the price. Capital efficiency inside C$6k–C$80k per flowing boe/d has no solution. Netherlands base decline inside 5%–40% has no solution. Half of the TTF shift, with everything else fixed, leaves the residual near C$20.86, not the price. Other combinations could also reach the price. That is not evidence of what investors believe. Contingent resources are not priced as volume times an equity value.
 
-## 11. Walkthrough
+## 9. Personal data
 
-Restart the server if you want the refresh button. Open Portfolio. Press **Add my reported Tenaz position** if the row is absent. Read the summary line, then Thesis, Valuation, or Timeline. On the timeline, press **Add Tenaz research catalysts**, change an expected date, and save it. Use **Save as a new scenario copy** only when you want a separate scenario. Base stays as it is.
+Holdings: `data/private/holdings.json`, gitignored, one lot `tnz-2026-12-14-me`. It was not rewritten.
 
-## 12. Next milestone
+Thesis file: `data/private/thesis.json` is not on disk yet. Research offers import when the browser has a personal thesis and the file is empty. Accepting a review writes a draft onto the thesis through the existing save path, which also POSTs `/save-private-thesis`. Public markdown and the default research packet omit the holding.
 
-Build the four non-Canadian enterprise-value bridges from the latest disclosed share count and any known subsequent issuance or buybacks, with the share-count date and the price date both shown. That is the largest unfinished piece of the comparable-company work, and it does not require pretending the share count was measured on the price date.
+## 10. Checks
+
+`node tests/test_decision_workspace.js`, `node tests/test_thesis.js` (64), `node tests/test_tenaz_model.js` (48), `node tests/test_workspace.js`, and `py -m unittest tests.test_thesis_file tests.test_holdings_file` (8) passed.
+
+Browser at the IDE default zoom, `http://127.0.0.1:8765/?v=s5a`: Decision rendered the holding after the file loaded, CAD 42.11, fees unknown, provisional WACC, Vermilion 4.32x, TTF +29, and the infeasible capital and decline searches. The Yahoo 44.05 close was not shown as the market observation. The packet helper omitted a private cost string. No download link was created. A live POST of a fake holding was not sent.
+
+## 11. Commands
+
+```
+py material_feed.py --serve 8765
+```
+
+URL `http://127.0.0.1:8765/`. The previous listener was this project's `material_feed.py` and was restarted so `/import-private-thesis` and `/save-private-thesis` are in the running process.
+
+Equity refresh, already run: `py equity_engine.py`. Dry check without a download: `py equity_engine.py --dry-run`. Do not rerun the commodity download for a new timestamp.
+
+## 12. Still unfinished
+
+A measured Tenaz or peer beta. A traded yield on the notes. An equity risk premium on the valuation date. The Netherlands opening tax base and Canada pool continuity. Enterprise-value bridges for Serica, Kistos, Harbour, and Ithaca with paired prices and share counts, including buybacks after the last disclosed count. LTM, not partial-period, operating metrics for those four. Lease and decommissioning inside those bridges. A recorded adjustment basis on the Yahoo series. The personal thesis file, until you import or save. Line-by-line PDF reperformance and an ICE settlement file, unchanged from earlier work.
+
+## 13. Walkthrough
+
+Open the URL. Valuation & Credit opens on Decision. Read the holding, the 15 Dec observation, and the three values side by side. Open a peer row to see what was excluded. Portfolio & Watchlist is the same lot and the same observation. Research / Theses is where the private thesis file is imported or saved. Copy Tenaz research review packet is on Decision. Paste a review only if you want a draft; it does not move the model.
+
+## 14. Next milestone
+
+Pair a dated price with a share-count reconciliation for Harbour and Ithaca, then Serica and Kistos, and only then add those companies to a multiple. Separately, estimate a beta from the saved `TNZ.TO` history and state the window, so the WACC range can shrink without pretending the January premium is current.

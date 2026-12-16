@@ -383,6 +383,20 @@ def serve(port: int) -> None:
                 result = holdings_file.write_if_empty(holdings_file.RELATIVE, doc)
                 self._json(200 if result["ok"] else 409, result)
                 return
+            if path in ("/import-private-thesis", "/save-private-thesis"):
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 2000000:
+                    self._json(400, {"ok": False, "error": "thesis body is empty or too large"})
+                    return
+                try:
+                    doc = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._json(400, {"ok": False, "error": "thesis body is not JSON"})
+                    return
+                import thesis_file
+                result = thesis_file.write_if_empty(thesis_file.RELATIVE, doc) if path == "/import-private-thesis" else thesis_file.write_validated(thesis_file.RELATIVE, doc)
+                self._json(200 if result["ok"] else 409, result)
+                return
             self.send_error(404, "unknown refresh")
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)

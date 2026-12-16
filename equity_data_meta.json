@@ -1,227 +1,83 @@
 {
-    "source": "repair_equity_data.py (Stage 1B \u00e2\u20ac\u201d one-shot NaN repair; no network requests)",
-    "methodology_version": "stage1b_repair_v1",
-    "utc_retrieval_timestamp": "unknown \u00e2\u20ac\u201d original retrieval time not recorded",
-    "utc_repair_timestamp": "2026-09-21T02:33:18.271078+00:00",
-    "notes": [
-        "Original equity_data.json contained 50 bare NaN values (one per affected ticker, all on date 2026-09-18).",
-        "Those observations were removed. All other historical prices and metadata were preserved.",
-        "This file records the state after repair, not after a live data refresh.",
-        "Run equity_engine.py (hardened version) to perform a live refresh."
-    ],
-    "original_ticker_count": 61,
-    "recovered_ticker_count": 61,
-    "excluded_ticker_count": 0,
-    "removed_invalid_obs_count": 50,
-    "earliest_valid_date": "2025-09-18",
-    "latest_valid_date": "2026-09-18",
-    "excluded_tickers": [],
-    "refresh_warnings": {
-        "AAPL": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "MSFT": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "NVDA": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "AMZN": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "META": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "GOOGL": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "BRK-B": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "LLY": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "AVGO": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "V": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "JPM": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "TSLA": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "WMT": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "UNH": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "MA": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "PG": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "JNJ": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "HD": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "MRK": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "ORCL": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "CVX": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "COST": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "ABBV": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "BAC": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "PEP": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "KO": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "NFLX": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "CRM": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "AMD": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "LIN": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "TMO": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "MCD": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "DIS": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "CSCO": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "INTC": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "ABT": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "WFC": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "QCOM": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "IBM": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "CAT": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "VZ": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "AMAT": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "UBER": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "PFE": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "GS": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "TXN": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "NOW": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "GE": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "ISRG": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ],
-        "MS": [
-            "removed obs 2026-09-18: price=None is not finite",
-            "removed 1 invalid price observations"
-        ]
-    },
+    "source": "equity_engine.py (yfinance, Stage 1B hardened refresh)",
+    "methodology_version": "stage1b_v1",
+    "utc_retrieval_timestamp": "2026-12-16T18:43:53.127214+00:00",
+    "utc_completion_timestamp": "2026-12-16T18:44:53.789330+00:00",
+    "production_replaced": true,
+    "replacement_rejected_reason": null,
     "counts": {
-        "refreshed": 0,
+        "requested": 62,
+        "refreshed": 62,
         "fallback": 0,
-        "excluded": 0,
-        "total": 61
-    }
+        "excluded": 0
+    },
+    "earliest_valid_date": "2025-12-16",
+    "latest_valid_date": "2026-12-16",
+    "latest_obs_by_ticker": {
+        "AAPL": "2026-12-16",
+        "MSFT": "2026-12-16",
+        "NVDA": "2026-12-16",
+        "AMZN": "2026-12-16",
+        "META": "2026-12-16",
+        "GOOGL": "2026-12-16",
+        "BRK-B": "2026-12-16",
+        "LLY": "2026-12-16",
+        "AVGO": "2026-12-16",
+        "V": "2026-12-16",
+        "JPM": "2026-12-16",
+        "TSLA": "2026-12-16",
+        "WMT": "2026-12-16",
+        "UNH": "2026-12-16",
+        "MA": "2026-12-16",
+        "PG": "2026-12-16",
+        "JNJ": "2026-12-16",
+        "HD": "2026-12-16",
+        "MRK": "2026-12-16",
+        "ORCL": "2026-12-16",
+        "CVX": "2026-12-16",
+        "COST": "2026-12-16",
+        "ABBV": "2026-12-16",
+        "BAC": "2026-12-16",
+        "PEP": "2026-12-16",
+        "KO": "2026-12-16",
+        "NFLX": "2026-12-16",
+        "CRM": "2026-12-16",
+        "AMD": "2026-12-16",
+        "LIN": "2026-12-16",
+        "TMO": "2026-12-16",
+        "MCD": "2026-12-16",
+        "DIS": "2026-12-16",
+        "CSCO": "2026-12-16",
+        "INTC": "2026-12-16",
+        "ABT": "2026-12-16",
+        "WFC": "2026-12-16",
+        "QCOM": "2026-12-16",
+        "IBM": "2026-12-16",
+        "CAT": "2026-12-16",
+        "VZ": "2026-12-16",
+        "AMAT": "2026-12-16",
+        "UBER": "2026-12-16",
+        "PFE": "2026-12-16",
+        "GS": "2026-12-16",
+        "TXN": "2026-12-16",
+        "NOW": "2026-12-16",
+        "GE": "2026-12-16",
+        "ISRG": "2026-12-16",
+        "MS": "2026-12-16",
+        "RY.TO": "2026-12-16",
+        "SHOP.TO": "2026-12-16",
+        "TD.TO": "2026-12-16",
+        "CNR.TO": "2026-12-16",
+        "CP.TO": "2026-12-16",
+        "ENB.TO": "2026-12-16",
+        "BAM.TO": "2026-12-16",
+        "ATD.TO": "2026-12-16",
+        "BMO.TO": "2026-12-16",
+        "CSU.TO": "2026-12-16",
+        "DOL.TO": "2026-12-16",
+        "TNZ.TO": "2026-12-16"
+    },
+    "excluded_tickers": [],
+    "fallback_tickers": [],
+    "refresh_warnings": {}
 }

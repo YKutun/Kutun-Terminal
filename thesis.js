@@ -697,6 +697,8 @@
         return next;
     }
 
+    var privateSaveHook = null;
+
     function commitSave(saved, openThesis, storage, iso, summary) {
         var nextOpen = clone(openThesis);
         nextOpen.updatedAt = iso;
@@ -704,7 +706,32 @@
         var nextSaved = upsert(saved, nextOpen);
         var written = saveCollection(storage, nextSaved);
         if (!written.ok) return { ok: false, error: written.error, saved: saved, open: openThesis };
+        if (privateSaveHook) privateSaveHook(written.theses, iso);
         return { ok: true, saved: written.theses, open: nextOpen };
+    }
+
+    var THESIS_FILE = 'data/private/thesis.json';
+    var THESIS_FILE_SCHEMA = 'kutun_thesis_v1';
+
+    function validatePrivateThesis(doc) {
+        if (!doc || doc.schema !== THESIS_FILE_SCHEMA || !Array.isArray(doc.theses)) return { ok: false, errors: ['missing or unknown schema'] };
+        var seen = {};
+        var errors = [];
+        doc.theses.forEach(function (row, i) {
+            if (!row || typeof row.id !== 'string' || !row.id.trim()) errors.push('theses[' + i + '] id is required');
+            else if (seen[row.id]) errors.push('duplicate thesis id ' + row.id);
+            else seen[row.id] = true;
+        });
+        return { ok: !errors.length, errors: errors, theses: doc.theses };
+    }
+
+    function migrationPreview(fileDoc, browserTheses) {
+        var fileOk = validatePrivateThesis(fileDoc || { schema: THESIS_FILE_SCHEMA, theses: [] });
+        var existing = fileOk.ok ? fileOk.theses : [];
+        if (existing.length) return { import: false, reason: 'The private file already has theses. Browser copies are not written over them.' };
+        var personal = (browserTheses || []).filter(function (t) { return t && !t.example && !t.readOnly; });
+        if (!personal.length) return { import: false, reason: 'No browser thesis is waiting to import.' };
+        return { import: true, ids: personal.map(function (t) { return t.id; }), count: personal.length, reason: 'Import copies these browser theses into the private file once. It does not invent a 14 Dec journal entry.' };
     }
 
     function orderLabel(i) {
@@ -812,8 +839,12 @@
         var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true, quoteExchange: 'TSX', quoteEntry: null, currentQuote: null, filters: { status: '', sector: '', review: '', sort: 'review' } };
 
         if (noteEl) {
-            noteEl.textContent = 'Theses stay in this browser only (localStorage for this address). They are not saved in the project or on GitHub. Export JSON for a portable backup. Unsaved edits are lost on reload. This workspace does not supply geopolitical facts, price targets, or investment advice.';
+            noteEl.textContent = 'Personal theses are read from data/private/thesis.json when that file exists. The browser copy is only a migration source. GitHub does not carry the private file. OneDrive or a manual copy is what moves it. This workspace does not supply geopolitical facts, price targets, or investment advice.';
         }
+        privateSaveHook = function (theses, iso) {
+            if (!root.fetch) return;
+            root.fetch('/save-private-thesis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ schema: THESIS_FILE_SCHEMA, updated: iso, theses: theses }) }).catch(function () {});
+        };
 
         function setMessage(text, kind) {
             state.message = text || '';
@@ -2179,6 +2210,38 @@
             renderList();
             renderEditor();
         }
+        if (root.fetch && !state.blocked) {
+            root.fetch(THESIS_FILE, { cache: 'no-store' }).then(function (res) {
+                if (res.status === 404) return { missing: true };
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (fileDoc) {
+                if (!fileDoc) return;
+                if (fileDoc.missing) {
+                    var preview = migrationPreview({ schema: THESIS_FILE_SCHEMA, theses: [] }, state.saved);
+                    if (preview.import && noteEl) {
+                        var b = el(doc, 'button', 'thesis-btn', 'Import browser theses into the private file');
+                        b.type = 'button';
+                        b.addEventListener('click', function () {
+                            var body = { schema: THESIS_FILE_SCHEMA, theses: state.saved.filter(function (t) { return !t.example && !t.readOnly; }) };
+                            root.fetch('/import-private-thesis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (out) {
+                                if (noteEl) noteEl.textContent = out.ok ? ('Imported ' + out.count + ' thesis record(s) into data/private/thesis.json. That file is now the source.') : ('Import refused. ' + ((out.errors || []).join('; ') || out.error || ''));
+                            }).catch(function () { if (noteEl) noteEl.textContent = 'Import did not reach the server. Restart py material_feed.py --serve 8765 and try again. Nothing was overwritten.'; });
+                        });
+                        noteEl.appendChild(el(doc, 'span', '', ' ' + preview.reason + ' '));
+                        noteEl.appendChild(b);
+                    }
+                    return;
+                }
+                var check = validatePrivateThesis(fileDoc);
+                if (!check.ok) { if (noteEl) noteEl.textContent = 'The private thesis file was rejected: ' + check.errors.join('; ') + '. Browser theses were left as they are.'; return; }
+                state.saved = check.theses;
+                saveCollection(storage, check.theses);
+                renderList();
+                renderEditor();
+                if (noteEl) noteEl.textContent = 'Loaded ' + check.theses.length + ' thesis record(s) from data/private/thesis.json.';
+            }).catch(function () { /* the browser copy remains usable */ });
+        }
         fetch('world/ai-infra-case.json', { cache: 'no-store' }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -2313,6 +2376,9 @@
         PERSONAL_TENAZ_ID: PERSONAL_TENAZ_ID,
         personalTenazThesis: personalTenazThesis,
         savePersonalTenaz: savePersonalTenaz,
+        validatePrivateThesis: validatePrivateThesis,
+        migrationPreview: migrationPreview,
+        THESIS_FILE_SCHEMA: THESIS_FILE_SCHEMA,
         attachRevision: attachRevision,
         readRevision: readRevision,
         compareThesis: compareThesis,
