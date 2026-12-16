@@ -329,6 +329,45 @@
         if (entry.nextReviewDate && !/^\d{4}-\d{2}-\d{2}$/.test(entry.nextReviewDate)) errors.push(path + '.nextReviewDate must be empty or YYYY-MM-DD');
         if (typeof entry.nextReviewDate !== 'string') errors.push(path + '.nextReviewDate must be a string');
         if (DECISIONS.indexOf(entry.decision) < 0) errors.push(path + '.decision must be empty, buy, pass, or watch');
+        if (entry.quote != null) validateQuote(entry.quote, path + '.quote', errors);
+    }
+
+    function validateQuote(quote, path, errors) {
+        if (!quote || typeof quote !== 'object' || Array.isArray(quote)) {
+            errors.push(path + ' must be an object');
+            return;
+        }
+        if (typeof quote.price !== 'number' || !isFinite(quote.price)) errors.push(path + '.price must be a number');
+        ['currency', 'observedTime', 'exchange', 'instrument', 'listingTicker', 'providerSymbol', 'source', 'sourceUrl', 'timing', 'retrievedAt', 'adjustmentLabel', 'origin', 'timeZone'].forEach(function (key) {
+            if (quote[key] != null) asString(quote[key], errors, path + '.' + key);
+        });
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(quote.observedDate || '')) errors.push(path + '.observedDate must be YYYY-MM-DD');
+        if (quote.observedTime && !/^\d{2}:\d{2}:\d{2}$/.test(quote.observedTime)) errors.push(path + '.observedTime must be empty or HH:MM:SS');
+        if (quote.sourceUrl && !isSafeHttpUrl(quote.sourceUrl)) errors.push(path + '.sourceUrl is not an http(s) URL');
+        if (quote.retrievedAt && !isIsoDate(quote.retrievedAt)) errors.push(path + '.retrievedAt must be an ISO timestamp');
+        if (quote.adjusted != null && typeof quote.adjusted !== 'boolean') errors.push(path + '.adjusted must be true, false, or empty');
+    }
+
+    function previousWeekday(ymd) {
+        var parts = String(ymd || '').split('-').map(Number);
+        if (parts.length !== 3 || parts.some(function (n) { return !isFinite(n); })) return '';
+        var dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        do { dt.setUTCDate(dt.getUTCDate() - 1); } while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6);
+        return dt.toISOString().slice(0, 10);
+    }
+
+    function quoteFreshness(observed, today) {
+        if (!observed || !today) return 'unavailable';
+        if (observed === today || observed === previousWeekday(today)) return 'available';
+        if (observed < today) return 'stale';
+        return 'available';
+    }
+
+    function quoteLine(quote) {
+        var when = quote.observedDate + (quote.observedTime ? (' ' + quote.observedTime) : ' (trading date, no clock time)');
+        var currency = quote.currency ? quote.currency : 'currency not in the provider response';
+        var adjustment = quote.adjustmentLabel || (quote.adjusted === false ? 'unadjusted close' : 'adjustment not verified');
+        return (quote.instrument || quote.listingTicker || 'Instrument') + ' · ' + (quote.exchange || 'exchange not recorded') + ' · ' + quote.price + ' ' + currency + ' · observed ' + when + ' · ' + (quote.timing || 'timing not recorded') + ' · ' + adjustment + ' · ' + (quote.source || 'source not recorded') + (quote.retrievedAt ? (' · retrieved ' + quote.retrievedAt) : '');
     }
 
     function validateHolding(holding, errors) {
@@ -524,7 +563,7 @@
         if (includePrivate) {
             lines.push('## Private notes included by the user');
             sortJournal(t.journal).forEach(function (entry) {
-                lines.push('- ' + entry.observationDate + ' [' + decisionLabel(entry.decision) + '] ' + entry.changed + ' Source: ' + (entry.source || 'Not recorded') + ' Implication: ' + (entry.implication || 'Not recorded'));
+                lines.push('- ' + entry.observationDate + ' [' + decisionLabel(entry.decision) + '] ' + entry.changed + ' Source: ' + (entry.source || 'Not recorded') + ' Implication: ' + (entry.implication || 'Not recorded') + (entry.quote ? (' Quote: ' + entry.quote.price + ' ' + (entry.quote.currency || 'currency not recorded') + ' observed ' + entry.quote.observedDate + (entry.quote.observedTime ? ' ' + entry.quote.observedTime : '') + ' ' + (entry.quote.timing || '') + ' ' + (entry.quote.source || '')) : ''));
             });
             if (!t.journal.length) lines.push('No journal entries.');
             if (t.holding) lines.push('Holding: ' + (t.holding.label || 'Unnamed') + ', shares ' + (t.holding.shares || 'unset') + ', trade date ' + (t.holding.tradeDate || 'unset') + ', cost basis ' + (t.holding.costBasis || 'unset') + '.');
@@ -770,7 +809,7 @@
         if (!listEl || !editorEl) return;
         var storage = root.localStorage;
         var session = root.sessionStorage;
-        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true };
+        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true, quoteExchange: 'TSX', quoteEntry: null, currentQuote: null };
 
         if (noteEl) {
             noteEl.textContent = 'Theses stay in this browser only (localStorage for this address). They are not saved in the project or on GitHub. Export JSON for a portable backup. Unsaved edits are lost on reload. This workspace does not supply geopolitical facts, price targets, or investment advice.';
@@ -811,6 +850,9 @@
                 var found = state.saved.find(function (s) { return s.id === row.id; });
                 if (!found) return;
                 state.open = clone(found);
+                state.quoteExchange = (found.ticker || '').trim().toUpperCase() === 'IBM' ? 'US' : 'TSX';
+                state.currentQuote = null;
+                state.quoteEntry = null;
                 state.dirty = false;
                 state.editing = false;
                 state.viewRevisionId = '';
@@ -818,6 +860,7 @@
                 try { if (session) session.setItem(OPEN_KEY, found.id); } catch (e) { /* reopen hint only */ }
                 renderList();
                 renderEditor();
+                loadQuoteCache(function () { renderEditor(); });
             });
             return b;
         }
@@ -938,6 +981,9 @@
                     var found = state.saved.find(function (s) { return s.id === t.id; });
                     if (!found) return;
                     state.open = clone(found);
+                    state.quoteExchange = (found.ticker || '').trim().toUpperCase() === 'IBM' ? 'US' : 'TSX';
+                    state.currentQuote = null;
+                    state.quoteEntry = null;
                     state.dirty = false;
                     state.editing = false;
                     state.viewRevisionId = '';
@@ -945,6 +991,7 @@
                     try { if (session) session.setItem(OPEN_KEY, found.id); } catch (e) { /* reopen hint only */ }
                     renderList();
                     renderEditor();
+                    loadQuoteCache(function () { renderEditor(); });
                 });
                 listEl.appendChild(item);
             });
@@ -1026,6 +1073,7 @@
                 card.appendChild(el(doc, 'p', '', entry.changed || 'No change recorded.'));
                 card.appendChild(el(doc, 'p', 'thesis-note', 'Source: ' + (entry.source || 'Not recorded') + ' · Implication: ' + (entry.implication || 'Not recorded')));
                 if (entry.nextReviewDate) card.appendChild(el(doc, 'p', 'thesis-note', 'Next review: ' + entry.nextReviewDate));
+                if (entry.quote) card.appendChild(el(doc, 'p', 'thesis-note', quoteLine(entry.quote) + ' This attached observation stays with the note.'));
                 parent.appendChild(card);
             });
             var draft = emptyJournalEntry(nowIso(), createId());
@@ -1053,6 +1101,19 @@
             parent.appendChild(field(doc, 'Thesis implication', implication));
             parent.appendChild(field(doc, 'Next review date', review));
             parent.appendChild(field(doc, 'Decision', decision));
+            var attach = el(doc, 'button', 'thesis-btn', 'Attach current quote');
+            attach.type = 'button';
+            var attached = el(doc, 'p', 'thesis-note', '');
+            attach.addEventListener('click', function () {
+                if (!state.currentQuote || typeof state.currentQuote.price !== 'number') {
+                    setMessage('There is no current quote to attach.', 'warn');
+                    return;
+                }
+                draft.quote = clone(state.currentQuote);
+                attached.textContent = 'Attached for this note: ' + quoteLine(draft.quote) + ' Save the note to keep it. A later refresh does not change it.';
+            });
+            parent.appendChild(attach);
+            parent.appendChild(attached);
             var add = el(doc, 'button', 'thesis-btn primary', 'Add entry and save');
             add.type = 'button';
             add.addEventListener('click', function () {
@@ -1220,8 +1281,8 @@
             });
             var quote = root.KutunMaterial.quoteFromSaved(root.KutunSavedEquities, thesis.ticker);
             var q = el(doc, 'p', '', quote.status === 'ok'
-                ? (quote.symbol + ' ' + quote.price + ' · currency ' + quote.currency + ' · ' + quote.timing + ' · ' + quote.timestamp + ' · ' + quote.source + '. ' + quote.note)
-                : ('Quote: unavailable. ' + (quote.reason || '')));
+                ? ('Historical snapshot from equity_data.json, not the current quote. ' + quote.symbol + ' ' + quote.price + ' · currency ' + quote.currency + ' · ' + quote.timing + ' · ' + quote.timestamp + ' · ' + quote.source + '. ' + quote.note)
+                : ('Historical snapshot from equity_data.json: unavailable. ' + (quote.reason || '') + ' This is not the current quote.'));
             parent.appendChild(q);
             parent.appendChild(el(doc, 'h3', 'thesis-label', 'Add a source link'));
             parent.appendChild(el(doc, 'p', 'thesis-note', 'For coverage the feeds do not have, including a Canadian issuer that is not on SEC EDGAR or GlobeNewswire. This is your link. It is not a SEDAR+ filing.'));
@@ -1293,10 +1354,136 @@
             });
         }
 
+        function torontoToday() {
+            return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        }
+
+        function quoteKey() {
+            var ticker = state.open && state.open.ticker ? state.open.ticker.trim().toUpperCase() : '';
+            return ticker + '|' + state.quoteExchange;
+        }
+
+        function applyQuoteEntry(entry) {
+            var manual = state.currentQuote && state.currentQuote.origin === 'manual' ? state.currentQuote : null;
+            if (entry && entry.observation && entry.status === 'available') {
+                var fresh = quoteFreshness(entry.observation.observedDate, torontoToday());
+                if (fresh === 'stale') entry = Object.assign({}, entry, { status: 'stale', error: 'The latest close is older than the previous weekday. Holidays are not on this calendar.' });
+            }
+            state.quoteEntry = entry || null;
+            if (entry && entry.observation) state.currentQuote = clone(entry.observation);
+            else if (!manual) state.currentQuote = null;
+        }
+
+        function loadQuoteCache(done) {
+            fetch('cache/quotes.json', { cache: 'no-store' }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            }).then(function (docu) {
+                applyQuoteEntry(docu.quotes && docu.quotes[quoteKey()]);
+                if (done) done();
+            }).catch(function () {
+                if (!state.quoteEntry) applyQuoteEntry(null);
+                if (done) done();
+            });
+        }
+
+        function requestQuoteRefresh() {
+            if (!state.open) return;
+            setMessage('Refreshing quote…', 'warn');
+            var body = JSON.stringify({ ticker: state.open.ticker || '', exchange: state.quoteExchange });
+            fetch('/refresh-quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body }).then(function (res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                loadQuoteCache(function () { renderEditor(); setMessage('Quote refresh finished.', 'ok'); });
+            }).catch(function () {
+                loadQuoteCache(function () {
+                    renderEditor();
+                    setMessage('This server cannot refresh quotes. From the inner folder run py material_feed.py --serve 8765 and open http://127.0.0.1:8765/ .', 'bad');
+                });
+            });
+        }
+
+        function renderMarketContext(parent, thesis) {
+            var card = el(doc, 'div', 'market-card');
+            card.appendChild(el(doc, 'h3', 'thesis-label', 'Market context'));
+            var exchange = doc.createElement('select');
+            exchange.className = 'thesis-field';
+            [['TSX', 'Toronto Stock Exchange'], ['US', 'United States']].forEach(function (pair) {
+                var opt = doc.createElement('option');
+                opt.value = pair[0];
+                opt.textContent = pair[1];
+                if (pair[0] === state.quoteExchange) opt.selected = true;
+                exchange.appendChild(opt);
+            });
+            exchange.addEventListener('change', function () {
+                state.quoteExchange = exchange.value;
+                loadQuoteCache(function () { renderEditor(); });
+            });
+            card.appendChild(field(doc, 'Exchange', exchange));
+            var refresh = el(doc, 'button', 'thesis-btn', 'Refresh quote');
+            refresh.type = 'button';
+            refresh.addEventListener('click', requestQuoteRefresh);
+            card.appendChild(refresh);
+            var entry = state.quoteEntry;
+            var status = entry && entry.status ? entry.status : 'unavailable';
+            card.appendChild(el(doc, 'p', status === 'available' ? 'thesis-ok' : 'thesis-warn', 'Quote status: ' + status + (entry && entry.error ? '. ' + entry.error : (entry ? '' : '. No quote has been retrieved for this listing.'))));
+            if (entry && entry.observation) card.appendChild(el(doc, 'p', '', quoteLine(entry.observation)));
+            else if (state.currentQuote) card.appendChild(el(doc, 'p', '', quoteLine(state.currentQuote)));
+            else card.appendChild(el(doc, 'p', 'thesis-note', 'No provider observation is stored. equity_data.json is not used as a current quote.'));
+            card.appendChild(el(doc, 'p', 'thesis-note', 'Configured listings: TNZ on the Toronto Stock Exchange (provider symbol TNZ.TRT) and IBM in the United States. An OTC symbol is not requested. The daily series is an unadjusted close and a trading date. Set ALPHAVANTAGE_API_KEY and restart the server for an automated refresh.'));
+            var manual = el(doc, 'details');
+            manual.appendChild(el(doc, 'summary', '', 'Record a sourced observation'));
+            manual.appendChild(el(doc, 'p', 'thesis-note', 'Use this when the provider is unavailable. It is your source. It is not labeled as an Alpha Vantage quote.'));
+            var price = input(doc, '');
+            var currency = input(doc, '');
+            var observed = doc.createElement('input');
+            observed.type = 'date';
+            observed.className = 'thesis-field';
+            var sourceName = input(doc, '');
+            var sourceUrl = input(doc, '');
+            manual.appendChild(field(doc, 'Price', price));
+            manual.appendChild(field(doc, 'Currency', currency));
+            manual.appendChild(field(doc, 'Trading date', observed));
+            manual.appendChild(field(doc, 'Source name', sourceName));
+            manual.appendChild(field(doc, 'Source link', sourceUrl));
+            var useManual = el(doc, 'button', 'thesis-btn', 'Use this observation');
+            useManual.type = 'button';
+            useManual.addEventListener('click', function () {
+                var amount = Number(price.value);
+                if (!isFinite(amount) || price.value.trim() === '') { setMessage('Enter a numeric price.', 'bad'); return; }
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(observed.value)) { setMessage('Enter the trading date.', 'bad'); return; }
+                if (!isSafeHttpUrl(sourceUrl.value.trim())) { setMessage('Enter an http(s) source link.', 'bad'); return; }
+                state.currentQuote = {
+                    providerSymbol: '',
+                    instrument: thesis.ticker || 'Manual observation',
+                    listingTicker: thesis.ticker || '',
+                    exchange: state.quoteExchange === 'TSX' ? 'Toronto Stock Exchange' : 'United States',
+                    price: amount,
+                    currency: currency.value.trim(),
+                    observedDate: observed.value,
+                    observedTime: '',
+                    timeZone: '',
+                    adjusted: null,
+                    adjustmentLabel: 'adjustment not verified',
+                    timing: 'manual sourced observation',
+                    source: sourceName.value.trim() || 'Manual source',
+                    sourceUrl: sourceUrl.value.trim(),
+                    origin: 'manual',
+                    retrievedAt: nowIso()
+                };
+                state.quoteEntry = { status: 'available', error: '', observation: state.currentQuote, lastSuccess: state.currentQuote.retrievedAt };
+                setMessage('Manual observation is on the card. Attach it to a journal note to keep that exact price.', 'warn');
+                renderEditor();
+            });
+            manual.appendChild(useManual);
+            card.appendChild(manual);
+            parent.appendChild(card);
+        }
+
         function renderSummary() {
             var t = state.open;
             var latest = latestJournalEntry(t.journal);
             editorEl.appendChild(el(doc, 'h2', '', t.title && t.title.trim() ? t.title : '(untitled)'));
+            renderMarketContext(editorEl, t);
             if (t.example) editorEl.appendChild(el(doc, 'p', 'thesis-banner', 'SAMPLE PREVIEW — not saved until you choose Save. Not real research.'));
             var statusLine = el(doc, 'p', state.dirty ? 'thesis-warn' : 'thesis-ok', state.dirty ? 'Unsaved changes' : 'Saved');
             statusLine.id = 'thesis-save-status';
@@ -1721,7 +1908,12 @@
             var openId = null;
             try { openId = session ? session.getItem(OPEN_KEY) : null; } catch (e) { openId = null; }
             var reopen = state.saved.find(function (t) { return t.id === openId; });
-            if (reopen) { state.open = clone(reopen); state.dirty = false; state.editing = false; }
+            if (reopen) {
+                state.open = clone(reopen);
+                state.quoteExchange = (reopen.ticker || '').trim().toUpperCase() === 'IBM' ? 'US' : 'TSX';
+                state.dirty = false;
+                state.editing = false;
+            }
             renderList();
             renderEditor();
         }
@@ -1737,6 +1929,7 @@
             renderDesk();
         }).catch(function () { /* the desk still lists theses */ });
         loadNewsCache();
+        loadQuoteCache(function () { if (state.open) renderEditor(); });
     }
 
     root.KutunThesis = {
@@ -1773,6 +1966,8 @@
         decisionLabel: decisionLabel,
         buildReviewDesk: buildReviewDesk,
         reviewDateOf: reviewDateOf,
+        quoteFreshness: quoteFreshness,
+        previousWeekday: previousWeekday,
         sampleProducerThesis: sampleProducerThesis,
         attachRevision: attachRevision,
         readRevision: readRevision,

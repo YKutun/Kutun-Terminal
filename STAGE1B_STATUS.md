@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (review desk and retained material news; uncommitted)
+**Last updated:** 2026-12-15 (sourced thesis quotes; uncommitted)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -39,10 +39,22 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 6. Live Chrome confirmation of Stage 3B1. **NOT PERFORMED**.
 7. Live confirmation of Stage 3B2.1 was done on 2026-12-15 in the IDE browser, on the nested URL because port 8000 serves the outer folder. Outcome switching, link inspection, export, demo separation, and Research / Theses worked. The research causal link still has no follow button, because `connectionBlock` looks for `alsoScenarioId` and the research links set `alsoOutcomeId`.
 8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
-9. Sourced prices and the research-link follow button (`alsoOutcomeId`) are still open. The review desk now lists due theses and the research case.
-10. SEDAR+ has no public filings feed. Live quotes are not fetched. GlobeNewswire Canada is a press-release feed, not a SEDAR+ filing.
+9. The research-link follow button (`alsoOutcomeId`) is still open. A thesis quote is separate from the October 4, 2026 case valuation.
+10. SEDAR+ has no public filings feed. GlobeNewswire Canada is a press-release feed, not a SEDAR+ filing. Automated Tenaz quotes need `ALPHAVANTAGE_API_KEY`.
 
 ---
+
+## Sourced thesis quotes (2026-12-15)
+
+Uncommitted work on local `main` after `1180e12`. The Market Context card is at the top of an open thesis. Refresh Quote posts `{ticker, exchange}` to loopback `/refresh-quote`. News refresh uses a separate lock. The provider is Alpha Vantage `TIME_SERIES_DAILY` (`https://www.alphavantage.co/documentation/`). Compact output is the latest daily bar. The close is the raw series, so the card says unadjusted close. `Last Refreshed` and the series keys on the verified IBM response are dates, so no clock time is invented. Currency is not in that payload, so the card says the currency is not in the provider response unless a manual observation supplies one.
+
+Listings: `TNZ` + `TSX` requests `TNZ.TRT`. Tenaz Energy Corp. says its common shares trade on the Toronto Stock Exchange under TNZ, and the TSX issuer list records that listing. The documented TSX suffix is `.TRT`. `TNZ.TO` and an OTC symbol are not requested. `IBM` + `US` requests `IBM`, the documented United States sample. The demo key returned IBM daily bars through 2026-12-15, timezone metadata `US/Eastern`, close present, and no currency. The same demo key refused `TNZ.TRT` and a Tenaz symbol search. No `ALPHAVANTAGE_API_KEY` is configured, so automated Tenaz coverage is unverified. Set the variable in the server process and restart `py material_feed.py --serve 8765`. A failed refresh keeps the last stored observation and labels the failure. Weekends are skipped when judging freshness. Holidays are not on the calendar.
+
+Attach current quote copies the card's observation onto the journal draft. Saving the note stores that copy. A later refresh or a replaced current quote does not change it and does not add a revision. The quote travels in backup and import. Public Markdown and the default LLM packet omit it with the rest of the journal. `equity_data.json` remains labeled as a historical snapshot in Related News. The research-case valuation notes are unchanged.
+
+**How to try it:** from the inner folder, with the key set if you have one, `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`. Open a thesis, choose the exchange, and use Refresh Quote or Record a sourced observation.
+
+**Tests this session:** `node tests/test_thesis.js` 64/0. `node tests/test_material.js` 13/0. `node tests/test_research_case.js` 41/0. `node tests/test_world_monitor.js` 23/0. `node tests/test_data_status.js` 42/0. `py -m unittest tests.test_quote_feed tests.test_material_feed` 8/0. `node --check` on `thesis.js`, `material.js`, and `world/monitor.js`, and `py -m py_compile quote_feed.py material_feed.py`, exited 0.
 
 ## Review desk and retained material news (2026-12-15)
 

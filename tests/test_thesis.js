@@ -355,6 +355,50 @@ section('review desk dates');
     assert('a missing review date is unscheduled and has no new-count baseline', uns[0].bucket === 'unscheduled' && uns[0].baselineMissing === true && uns[0].newCount == null);
 }
 
+section('attached quote stays with the journal');
+{
+    assert('Friday remains available through the weekend', T.quoteFreshness('2026-12-18', '2026-12-19') === 'available' && T.quoteFreshness('2026-12-18', '2026-12-20') === 'available');
+    assert('a close older than the previous weekday is stale', T.quoteFreshness('2026-12-17', '2026-12-20') === 'stale');
+    const storage = memoryStorage(null);
+    const thesis = T.blankThesis(ISO, 't-quote');
+    thesis.title = 'Quote check';
+    thesis.ticker = 'TNZ';
+    const first = T.commitSave([], thesis, storage, ISO);
+    const noted = JSON.parse(JSON.stringify(first.open));
+    noted.journal.push(Object.assign(T.emptyJournalEntry(ISO2, 'j-quote'), {
+        observationDate: '2026-12-15',
+        changed: 'Attached a disposable quote',
+        quote: {
+            price: 1.23,
+            currency: 'CAD',
+            observedDate: '2026-12-15',
+            observedTime: '',
+            exchange: 'Toronto Stock Exchange',
+            instrument: 'Tenaz Energy Corp.',
+            listingTicker: 'TNZ',
+            providerSymbol: '',
+            source: 'Disposable manual check',
+            sourceUrl: 'https://example.com/quote-check',
+            timing: 'manual sourced observation',
+            retrievedAt: ISO2,
+            adjustmentLabel: 'adjustment not verified',
+            origin: 'manual',
+            adjusted: null
+        }
+    }));
+    const second = T.commitSave(first.saved, noted, storage, ISO2);
+    assert('attaching a quote in a journal note does not add a revision', second.ok && second.open.revisions.length === 1 && second.open.journal[0].quote.price === 1.23);
+    const current = JSON.parse(JSON.stringify(second.open.journal[0].quote));
+    current.price = 9.99;
+    assert('replacing the current quote object does not change the saved note', second.open.journal[0].quote.price === 1.23);
+    const packed = T.exportDocument(second.saved, ISO2);
+    const restored = T.parseDocument(packed.text);
+    assert('backup and import keep the attached quote', restored.ok && restored.theses[0].journal[0].quote.price === 1.23 && restored.theses[0].journal[0].quote.observedTime === '');
+    const quiet = T.thesisMarkdown(second.open, {});
+    const loud = T.thesisMarkdown(second.open, { includePrivate: true });
+    assert('the public packet omits the attached quote and the private packet includes it', quiet.indexOf('1.23') < 0 && loud.indexOf('1.23') >= 0 && loud.indexOf('Disposable manual check') >= 0);
+}
+
 console.log('\n' + '─'.repeat(50));
 console.log('Results: ' + passed + ' passed, ' + failed + ' failed');
 if (failed) process.exit(1);

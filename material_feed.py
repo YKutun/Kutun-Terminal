@@ -9,7 +9,8 @@ Run from the inner project folder:
     py material_feed.py --serve 8765
 
 The second command serves this inner folder at http://127.0.0.1:8765/ and accepts
-POST /refresh-news from loopback only. A plain static server can still read the cache.
+POST /refresh-news and POST /refresh-quote from loopback only. Quote refresh is
+independent of news refresh. A plain static server can still read the caches.
 
 Sources:
 - SEC latest filings Atom (acceptance time, not the issuer's press time)
@@ -273,42 +274,65 @@ def serve(port: int) -> None:
     import threading
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-    lock = threading.Lock()
+    news_lock = threading.Lock()
+    quote_lock = threading.Lock()
 
     class Handler(SimpleHTTPRequestHandler):
         def end_headers(self):
             self.send_header("Cache-Control", "no-store")
             super().end_headers()
 
+        def _json(self, code: int, payload: dict) -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _read_json(self) -> dict:
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > 400:
+                return {}
+            raw = self.rfile.read(length)
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return {}
+            return parsed if isinstance(parsed, dict) else {}
+
         def do_POST(self):
             host = (self.client_address or ("", 0))[0]
             if host not in ("127.0.0.1", "::1"):
                 self.send_error(403, "refresh is loopback only")
                 return
-            if self.path.split("?", 1)[0] != "/refresh-news":
-                self.send_error(404, "unknown refresh")
+            path = self.path.split("?", 1)[0]
+            if path == "/refresh-news":
+                if not news_lock.acquire(blocking=False):
+                    self._json(429, {"ok": False, "error": "refresh already running"})
+                    return
+                try:
+                    doc = refresh()
+                    self._json(200, {"ok": True, "status": doc.get("status"), "fetchedAt": doc.get("fetchedAt")})
+                finally:
+                    news_lock.release()
                 return
-            if not lock.acquire(blocking=False):
-                body = b'{"ok":false,"error":"refresh already running"}'
-                self.send_response(429)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+            if path == "/refresh-quote":
+                if not quote_lock.acquire(blocking=False):
+                    self._json(429, {"ok": False, "error": "quote refresh already running"})
+                    return
+                try:
+                    import quote_feed
+                    body = self._read_json()
+                    result = quote_feed.refresh_quote(str(body.get("ticker") or ""), str(body.get("exchange") or ""))
+                    self._json(200, {"ok": True, "status": result["entry"].get("status"), "error": result["entry"].get("error") or ""})
+                finally:
+                    quote_lock.release()
                 return
-            try:
-                doc = refresh()
-                body = json.dumps({"ok": True, "status": doc.get("status"), "fetchedAt": doc.get("fetchedAt")}).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-            finally:
-                lock.release()
+            self.send_error(404, "unknown refresh")
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news")
+    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news  POST /refresh-quote", flush=True)
     httpd.serve_forever()
 
 
