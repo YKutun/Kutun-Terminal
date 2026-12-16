@@ -72,6 +72,9 @@ TARGET_TICKERS = [
     'VZ', 'AMAT', 'UBER', 'PFE', 'GS', 'TXN', 'NOW', 'GE', 'ISRG', 'MS',
     'RY.TO', 'SHOP.TO', 'TD.TO', 'CNR.TO', 'CP.TO', 'ENB.TO', 'BAM.TO',
     'ATD.TO', 'BMO.TO', 'CSU.TO', 'DOL.TO',
+    # Tenaz Energy, Toronto Stock Exchange. Canonical id tsx:TNZ. Yahoo symbol
+    # TNZ.TO. Not the OTC symbol.
+    'TNZ.TO',
 ]
 
 

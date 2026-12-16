@@ -276,6 +276,8 @@ def serve(port: int) -> None:
 
     news_lock = threading.Lock()
     quote_lock = threading.Lock()
+    market_lock = threading.Lock()
+    market_state = {"running": False, "last": None}
 
     class Handler(SimpleHTTPRequestHandler):
         def end_headers(self):
@@ -300,6 +302,17 @@ def serve(port: int) -> None:
             except (UnicodeDecodeError, json.JSONDecodeError):
                 return {}
             return parsed if isinstance(parsed, dict) else {}
+
+        def do_GET(self):
+            path = self.path.split("?", 1)[0]
+            if path == "/refresh-market-data":
+                host = (self.client_address or ("", 0))[0]
+                if host not in ("127.0.0.1", "::1"):
+                    self.send_error(403, "refresh is loopback only")
+                    return
+                self._json(200, {"ok": True, "running": market_state["running"], "last": market_state["last"]})
+                return
+            super().do_GET()
 
         def do_POST(self):
             host = (self.client_address or ("", 0))[0]
@@ -329,10 +342,37 @@ def serve(port: int) -> None:
                 finally:
                     quote_lock.release()
                 return
+            if path == "/refresh-market-data":
+                body = self._read_json()
+                mode = body.get("mode")
+                if set(body.keys()) - {"mode"} or mode not in ("validate", "run"):
+                    self._json(400, {"ok": False, "error": "mode must be validate or run"})
+                    return
+                if not market_lock.acquire(blocking=False):
+                    self._json(429, {"ok": False, "error": "market refresh already running"})
+                    return
+                market_state["running"] = True
+
+                def work():
+                    try:
+                        import refresh_market_data
+                        if mode == "validate":
+                            market_state["last"] = refresh_market_data.validate_only(".")
+                        else:
+                            market_state["last"] = refresh_market_data.run_refresh(".", refresh_market_data.DATASETS)
+                    except Exception as exc:  # noqa: BLE001 — report the failure and keep the last datasets
+                        market_state["last"] = {"ok": False, "lines": ["%s: %s" % (type(exc).__name__, exc)], "exit": 1}
+                    finally:
+                        market_state["running"] = False
+                        market_lock.release()
+
+                threading.Thread(target=work, daemon=True).start()
+                self._json(202, {"ok": True, "started": mode})
+                return
             self.send_error(404, "unknown refresh")
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news  POST /refresh-quote", flush=True)
+    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news  POST /refresh-quote  POST /refresh-market-data", flush=True)
     httpd.serve_forever()
 
 

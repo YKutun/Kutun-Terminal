@@ -744,8 +744,16 @@
             height: auto;
             max-width: 720px;
             padding: 16px;
+            overflow-x: auto;
         }
         #portfolio-root .thesis-card { display: block; width: 100%; margin: 8px 0; }
+        .hold-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin: 8px 0 16px; }
+        .hold-table th, .hold-table td { border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; padding: 6px 8px; vertical-align: top; }
+        .hold-table th { color: #9a9a9a; font-weight: 600; }
+        #world-timeline { padding: 12px 16px 24px; }
+        .tl-track { position: relative; min-height: 52px; margin: 4px 0 12px; }
+        .tl-card { position: relative; display: inline-block; max-width: 220px; margin: 4px; padding: 6px 8px; text-align: left; background: #141414; color: inherit; border: 1px solid rgba(255,255,255,0.16); }
+        .tl-list { font-size: 0.75rem; line-height: 1.45; }
         .thesis-pane {
             background: #0d0d0d;
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -1158,6 +1166,7 @@
                 <div class="k-seg" role="tablist" aria-label="World Monitor view">
                     <button type="button" class="world-btn on" id="world-mode-geo" role="tab" aria-selected="true">Geographic view</button>
                     <button type="button" class="world-btn" id="world-mode-impact" role="tab" aria-selected="false">Impact map</button>
+                    <button type="button" class="world-btn" id="world-mode-timeline" role="tab" aria-selected="false">Timeline</button>
                 </div>
                 <div class="k-seg geo-only" aria-label="Projection">
                     <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
@@ -1214,6 +1223,7 @@
                 </aside>
             </div>
         </div>
+        <section id="world-timeline" hidden></section>
     </div>
 
 </main>
@@ -1221,7 +1231,7 @@
 <!-- ── App Logic ── -->
 <script src="app.js?v=workspace"></script>
 <script src="material.js?v=review1"></script>
-<script src="holdings.js?v=s4f"></script>
+<script src="holdings.js?v=s4h"></script>
 <script src="research/workspace-core.js?v=s4e"></script>
 <script src="thesis.js?v=s4f"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
@@ -1232,6 +1242,9 @@
 <script src="world/model.js?v=workspace"></script>
 <script src="world/research.js?v=workspace"></script>
 <script src="world/monitor.js?v=s4e"></script>
+<script src="world/timeline-core.js?v=s4g"></script>
+<script src="world/analogues.js?v=s4g"></script>
+<script src="world/timeline.js?v=s4g"></script>
 <script src="world/impact-graph.js?v=s4e"></script>
 <script src="world/impact-map.js?v=s4e"></script>
 <script src="model/fin-core.js?v=s4e"></script>
