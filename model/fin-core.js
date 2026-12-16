@@ -284,6 +284,36 @@
         return out;
     }
 
+    // Netherlands cash tax: CIT on profit after a capex deduction, and state profit share at 50%
+    // with the statutory uplift, reduced by the Article 69 corporate-tax credit. Combined tax on
+    // the SPS base equals the SPS rate; CIT still applies to profit that the uplift removes from SPS.
+    // No loss carry-back. Canada is a separate editable rate (0 unless pools are entered).
+    function jurisdictionTax(S, r) {
+        var cit = isNum(S.nlCitRate) ? S.nlCitRate : 0;
+        var spsRate = isNum(S.nlSpsRate) ? S.nlSpsRate : 0;
+        var upCost = isNum(S.spsUpliftCost) ? S.spsUpliftCost : 0;
+        var upCap = isNum(S.spsUpliftCapex) ? S.spsUpliftCapex : 0;
+        var caRate = isNum(S.caCashTaxRate) ? S.caCashTaxRate : 0;
+        var ded = isNum(S.taxCapexDeduction) ? S.taxCapexDeduction : 0;
+        var share = r.totalBoe > 0 ? r.nlBoe / r.totalBoe : (isNum(S.nlCostShare) ? S.nlCostShare : 0);
+        var nlCapex = r.capex * share;
+        var caCapex = r.capex - nlCapex;
+        var nlGa = (r.ga || 0) * share;
+        var nlAb = (r.abandonment || 0) * share;
+        var nlField = (r.salesNl || 0) - (r.royaltiesNl || 0) - (r.nlOpex || 0) - (r.nlTransport || 0) + (r.hedgeNl || 0) - nlGa;
+        var caField = (r.salesCa || 0) - (r.royaltiesCa || 0) - (r.caOpex || 0) - (r.caTransport || 0) + (r.hedgeCa || 0) - ((r.ga || 0) - nlGa);
+        var citProfit = nlField - ded * nlCapex - nlAb;
+        var uplift = upCost * ((r.nlOpex || 0) + nlGa + nlAb) + upCap * nlCapex;
+        var spsProfit = citProfit - uplift;
+        var sps = 0, citTax = 0;
+        if (spsProfit > 0 && spsRate > 0 && cit < 1) {
+            sps = spsProfit * (spsRate - cit) / (1 - cit);
+            citTax = cit * Math.max(0, citProfit - sps);
+        } else citTax = cit * Math.max(0, citProfit);
+        var caTax = caRate * Math.max(0, caField - ded * caCapex - (r.abandonment || 0) * (1 - share));
+        return { cit: citTax, sps: sps, ca: caTax, total: citTax + sps + caTax };
+    }
+
     // ── Upstream forecast engine ──
     // inputs.series[key][periodKey] holds every time-varying driver; inputs.scalars holds the rest.
     function seriesAt(inputs, key, period) {
@@ -384,10 +414,15 @@
 
             // costs
             var infl = Math.pow(1 + S.inflation, Math.max(0, tStart));
-            r.royalties = r.salesNl * S.nlRoyaltyRate + r.salesCa * S.caRoyaltyRate;
-            r.opex = ((S.nlFixedOpexPerYear * (r.nlBoe > 0 ? 1 : 0) + S.caFixedOpexPerYear * (r.caBoe > 0 ? 1 : 0)) * dt
-                + (r.nlBoe * S.nlVarOpex + r.caBoe * S.caVarOpex) * days / 1000) * infl;
-            r.transport = (r.nlBoe * S.nlTransport + r.caBoe * S.caTransport) * days / 1000 * infl;
+            r.royaltiesNl = r.salesNl * S.nlRoyaltyRate;
+            r.royaltiesCa = r.salesCa * S.caRoyaltyRate;
+            r.royalties = r.royaltiesNl + r.royaltiesCa;
+            r.nlOpex = ((S.nlFixedOpexPerYear * (r.nlBoe > 0 ? 1 : 0)) * dt + r.nlBoe * S.nlVarOpex * days / 1000) * infl;
+            r.caOpex = ((S.caFixedOpexPerYear * (r.caBoe > 0 ? 1 : 0)) * dt + r.caBoe * S.caVarOpex * days / 1000) * infl;
+            r.opex = r.nlOpex + r.caOpex;
+            r.nlTransport = r.nlBoe * S.nlTransport * days / 1000 * infl;
+            r.caTransport = r.caBoe * S.caTransport * days / 1000 * infl;
+            r.transport = r.nlTransport + r.caTransport;
             r.ga = r.totalBoe > 0 ? S.gaPerYear * dt * infl : 0;
             r.fieldNetback = r.sales - r.royalties - r.opex - r.transport;
             r.ebitda = r.fieldNetback - r.ga;
@@ -405,9 +440,13 @@
             var settled = settleHedges(config.hedges(inputs), p.quarters, quarterDays, qPrices);
             var cadPer = { CAD: 1, USD: r.usdcad, EUR: r.eurcad };
             r.hedge = 0;
+            r.hedgeNl = 0;
+            r.hedgeCa = 0;
             r.hedgedMwhDays = 0;
             Object.keys(settled).forEach(function (ix) {
-                r.hedge += convert(settled[ix].value, settled[ix].currency, 'CAD', cadPer) / 1000;
+                var cad = convert(settled[ix].value, settled[ix].currency, 'CAD', cadPer) / 1000;
+                r.hedge += cad;
+                if (ix === 'TTF' || ix === 'THE') r.hedgeNl += cad; else r.hedgeCa += cad;
                 if (ix === 'TTF' || ix === 'THE') r.hedgedMwhDays += settled[ix].protectedVolumeDays;
             });
             var nlMwhDays = r.nlGasMcfd * S.mwhPerMcf * days;
@@ -419,16 +458,19 @@
             r.capexDev = econLimitHit ? 0 : devCapex;
             r.capexExpl = econLimitHit ? 0 : seriesAt(inputs, 'capexExpl', p);
             r.capex = r.capexMaint + r.capexDev + r.capexExpl;
-            var preTaxField = r.ebitda + r.hedge;
-            var taxable = preTaxField - S.taxCapexDeduction * r.capex;
             r.windfallTax = Math.max(0, r.salesNl - seriesAt(inputs, 'windfallThreshold', p) * r.nlGasMcfd * days / 1000) * seriesAt(inputs, 'windfallRate', p);
-            r.cashTax = Math.max(0, taxable) * seriesAt(inputs, 'cashTaxRate', p) + r.windfallTax;
+            r.cashTax = 0;
             // working capital is a level proportional to annualized sales; the cash flow is its change
             var wcLevel = (r.sales / dt) * S.workingCapitalPct;
             r.wcChange = priorRevenue == null ? 0 : wcLevel - priorRevenue;
             priorRevenue = wcLevel;
             r.abandonment = (econLimitHit || (idx > 0 && r.totalBoe <= 0)) ? 0 : Math.min(abandonPlan - abandonSpent, seriesAt(inputs, 'abandonmentSpend', p) * infl);
             r.contingentPayment = config.contingentPayment(inputs, p, rows, r);
+            var tax = jurisdictionTax(S, r);
+            var legacy = seriesAt(inputs, 'cashTaxRate', p);
+            var legacyBase = r.ebitda + r.hedge - (isNum(S.taxCapexDeduction) ? S.taxCapexDeduction : 0) * r.capex;
+            r.taxCit = tax.cit; r.taxSps = tax.sps; r.taxCa = tax.ca;
+            r.cashTax = tax.total + r.windfallTax + (legacy > 0 ? Math.max(0, legacyBase) * legacy : 0);
             r.ufcf = r.ebitda + r.hedge - r.cashTax - r.capex - r.wcChange - r.abandonment - r.contingentPayment;
 
             // economic limit: stop after the first full period with negative field cash flow after capital
@@ -462,14 +504,24 @@
     // ── Valuation ──
     function dcf(forecast, opts) {
         var rate = opts.discountRate;
+        var val = opts.valuationDate || null;
         var rows = forecast.rows.filter(function (r) { return !r.beforeValuation; });
         var pv = 0, detail = [];
         rows.forEach(function (r) {
             var t = Math.max(0, r.tMid);
+            var frac = 1;
+            // A period that starts before the valuation date and ends on or after it contributes only the remaining days.
+            if (val && r.start && Date.parse(r.start) < Date.parse(val) && Date.parse(r.end) >= Date.parse(val)) {
+                var remain = daysBetween(val, r.end) + 1;
+                frac = r.days > 0 ? remain / r.days : 0;
+                var mid = addDays(val, Math.floor(remain / 2));
+                t = Math.max(0, yearFrac(val, mid));
+            }
+            var included = r.ufcf * frac;
             var df = discountFactor(t, rate);
-            var value = r.ufcf * df;
+            var value = included * df;
             pv += value;
-            detail.push({ key: r.key, label: r.label, t: t, df: df, ufcf: r.ufcf, pv: value });
+            detail.push({ key: r.key, label: r.label, t: t, df: df, frac: frac, ufcf: r.ufcf, included: included, pv: value });
         });
         return { enterpriseValue: pv, detail: detail, rate: rate };
     }
@@ -481,7 +533,14 @@
             equity += applied;
             lines.push({ label: it.label, amount: it.amount, applied: applied, inForecast: !!it.inForecast, note: it.note || '' });
         });
-        return { enterpriseValue: ev, lines: lines, equityValue: equity, dilutedShares: dilutedShares, perShare: dilutedShares > 0 ? equity / dilutedShares : null };
+        var common = equity > 0 ? equity : 0;
+        var shortfall = equity < 0 ? equity : 0;
+        return {
+            enterpriseValue: ev, lines: lines, equityValue: equity,
+            commonEquity: common, shortfall: shortfall, dilutedShares: dilutedShares,
+            perShare: dilutedShares > 0 ? equity / dilutedShares : null,
+            commonPerShare: dilutedShares > 0 ? common / dilutedShares : null
+        };
     }
     function nav(layers, adjustments, shares) {
         var total = 0, rows = [];

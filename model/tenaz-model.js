@@ -86,7 +86,7 @@
             { key: 'capexExpl', group: 'Capital', label: 'Exploration capex', unit: 'C$000', kind: 'series', basis: 'assumption', value: function () { return 0; }, note: 'Exploration success is not credited, so spend defaults to zero; enter spend to test it.', source: '' },
             { key: 'abandonmentSpend', group: 'Capital', label: 'Abandonment spend', unit: 'C$000', kind: 'series', basis: 'calibrated', value: perPeriodAnnual(function () { return 14000; }), note: 'Nine-month 2026 settlements were $10.6M. The remaining AIF 2P abandonment total is spent after the economic limit.', source: 'q3-2026 p. 36; aif2025' },
             // Tax
-            { key: 'cashTaxRate', group: 'Tax', label: 'Cash tax rate', unit: 'fraction of taxable cash', kind: 'series', basis: 'calibrated', value: function () { return 0.30; }, note: 'Q3 2026 current tax of $12.7M on field cash after hedges, G&A and capex implies about 23%. Dutch CIT and State Profit Share are not modelled separately. Unverified.', source: 'q3-2026 p. 20' },
+            { key: 'cashTaxRate', group: 'Tax', label: 'Extra flat cash-tax rate', unit: 'fraction of taxable cash', kind: 'series', basis: 'assumption', value: function () { return 0; }, note: 'Added on top of Netherlands CIT and state profit share. Default is zero so tax is not counted twice. Set it only to test an extra levy.', source: '' },
             { key: 'windfallRate', group: 'Tax', label: 'Windfall levy rate', unit: 'fraction', kind: 'series', basis: 'assumption', value: function () { return 0; }, note: 'Applied to Netherlands sales above the threshold price.', source: '' },
             { key: 'windfallThreshold', group: 'Tax', label: 'Windfall threshold', unit: 'C$/Mcf', kind: 'series', basis: 'assumption', value: function () { return 30; }, note: '', source: '' },
             // Hedging
@@ -94,7 +94,13 @@
             { key: 'extraSwapPrice', group: 'Hedging', label: 'Additional TTF swap price', unit: 'EUR/MWh', kind: 'series', basis: 'assumption', value: function () { return 40; }, note: '', source: '' },
 
             // Scalars
-            { key: 'valuationDate', group: 'Valuation', label: 'Valuation date', unit: 'date', kind: 'scalar', basis: 'assumption', value: '2026-10-01', note: 'Matches the 2026-09-30 balance sheet used in the bridge.', source: 'q3-2026 p. 33' },
+            { key: 'valuationDate', group: 'Valuation', label: 'Valuation date', unit: 'date', kind: 'scalar', basis: 'sourced', value: '2026-12-15', note: 'The day after the 2026-12-14 information cutoff. The balance sheet is still 2026-09-30, so cash flow from 2026-10-01 up to this date is an estimate in the equity bridge, not a reported balance.', source: 'pr-2026-12-14' },
+            { key: 'nlCitRate', group: 'Tax', label: 'Netherlands corporate tax rate', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.258, note: 'Statutory rate on taxable profit above EUR 200,000 for 2026. The 19% band is immaterial at this scale and is not applied.', source: 'Belastingdienst, vennootschapsbelastingtarief 2026' },
+            { key: 'nlSpsRate', group: 'Tax', label: 'Netherlands state profit share', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.50, note: 'Mijnbouwwet article 69 rate. Tenaz says current tax is CIT plus state profit share. Set to 0 to turn SPS off. Q3 2026 paid no SPS because uplift exceeded the base.', source: 'Mijnbouwwet art. 69; q3-2026 MD&A income taxes' },
+            { key: 'spsUpliftCost', group: 'Tax', label: 'SPS uplift on operating costs', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.10, note: 'Extra deduction for SPS on operating, G&A and decommissioning. Depletion uplift is not modelled because the cash tax base is not accounting profit.', source: 'q3-2026 MD&A income taxes' },
+            { key: 'spsUpliftCapex', group: 'Tax', label: 'SPS uplift on capital', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.40, note: 'Investment deduction for qualifying capital in the state profit share base.', source: 'q3-2026 MD&A; Dutch Mining Act investment deduction' },
+            { key: 'caCashTaxRate', group: 'Tax', label: 'Canada cash tax rate', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0, note: 'Q3 2026 current tax was entirely Netherlands. Canadian tax pools are not in the filings used here, so Canada cash tax defaults to zero. Enter a rate to test it.', source: 'q3-2026 MD&A income taxes' },
+            { key: 'nlCostShare', group: 'Tax', label: 'Netherlands share of unallocated costs', unit: 'fraction', kind: 'scalar', basis: 'calibrated', value: 0.914, note: 'Used for capex, G&A and abandonment when a period has no production. Equals Netherlands PDP divided by total PDP at 2025-12-31. Not a disclosed cost split.', source: 'aif2025 reserve increments' },
             { key: 'discountRate', group: 'Valuation', label: 'Discount rate (nominal, unlevered)', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0.12, note: 'Personal cost of capital for an offshore, gas-weighted, single-basin producer. Not derived from market data.', source: '' },
             { key: 'dilutedShares', group: 'Valuation', label: 'Diluted shares', unit: '000', kind: 'scalar', basis: 'sourced', value: 34861, note: 'Q3 2026 weighted average diluted shares.', source: 'q3-2026 p. 1' },
             { key: 'deductLeases', group: 'Valuation', label: 'Deduct lease liabilities', unit: '1 = yes', kind: 'scalar', basis: 'assumption', value: 1, note: 'Rig and barge lease payments are financing cash flows, not in the capex measure, so they are deducted as debt-like.', source: 'q3-2026 p. 24' },
@@ -228,12 +234,29 @@
         ];
     }
 
+    function stubCash(forecast, valuationDate) {
+        if (!valuationDate) return { amount: 0, frac: 1, period: null };
+        var vs = Date.parse(valuationDate);
+        var amount = 0, frac = 1, period = null;
+        forecast.rows.forEach(function (r) {
+            if (!r.start || Date.parse(r.start) >= vs || Date.parse(r.end) < vs) return;
+            var remain = F.daysBetween(valuationDate, r.end) + 1;
+            frac = r.days > 0 ? remain / r.days : 0;
+            amount += r.ufcf * (1 - frac);
+            period = r.key;
+        });
+        return { amount: amount, frac: frac, period: period };
+    }
+
     function evaluate(data, inputs) {
         var config = makeConfig(data);
         var forecast = F.runForecast(config, inputs);
-        var val = F.dcf(forecast, { discountRate: inputs.scalars.discountRate });
-        var bridge = F.equityBridge(val.enterpriseValue, bridgeItems(data, inputs), inputs.scalars.dilutedShares);
-        return { forecast: forecast, dcf: val, bridge: bridge, perShare: bridge.perShare, inputs: inputs };
+        var val = F.dcf(forecast, { discountRate: inputs.scalars.discountRate, valuationDate: inputs.scalars.valuationDate });
+        var stub = stubCash(forecast, inputs.scalars.valuationDate);
+        var items = bridgeItems(data, inputs);
+        if (stub.period) items.unshift({ label: 'Estimated unlevered cash flow after 2026-09-30 and before the valuation date', amount: stub.amount, note: 'Not a reported balance. ' + stub.period + ' is prorated; ' + Math.round((1 - stub.frac) * 100) + '% of that period is treated as already earned because the balance sheet is 30 September 2026.' });
+        var bridge = F.equityBridge(val.enterpriseValue, items, inputs.scalars.dilutedShares);
+        return { forecast: forecast, dcf: val, bridge: bridge, perShare: bridge.perShare, commonPerShare: bridge.commonPerShare, stub: stub, inputs: inputs };
     }
     function perShare(data, inputs) { return evaluate(data, inputs).perShare; }
 
@@ -300,10 +323,53 @@
         ];
     }
 
+    function reserveRollforward(data, result) {
+        var inc = data.reserves.increments;
+        var S = result.inputs.scalars;
+        function pack(g) {
+            var x = inc[g];
+            return { pdp: x.pdp, pdnp: x.pdnp, pud: x.pud, probable: x.probable, proved: x.pdp + x.pdnp + x.pud, twoP: x.pdp + x.pdnp + x.pud + x.probable };
+        }
+        var opening = { netherlands: pack('netherlands'), canada: pack('canada'), total: pack('total') };
+        var recoverable = opening.total.pdp + opening.total.pdnp + opening.total.pud + opening.total.probable * S.probableDevPct;
+        var ytd = producedBeforeBase(data);
+        var rows = [];
+        function push(year, prod, kind, note) {
+            var closing = recoverable - prod;
+            rows.push({ year: year, opening: recoverable, production: prod, additions: 0, revisions: null, closing: closing, kind: kind, note: note });
+            recoverable = closing;
+        }
+        push('2026 nine months', ytd, 'reported', 'Company production, 1 Jan-30 Sep 2026, times 273 days. Not split by country in the statements used here.');
+        var byYear = {};
+        result.forecast.rows.forEach(function (r) {
+            var y = r.key.slice(0, 4);
+            if (!byYear[y]) byYear[y] = 0;
+            byYear[y] += r.totalBoe * r.days / 1000;
+        });
+        Object.keys(byYear).sort().forEach(function (y) {
+            if (byYear[y] <= 0.05) return;
+            push(y, byYear[y], y === '2026' ? 'model Q4' : 'forecast', y === '2026' ? 'Modelled Q4 only. The nine-month actual is the row above.' : 'Forecast production. No reserve revision is booked; none was disclosed.');
+        });
+        var last = result.forecast.lastProducingPeriod;
+        return {
+            effective: data.reserves.effective,
+            unit: 'Mboe',
+            gross: false,
+            grossNote: 'AIF volumes are the company working interest. Gross volumes are not in this dataset, so a gross-to-net bridge cannot be built.',
+            classifications: opening,
+            pdnpNote: 'Proved developed non-producing is inside the base decline, as if it produces with PDP. That skips the capital and timing a workover would need.',
+            rows: rows,
+            remainingAtShutdown: rows.length ? rows[rows.length - 1].closing : null,
+            lastProducingPeriod: last,
+            endpoint: 'Production stops in ' + last + ' because cumulative base and development volumes reach the booked caps (PDP + PDNP, and PUD + ' + Math.round(S.probableDevPct * 100) + '% of probable). The economic-limit test does not bind on the base price path. Contingent resources are excluded unless includeContingent is set.'
+        };
+    }
+
     return {
         PERIODS: PERIODS, KEYS: KEYS, BASE_DATE: BASE_DATE,
         catalog: catalog, buildDefaultInputs: buildDefaultInputs, makeConfig: makeConfig, ttfFor: ttfFor,
         bridgeItems: bridgeItems, evaluate: evaluate, perShare: perShare, navTable: navTable,
-        historicalComparison: historicalComparison, PEERS: PEERS, producedBeforeBase: producedBeforeBase
+        historicalComparison: historicalComparison, reserveRollforward: reserveRollforward, stubCash: stubCash,
+        PEERS: PEERS, producedBeforeBase: producedBeforeBase
     };
 });

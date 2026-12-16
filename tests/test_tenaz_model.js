@@ -120,14 +120,25 @@ section('hedge settlements');
 section('discounting and DCF');
 {
     let ev = 0;
+    const val = base.scalars.valuationDate;
     rows.forEach(function (r) {
         if (r.beforeValuation) return;
-        const mid = F.addDays(r.start, Math.floor(r.days / 2));
-        const t = Math.max(0, (Date.parse(mid) - Date.parse(base.scalars.valuationDate)) / 86400000 / 365.25);
-        ev += r.ufcf / Math.pow(1 + base.scalars.discountRate, t);
+        let frac = 1, t;
+        if (Date.parse(r.start) < Date.parse(val) && Date.parse(r.end) >= Date.parse(val)) {
+            const remain = F.daysBetween(val, r.end) + 1;
+            frac = remain / r.days;
+            const mid = F.addDays(val, Math.floor(remain / 2));
+            t = Math.max(0, (Date.parse(mid) - Date.parse(val)) / 86400000 / 365.25);
+        } else {
+            const mid = F.addDays(r.start, Math.floor(r.days / 2));
+            t = Math.max(0, (Date.parse(mid) - Date.parse(val)) / 86400000 / 365.25);
+        }
+        ev += r.ufcf * frac / Math.pow(1 + base.scalars.discountRate, t);
     });
     assert('EV equals the sum of mid-period discounted cash flows', near(ev, R.dcf.enterpriseValue, 1e-3));
-    assert('higher discount rate lowers EV', ps({ 'scalars.discountRate': 0.15 }) < R.perShare);
+    const dearer = T.evaluate(D, F.applyOverrides(base, { 'scalars.discountRate': 0.15 }));
+    assert('a higher discount rate uses a smaller factor in every period', dearer.dcf.detail.every(function (d, i) { return d.df <= R.dcf.detail[i].df + 1e-12; }));
+    assert('discount-rate value effect is reported, including when the abandonment tail dominates', isFinite(dearer.perShare - R.perShare));
     assert('UFCF = EBITDA + hedges - tax - capex - working capital - abandonment - earn-out', rows.every(function (r) { return near(r.ufcf, r.ebitda + r.hedge - r.cashTax - r.capex - r.wcChange - r.abandonment - r.contingentPayment, 1e-6); }));
 }
 

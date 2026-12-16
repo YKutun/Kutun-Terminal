@@ -438,5 +438,84 @@
       { "key": "compsRange", "label": "Comparables and sell-side range", "text": "C$70-80" },
       { "key": "scenarios", "label": "Scenario ranges", "text": "Bear C$45-55, Base C$80-90, Bull C$110+" }
     ]
+  },
+  "market": {
+    "informationCutoff": "2026-12-14",
+    "cutoffSource": "pr-2026-12-14",
+    "price": {
+      "ticker": "TNZ",
+      "listing": "Toronto Stock Exchange",
+      "currency": "CAD",
+      "value": 42.11,
+      "date": "2026-12-15",
+      "source": "TMX Money close (QuoteMedia), same C$42.11 close on stockanalysis.com and ldmicro.com",
+      "url": "https://money.tmx.com/en/quote/TNZ",
+      "note": "Secondary quote pages, not a direct exchange feed and not Alpha Vantage. A price saved in this browser overrides it."
+    }
+  },
+  "ttfForwards": {
+    "asOf": "2026-12-15",
+    "unit": "EUR/MWh",
+    "source": "Elexys republication of ICE Endex Dutch TTF, updated 15 December 2026",
+    "url": "https://www.elexys.be/insights/ice-endex-dutch-natural-gas-forward",
+    "note": "Secondary screen, not an ICE settlement file. The December 2026 contract had expired; Q4 2026 uses the January 2027 contract. 2033 and later repeat Cal-32 and are extrapolation.",
+    "extrapolation": 24.94,
+    "quotes": {
+      "2026Q4": 71.68,
+      "2027Q1": 70.84,
+      "2027Q2": 60.07,
+      "2027Q3": 56.79,
+      "2027Q4": 55.16,
+      "2028": 39.73,
+      "2029": 29.22,
+      "2030": 25.32,
+      "2031": 24.83,
+      "2032": 24.94
+    }
+  },
+  "peerObservations": [
+    {
+      "name": "Vermilion Energy",
+      "confirmed": true,
+      "marketCap": 2900,
+      "netDebt": 900,
+      "ebitda": null,
+      "ffo": null,
+      "productionBoed": 122400,
+      "reserves2PMboe": 592.3,
+      "fcf": null,
+      "date": "2026-10-30",
+      "source": "Vermilion Q3 2026 presentation: C$19.13 and 151.4 million shares on 30 Oct 2026; market cap C$2.9B and EV C$3.8B (net debt implied C$0.9B). Production is 2026 guidance of 122,400 boe/d, not LTM. 2P 592.3 MMboe at 31 Dec 2025. LTM EBITDA and FFO were not in that table.",
+      "missing": "LTM EBITDA, LTM FFO, LTM FCF"
+    },
+    {
+      "name": "Serica Energy",
+      "confirmed": false,
+      "marketCap": null,
+      "netDebt": null,
+      "productionBoed": 44700,
+      "reserves2PMboe": 138,
+      "date": "2026-11-01",
+      "source": "Serica Cavendish presentation, November 2026: H1 2026 production 44,700 boe/d and 138 mmboe 2P at year-end 2025. A GBP market cap on that slide is attributed to a third-party ranking site, so it is not used. June 2026 net debt was disclosed in USD and is not converted here.",
+      "missing": "CAD market cap, CAD net debt, LTM EBITDA, LTM FFO"
+    },
+    {
+      "name": "Kistos Holdings",
+      "confirmed": false,
+      "productionBoed": 20500,
+      "reserves2PMboe": 47.6,
+      "date": "2026-06-30",
+      "source": "Kistos RNS, 28 July 2026: H1 2026 pro forma production 20,500 boe/d, pro forma 2P 47.6 MMboe, adjusted net debt USD 23 million. No CAD share price in that release, so it is excluded from the multiples.",
+      "missing": "CAD market cap, CAD net debt, LTM EBITDA, LTM FFO"
+    }
+  ],
+  "statementCoverage": {
+    "checkedAgainst": "Q3 2026 MD&A text (current tax table) and the internal statement identities. Full line-by-line reperformance of every annual PDF page was not completed in this pass.",
+    "spotChecks": [
+      "Q3 2026 current tax C$12,686k and nine-month current tax C$20,517k, all Netherlands, match the MD&A income-tax table. SPS was nil in the quarter because uplift exceeded the base."
+    ],
+    "reported": ["FY2021 income, balance, cash flow, equity", "FY2022 same", "FY2023 same", "FY2024 same (2025 comparative column)", "FY2025 same", "9M2025 income, cash flow, equity (no balance sheet)", "9M2026 income, balance, cash flow, equity", "Q3 2025, Q2 2026, Q3 2026 operating lines only"],
+    "derived": ["LTM Q3 2026 flows = FY2025 + 9M2026 - 9M2025"],
+    "unavailable": ["Quarterly balance sheets other than 30 Sep 2026", "Q4 2025 and Q1-Q2 2026 income statements as single quarters", "Single-quarter cash flows derived by subtracting cumulative columns are not stored, because that would invent a split the filing does not present as a quarter"]
   }
 }

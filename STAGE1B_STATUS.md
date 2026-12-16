@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (Stage 4 research workspace and Tenaz valuation; uncommitted on `0e95538`)
+**Last updated:** 2026-12-16 (Tenaz model audit; uncommitted on `70c1b7d`)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -45,6 +45,14 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 12. Stage 4 checks were headless Chrome at 1280/1366/1536/1920. A manual pass in your own browser is still advised.
 
 ---
+
+## Tenaz model audit (2026-12-16)
+
+Uncommitted, after `70c1b7d`. `model/baseline-stage4.json` freezes the pre-audit Base: C$12.67 per share at 12% on valuation date 2026-10-01, and C$12.74 at 11.3%. The 11.3% figure is a browser save (`kutun.valuation.v1`), not a second default. The audit does not clear that save. Built-in scenarios with edits are labelled.
+
+Audited unedited Base is about C$7.07 per share at 12% on 2026-12-15. Replacing the new tax with the old flat 30% and the old date reproduces C$12.67. Most of the change is the tax basis (Netherlands CIT 25.8% plus state profit share 50%, Mijnbouwwet art. 69 and the Q3 2026 MD&A). The date alignment moves value by about C$0.50 per share. Production still ends in 2033 because booked volumes are used up. Common equity is floored at zero; Bear's residual shortfall is about C$395 million. Vermilion is the only peer with a confirmed CAD enterprise-value bridge. TNZ close C$42.11 on 15 Dec 2026 is a secondary quote-page observation. The TTF forward scenario is an Elexys screen of ICE Endex, not an exchange settlement file.
+
+Tests: `node tests/test_audit.js`, `node tests/test_tenaz_model.js`, `node tests/test_fin_core.js`, `py -m unittest tests.test_valuation_crosscheck tests.test_coverage_audit`. The coverage-audit import check now reads that module's own imports, so discovery order no longer fails it.
 
 ## Stage 4: research workspace and Tenaz valuation (2026-12-15)
 

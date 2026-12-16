@@ -118,12 +118,18 @@ class ValuationCrossCheck(unittest.TestCase):
         # hedges: 2029 quarters, a quarter of the year's days each
         prices = {"TTF": ttf, "THE": ttf + self.x("theSpread", k), "AECO": self.x("aeco", k), "WTI": wti}
         fx = {"CAD": 1.0, "USD": usdcad, "EUR": eurcad}
-        hedge = 0.0
+        hedge_nl = hedge_ca = 0.0
         contracts = [c for c in self.data["hedges"]["contracts"] if c["q"] in p["quarters"] and (S["includeAfterQ3Hedges"] or not c.get("after"))]
         self.assertTrue(contracts, "2029 should carry hedges entered after Q3 2026")
         for c in contracts:
+            part = 0.0
             for kind, vol, strike in c["legs"]:
-                hedge += payoff(kind, strike, prices[c["index"]]) * vol * days / 4 * fx[c["currency"]] / 1000
+                part += payoff(kind, strike, prices[c["index"]]) * vol * days / 4 * fx[c["currency"]] / 1000
+            if c["index"] in ("TTF", "THE"):
+                hedge_nl += part
+            else:
+                hedge_ca += part
+        hedge = hedge_nl + hedge_ca
         extra = self.x("extraSwapVolume", k)
         if extra > 0:
             hedge += (self.x("extraSwapPrice", k) - ttf) * extra * days * eurcad / 1000
@@ -132,12 +138,31 @@ class ValuationCrossCheck(unittest.TestCase):
         self.assertFalse(r["devCapexHalted"])
         capex = self.x("capexMaint", k) + self.x("capexDev", k) + self.x("capexExpl", k)
         windfall = max(0.0, sales_nl - self.x("windfallThreshold", k) * nl_gas * days / 1000) * self.x("windfallRate", k)
-        cash_tax = max(0.0, ebitda + hedge - S["taxCapexDeduction"] * capex) * self.x("cashTaxRate", k) + windfall
         prior = self.rows["2028Q4"]
         wc_change = sales / dt * S["workingCapitalPct"] - prior["sales"] / (prior["days"] / 365.25) * S["workingCapitalPct"]
         spent_before = sum(row["abandonment"] for row in self.m["rows"] if row["start"] < p["start"])
         self.assertLess(spent_before, S["abandonmentTotal"])
         abandonment = self.x("abandonmentSpend", k) * infl
+        # tax uses abandonment, so it is recomputed after the spend is known
+        share = nl / (nl + ca)
+        nl_opex = (S["nlFixedOpexPerYear"] * dt + nl * S["nlVarOpex"] * days / 1000) * infl
+        ca_opex = (S["caFixedOpexPerYear"] * dt + ca * S["caVarOpex"] * days / 1000) * infl
+        nl_tr = nl * S["nlTransport"] * days / 1000 * infl
+        ca_tr = ca * S["caTransport"] * days / 1000 * infl
+        nl_capex, nl_ab = capex * share, abandonment * share
+        nl_field = sales_nl - sales_nl * S["nlRoyaltyRate"] - nl_opex - nl_tr + hedge_nl - ga * share
+        cit_profit = nl_field - S["taxCapexDeduction"] * nl_capex - nl_ab
+        uplift = S["spsUpliftCost"] * (nl_opex + ga * share + nl_ab) + S["spsUpliftCapex"] * nl_capex
+        sps_profit = cit_profit - uplift
+        cit, sps_rate = S["nlCitRate"], S["nlSpsRate"]
+        if sps_profit > 0 and sps_rate > 0 and cit < 1:
+            sps_tax = sps_profit * (sps_rate - cit) / (1 - cit)
+            cit_tax = cit * max(0.0, cit_profit - sps_tax)
+        else:
+            sps_tax, cit_tax = 0.0, cit * max(0.0, cit_profit)
+        ca_field = sales_ca - sales_ca * S["caRoyaltyRate"] - ca_opex - ca_tr + hedge_ca - ga * (1 - share)
+        ca_tax = S["caCashTaxRate"] * max(0.0, ca_field - S["taxCapexDeduction"] * capex * (1 - share) - abandonment * (1 - share))
+        cash_tax = cit_tax + sps_tax + ca_tax + windfall + max(0.0, ebitda + hedge - S["taxCapexDeduction"] * capex) * self.x("cashTaxRate", k)
         ufcf = ebitda + hedge - cash_tax - capex - wc_change - abandonment
 
         for name, mine, theirs in [("sales", sales, r["sales"]), ("royalties", royalties, r["royalties"]),
@@ -153,13 +178,21 @@ class ValuationCrossCheck(unittest.TestCase):
         S = self.S
         val = d(S["valuationDate"])
         ev = 0.0
+        stub = 0.0
         for row in self.m["rows"]:
             start, end = d(row["start"]), d(row["end"])
             if end < val:
                 continue
-            mid = start + timedelta(days=row["days"] // 2)
+            frac = 1.0
+            if start < val <= end:
+                remain = (end - val).days + 1
+                frac = remain / row["days"]
+                mid = val + timedelta(days=remain // 2)
+                stub += row["ufcf"] * (1 - frac)
+            else:
+                mid = start + timedelta(days=row["days"] // 2)
             t = max(0.0, (mid - val).days / 365.25)
-            ev += row["ufcf"] / (1 + S["discountRate"]) ** t
+            ev += row["ufcf"] * frac / (1 + S["discountRate"]) ** t
         self.assertAlmostEqual(ev, self.m["ev"], delta=0.01)
 
         debt = self.data["debt"]
@@ -169,7 +202,7 @@ class ValuationCrossCheck(unittest.TestCase):
         leases = -(debt["leases"]["current"] + debt["leases"]["nonCurrent"]) if S["deductLeases"] else 0
         associate = next(v for label, v in bal["nonCurrentAssets"] if "associate" in label)
         # derivative liability, decommissioning and the earn-out are already in the cash flows
-        equity = ev + wc + notes + leases + associate
+        equity = ev + stub + wc + notes + leases + associate
         self.assertAlmostEqual(equity, self.m["equity"], delta=0.01)
         self.assertAlmostEqual(equity / S["dilutedShares"], self.m["perShare"], places=6)
 

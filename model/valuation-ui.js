@@ -21,6 +21,16 @@
             { type: 'set', path: 'scalars.includeContingent', value: 1, label: 'Risked 2C contingent included' }] },
         custom: { id: 'custom', label: 'Custom', builtIn: true, ops: [], note: 'Starts equal to Base. Edit any input.' }
     };
+    function installForwardScenario(curve) {
+        if (!curve || BUILT_IN.forwards) return;
+        var ops = [];
+        T.PERIODS.forEach(function (p) {
+            var v = Object.prototype.hasOwnProperty.call(curve.quotes, p.key) ? curve.quotes[p.key] : curve.extrapolation;
+            var tail = p.year >= 2033;
+            ops.push({ type: 'set', path: 'series.ttf.' + p.key, value: tail ? curve.extrapolation : v, label: tail ? 'TTF extrapolation' : 'TTF forward' });
+        });
+        BUILT_IN.forwards = { id: 'forwards', label: 'TTF forwards 15 Dec 2026', builtIn: true, ops: ops, note: curve.note };
+    }
 
     var doc, host, data, base, cat, catByKey, keys;
     var cache = {};
@@ -89,7 +99,8 @@
 
     // ── scenario state ──
     function defaultState() {
-        return { section: 'summary', active: 'base', scenarios: clone(BUILT_IN), order: ['bear', 'base', 'bull', 'custom'], edits: {}, price: null, peers: {}, compareA: 'base', compareB: 'bull', extraLinks: [] };
+        var order = ['bear', 'base', 'bull', 'forwards', 'custom'].filter(function (id) { return BUILT_IN[id]; });
+        return { section: 'summary', active: 'base', scenarios: clone(BUILT_IN), order: order, edits: {}, price: null, peers: {}, compareA: 'base', compareB: 'bull', extraLinks: [] };
     }
     function load() {
         var s = defaultState();
@@ -144,7 +155,7 @@
         var key = JSON.stringify(inputs);
         if (cache[key]) return cache[key];
         var r = T.evaluate(data, inputs);
-        var out = { inputs: inputs, result: r, perShare: r.perShare, ev: r.dcf.enterpriseValue, equity: r.bridge.equityValue };
+        var out = { inputs: inputs, result: r, perShare: r.perShare, commonPerShare: r.bridge.commonPerShare, shortfall: r.bridge.shortfall, ev: r.dcf.enterpriseValue, equity: r.bridge.equityValue };
         var ks = Object.keys(cache);
         if (ks.length > 400) cache = {};
         cache[key] = out;
@@ -394,19 +405,23 @@
         var prod27 = y27.reduce(function (a, x) { return a + x.totalBoe * x.days; }, 0) / y27.reduce(function (a, x) { return a + x.days; }, 0);
         var cards = el('div', 'val-cards');
         function card(k, v, s) { var c = el('div', 'val-card'); c.appendChild(el('div', 'k', k)); c.appendChild(el('div', 'v', v)); if (s) c.appendChild(el('div', 's', s)); cards.appendChild(c); }
-        card('DCF value per diluted share', money(cur.perShare), 'Discount rate ' + pct(cur.inputs.scalars.discountRate) + ', valuation date ' + cur.inputs.scalars.valuationDate);
-        card('Enterprise value', mm(cur.ev), 'PV of unlevered cash flow, no terminal value');
+        var edited = Object.keys(st.edits[st.active] || {});
+        if (edited.length) pane.appendChild(el('p', 'val-warn', 'This built-in scenario has ' + edited.length + ' saved edit(s) in this browser, kept as you left them: ' + edited.slice(0, 8).join(', ') + (edited.length > 8 ? '…' : '') + '. Reset on the Scenarios tab restores the code defaults. Unedited ' + st.scenarios[st.active].label + ' common equity is ' + money(run(applyOps(base, st.scenarios[st.active].ops)).commonPerShare) + ' per share.'));
+        if (st.baseline) pane.appendChild(el('p', 'val-note', 'Frozen Stage 4 baseline (read-only, pre-audit): C$' + fmt(st.baseline.base.perShare, 2) + ' per share at ' + pct(st.baseline.discountRate) + ', valuation date ' + st.baseline.valuationDate + '. The same frozen model at 11.3% is C$' + fmt(st.baseline.at11_3pct.perShare, 2) + '. That is a saved discount-rate edit, not a different formula.'));
+        card('Common equity per share', money(cur.commonPerShare), 'Discount rate ' + pct(cur.inputs.scalars.discountRate) + ', valuation date ' + cur.inputs.scalars.valuationDate + (data.market ? ', cutoff ' + data.market.informationCutoff : '') + (cur.shortfall < 0 ? '. Residual per share would be ' + money(cur.perShare) + '; that is not shown as a price.' : ''));
+        card('Enterprise value', mm(cur.ev), 'PV of unlevered cash flow after the valuation date. No terminal value.');
         card('Equity value', mm(cur.equity), fmt(cur.inputs.scalars.dilutedShares) + 'k diluted shares');
+        if (cur.shortfall < 0) card('Residual shortfall', mm(cur.shortfall), 'Claims exceed asset value. Common equity is shown as zero. Limited liability is applied; option value is not modelled.');
         card('Reserve NAV after tax', money(navAT.perShare), 'Before tax ' + money(navBT.perShare) + ' (consultant deck, 10%)');
         card('2027 production', fmt(prod27) + ' boe/d', 'Guidance 26,000-30,000');
         var price = currentPrice();
         card('Market price observation', price ? money(price.value) : 'None', price ? (price.date + ' · ' + price.source) : 'Enter a sourced price below');
-        if (price) card('DCF value vs observed price', pct(cur.perShare / price.value - 1), 'Gap to intrinsic value, not a forecast return');
+        if (price) card('Common equity vs observed price', pct(cur.commonPerShare / price.value - 1), 'Gap to the common-equity value, not a forecast return');
         pane.appendChild(cards);
         pane.appendChild(el('h3', '', 'Scenarios'));
         pane.appendChild(scenarioTable(false));
         var negative = st.order.filter(function (id) { return scenarioRun(id).equity < 0; });
-        if (negative.length) pane.appendChild(el('p', 'val-note val-warn', 'Negative equity in ' + negative.map(function (id) { return st.scenarios[id].label; }).join(', ') + ': modelled cash flows do not cover net debt, the derivative liability and other claims. Shareholders cannot lose more than their equity, so read a negative per-share figure as "no residual value" with the size of the shortfall shown.'));
+        if (negative.length) pane.appendChild(el('p', 'val-note val-warn', 'Residual shortfall in ' + negative.map(function (id) { return st.scenarios[id].label; }).join(', ') + ': modelled cash flows do not cover the claims in the bridge. Common equity is shown as C$0. The shortfall is a financing diagnostic, not a negative stock price. No option value is added.'));
         pane.appendChild(el('h3', '', 'Market price observation'));
         priceForm(pane);
         pane.appendChild(el('h3', '', 'What drives this value'));
@@ -419,12 +434,20 @@
         var ul = el('ul');
         ['Historical statements FY2021-FY2025 and 9M 2025/2026 reconciled (see Sources).',
             'Forecast, DCF, NAV, scenarios, sensitivities and reverse DCF are calculated from the inputs shown.',
-            'Missing: a verified current TNZ market price (the Alpha Vantage TSX quote is unverified), confirmed peer data, year-end 2026 reserves, and a quoted TTF forward curve.'].forEach(function (s) { ul.appendChild(el('li', '', s)); });
+            'Still missing: year-end 2026 reserves, an ICE settlement file for TTF (a secondary 15 Dec 2026 screen is a separate scenario), Canadian tax pools, and LTM EBITDA or FFO for peers.',
+            'The May 14, 2026 note used a different price deck, a C$85 base and a different liability and tax setup. This model is not fitted to that target.'].forEach(function (s) { ul.appendChild(el('li', '', s)); });
         pane.appendChild(ul);
     }
 
+    function filedPrice() {
+        var p = data && data.market && data.market.price;
+        if (p && isNum(p.value)) return p;
+        return null;
+    }
     function currentPrice() {
         if (st.price && isNum(st.price.value)) return st.price;
+        var filed = filedPrice();
+        if (filed) return filed;
         if (st.cachedQuote) return st.cachedQuote;
         return null;
     }
@@ -453,8 +476,10 @@
         if (st.price) row.appendChild(btn('Clear', function () { st.price = null; persist(); render(); }));
         row.appendChild(msg);
         pane.appendChild(row);
-        if (st.cachedQuote) pane.appendChild(el('p', 'val-note', 'Quote cache: ' + money(st.cachedQuote.value) + ' on ' + st.cachedQuote.date + ' (' + st.cachedQuote.source + '). A manual observation takes precedence.'));
-        else pane.appendChild(el('p', 'val-note', 'No verified TNZ quote is in the quote cache. Returns and the reverse DCF need a sourced observation. The May 14, 2026 note price of C$57 is historical and is not used.'));
+        var filed = filedPrice();
+        if (filed) pane.appendChild(el('p', 'val-note', 'Filed observation: ' + money(filed.value) + ' ' + (filed.currency || 'CAD') + ' close on ' + filed.date + ', ' + filed.listing + '. ' + filed.source + '. ' + (filed.note || '')));
+        if (st.price) pane.appendChild(el('p', 'val-note', 'Your saved observation is used for the comparison above. Clear it to use the filed observation.'));
+        else if (st.cachedQuote) pane.appendChild(el('p', 'val-note', 'Quote cache: ' + money(st.cachedQuote.value) + ' on ' + st.cachedQuote.date + ' (' + st.cachedQuote.source + ').'));
     }
 
     function scenarioTable(actions) {
@@ -463,10 +488,10 @@
             var r = scenarioRun(id);
             var nav = T.navTable(data, r.inputs, true);
             var cells = [
-                { text: st.scenarios[id].label + (id === st.active ? ' (active)' : '') },
-                { text: mm(r.ev), cls: 'num' }, { text: mm(r.equity), cls: 'num' }, { text: money(r.perShare), cls: 'num' },
+                { text: st.scenarios[id].label + (id === st.active ? ' (active)' : '') + (Object.keys(st.edits[id] || {}).length ? ' · edited' : '') },
+                { text: mm(r.ev), cls: 'num' }, { text: mm(r.equity), cls: 'num' }, { text: money(r.commonPerShare), cls: 'num' },
                 { text: money(nav.perShare), cls: 'num' },
-                { text: price ? pct(r.perShare / price.value - 1) : 'Needs price', cls: 'num' }
+                { text: price ? pct(r.commonPerShare / price.value - 1) : 'Needs price', cls: 'num' }
             ];
             if (actions) {
                 var box = el('span');
@@ -505,6 +530,14 @@
         var r = scenarioRun(st.active);
         pane.appendChild(el('h2', '', 'Operating model'));
         pane.appendChild(el('p', 'val-note', 'Quarterly to 2028, then annual to 2050. Production is base decline plus development cohorts from capital, capped by booked reserves (PDP + PDNP for base; PUD + developed share of probable for development). Edit drivers in Assumptions.'));
+        var roll = T.reserveRollforward(data, r.result);
+        pane.appendChild(el('h3', '', 'Reserve roll-forward (Mboe)'));
+        pane.appendChild(el('p', 'val-note', roll.endpoint + ' ' + roll.grossNote + ' ' + roll.pdnpNote));
+        pane.appendChild(table(['Year', { label: 'Opening', cls: 'num' }, { label: 'Production', cls: 'num' }, { label: 'Additions', cls: 'num' }, { label: 'Revisions', cls: 'num' }, { label: 'Closing', cls: 'num' }, 'Kind'], roll.rows.map(function (x) {
+            return { cells: [x.year, { text: fmt(x.opening, 0), cls: 'num' }, { text: fmt(x.production, 0), cls: 'num' }, { text: fmt(x.additions, 0), cls: 'num' }, { text: 'n/a', cls: 'num' }, { text: fmt(x.closing, 0), cls: 'num' }, x.kind] };
+        })));
+        var c = roll.classifications;
+        pane.appendChild(el('p', 'val-note', 'Opening at ' + roll.effective + ', company interest, Mboe. Netherlands PDP ' + fmt(c.netherlands.pdp, 0) + ', PDNP ' + fmt(c.netherlands.pdnp, 0) + ', PUD ' + fmt(c.netherlands.pud, 0) + ', probable ' + fmt(c.netherlands.probable, 0) + '. Canada PDP ' + fmt(c.canada.pdp, 0) + ', PDNP ' + fmt(c.canada.pdnp, 0) + ', PUD ' + fmt(c.canada.pud, 0) + ', probable ' + fmt(c.canada.probable, 0) + '. Total 2P ' + fmt(c.total.twoP, 0) + '. The model develops ' + pct(r.inputs.scalars.probableDevPct, 0) + ' of probable and none of 2C unless that switch is on. Capital efficiency is calibrated, not disclosed, and every developed barrel carries its development capex and operating costs.'));
         legend(pane);
         var S = r.inputs.scalars;
         var rows = [
@@ -609,7 +642,7 @@
         var r = scenarioRun(st.active);
         var S = r.inputs.scalars;
         pane.appendChild(el('h2', '', 'Discounted cash flow'));
-        pane.appendChild(el('p', 'val-note', 'Finite life: cash flows stop after the last producing period and the abandonment tail. No perpetuity. Mid-period discounting from the valuation date; periods ending before it are excluded.'));
+        pane.appendChild(el('p', 'val-note', 'Finite life. No perpetuity. A period that straddles the valuation date is included only for the days still ahead, discounted from the midpoint of that stub. Cash tax is Netherlands CIT plus state profit share, not the old flat 30%.'));
         var row = el('div', 'val-row');
         var rate = numInput(S.discountRate * 100, '0.25');
         rate.addEventListener('change', function () { var v = parseFloat(rate.value); if (isNum(v) && v > 0 && v < 50) setEdits([{ path: 'scalars.discountRate', value: v / 100 }]); });
@@ -621,7 +654,9 @@
         var det = r.result.dcf.detail;
         var cols = det.map(function (d) { return d.label; });
         var rows = [
-            { label: 'Unlevered FCF', cells: det.map(function (d) { return { v: d.ufcf, cls: 'calc' }; }) },
+            { label: 'Unlevered FCF (full period)', cells: det.map(function (d) { return { v: d.ufcf, cls: 'calc' }; }) },
+            { label: 'Fraction after valuation date', cells: det.map(function (d) { return { v: d.frac, cls: 'calc', d: 3 }; }) },
+            { label: 'Included in the DCF', cells: det.map(function (d) { return { v: d.included, cls: 'calc' }; }) },
             { label: 'Years from valuation date (mid-period)', cells: det.map(function (d) { return { v: d.t, cls: 'calc', d: 3 }; }) },
             { label: 'Discount factor', cells: det.map(function (d) { return { v: d.df, cls: 'calc', d: 4, formula: '1 / (1 + ' + S.discountRate + ')^t' }; }) },
             { label: 'Present value', type: 'sub', cells: det.map(function (d) { return { v: d.pv, cls: 'calc' }; }) }
@@ -631,9 +666,11 @@
         var b = r.result.bridge;
         var brows = [{ cells: ['Enterprise value (sum of PV)', { text: fmt(b.enterpriseValue), cls: 'num' }, { text: fmt(b.enterpriseValue), cls: 'num' }, ''], cls: 'sub' }];
         b.lines.forEach(function (l) { brows.push({ cls: l.inForecast ? 'off' : '', cells: [l.label, { text: fmt(l.amount), cls: 'num' }, { text: fmt(l.applied), cls: 'num' }, (l.inForecast ? 'Not deducted: already in the forecast. ' : '') + l.note] }); });
-        brows.push({ cls: 'sub', cells: ['Equity value', '', { text: fmt(b.equityValue), cls: 'num' }, ''] });
-        brows.push({ cells: ['Diluted shares (thousands)', '', { text: fmt(b.dilutedShares), cls: 'num' }, 'Q3 2026 diluted weighted average'] });
-        brows.push({ cls: 'sub', cells: ['Value per diluted share', '', { text: money(b.perShare), cls: 'num' }, ''] });
+        brows.push({ cls: 'sub', cells: ['Residual equity (can be negative)', '', { text: fmt(b.equityValue), cls: 'num' }, 'Enterprise value plus applied bridge items.'] });
+        brows.push({ cells: ['Common equity (limited liability)', '', { text: fmt(b.commonEquity), cls: 'num' }, 'Zero when the residual is negative. Option value is excluded.'] });
+        brows.push({ cells: ['Residual shortfall', '', { text: fmt(b.shortfall), cls: 'num' }, 'Shown only as a diagnostic. Not a share price.'] });
+        brows.push({ cells: ['Diluted shares (thousands)', '', { text: fmt(b.dilutedShares), cls: 'num' }, 'Q3 2026 diluted weighted average. No later share count was in the 14 Dec 2026 release used here.'] });
+        brows.push({ cls: 'sub', cells: ['Common equity per share', '', { text: money(b.commonPerShare), cls: 'num' }, 'Residual per share, if different, is ' + money(b.perShare) + '.'] });
         pane.appendChild(table(['Item', { label: 'Balance', cls: 'num' }, { label: 'Applied', cls: 'num' }, 'Treatment'], brows));
     }
 
@@ -667,18 +704,23 @@
     function sectionComps(pane) {
         pane.appendChild(el('h2', '', 'Comparable companies'));
         pane.appendChild(el('p', 'val-note', 'Peers are candidates until you confirm the listing and enter sourced figures with a date and currency. Only confirmed peers with inputs enter the medians. Enter figures in C$ millions (convert at the stated date).'));
+        var filedPeers = {};
+        (data.peerObservations || []).forEach(function (o) { filedPeers[o.name] = o; });
         var rows = T.PEERS.map(function (p) {
-            var d = st.peers[p.name] = st.peers[p.name] || { confirmed: false };
+            var seed = filedPeers[p.name] || {};
+            var d = st.peers[p.name];
+            if (!d) d = st.peers[p.name] = Object.assign({ confirmed: false }, seed);
+            else if (!d.touched) Object.keys(seed).forEach(function (k) { if (d[k] == null || d[k] === '') d[k] = seed[k]; });
             var conf = el('input');
             conf.type = 'checkbox';
             conf.checked = !!d.confirmed;
             conf.setAttribute('aria-label', 'Listing confirmed for ' + p.name);
-            conf.addEventListener('change', function () { d.confirmed = conf.checked; persist(); render(); });
+            conf.addEventListener('change', function () { d.confirmed = conf.checked; d.touched = true; persist(); render(); });
             function inp(k, w) {
                 var i = numInput(d[k], 'any');
                 i.style.width = w || '6rem';
                 i.setAttribute('aria-label', p.name + ' ' + k);
-                i.addEventListener('change', function () { var v = parseFloat(i.value); d[k] = isNum(v) ? v : null; persist(); render(); });
+                i.addEventListener('change', function () { var v = parseFloat(i.value); d[k] = isNum(v) ? v : null; d.touched = true; persist(); render(); });
                 return { node: i };
             }
             var date = textInput(d.date || '');
@@ -695,7 +737,11 @@
         var used = T.PEERS.filter(function (p) { var d = st.peers[p.name]; return d && d.confirmed && isNum(d.marketCap) && isNum(d.netDebt); });
         var metrics = [['evEbitda', 'EV/EBITDA', 'x'], ['priceFfo', 'P/FFO', 'x'], ['evPerFlowing', 'EV per flowing boe/d', 'C$M'], ['evPer2P', 'EV per 2P boe', 'C$'], ['fcfYield', 'FCF yield', '%'], ['netDebtEbitda', 'Net debt/EBITDA', 'x']];
         pane.appendChild(el('h3', '', 'Medians and implied Tenaz value'));
-        if (!used.length) { pane.appendChild(el('p', 'val-warn', 'No confirmed peer has inputs, so no median or implied value is shown. Nothing is estimated for missing peers.')); return; }
+        (data.peerObservations || []).forEach(function (o) {
+            if (o.missing) pane.appendChild(el('p', 'val-note', o.name + ' missing: ' + o.missing + '. ' + (o.source || '')));
+        });
+        pane.appendChild(el('p', 'val-note', 'Harbour Energy and Ithaca Energy stay candidates only. No dated CAD market cap, net debt and LTM earnings were verified for them in this pass, so they are not in the median. Production for Vermilion is 2026 guidance, not LTM, so EV/production is not an LTM multiple.'));
+        if (!used.length) { pane.appendChild(el('p', 'val-warn', 'No confirmed peer has a market cap and net debt, so no implied value is shown.')); return; }
         var mult = used.map(function (p) { var d = st.peers[p.name]; return F.peerMultiples({ marketCap: d.marketCap, netDebt: d.netDebt, ebitda: d.ebitda, ffo: d.ffo, productionBoed: d.productionBoed ? d.productionBoed / 1000 : null, reserves2PMboe: d.reserves2PMboe, fcf: d.fcf }); });
         var S = data.statements.data;
         var n25 = F.normalizePeriod(S.FY2025), n9 = F.normalizePeriod(S['9M2026']), n9p = F.normalizePeriod(S['9M2025']);
@@ -943,10 +989,22 @@
             '9M 2025 production differs from the sum of products by about 1 boe/d (rounding in the filing).',
             'Reserve NPVs are in thousands of euros; NAV converts at the NAV EUR/CAD input (default 1.61, the Q3 2026 average).'].forEach(function (s) { ul.appendChild(el('li', '', s)); });
         pane.appendChild(ul);
+        if (data.statementCoverage) {
+            pane.appendChild(el('h3', '', 'Statement coverage'));
+            pane.appendChild(el('p', 'val-note', data.statementCoverage.checkedAgainst));
+            var cov = el('ul');
+            data.statementCoverage.spotChecks.forEach(function (s) { cov.appendChild(el('li', '', 'Spot check: ' + s)); });
+            cov.appendChild(el('li', '', 'Reported: ' + data.statementCoverage.reported.join('; ') + '.'));
+            cov.appendChild(el('li', '', 'Derived: ' + data.statementCoverage.derived.join('; ') + '.'));
+            cov.appendChild(el('li', '', 'Unavailable: ' + data.statementCoverage.unavailable.join('; ') + '.'));
+            pane.appendChild(cov);
+        }
+        pane.appendChild(el('h3', '', 'Tax'));
+        pane.appendChild(el('p', 'val-note', 'Cash tax is Netherlands corporate tax at 25.8% (Belastingdienst 2026, profit above EUR 200,000) plus state profit share at 50% (Mijnbouwwet article 69), with a 10% cost uplift and a 40% capital uplift. The Article 69 credit makes the combined charge 50% of the SPS base, and CIT still applies to profit the uplift removes from that base. Q3 2026 current tax was entirely Netherlands and SPS was nil that quarter. Canada cash tax defaults to zero because pools are not in the source set. Abandonment after shutdown gets no tax refund: loss carry-back is not modelled. Capex is deducted in the year it is spent, which is simpler than tax depreciation.'));
         pane.appendChild(el('h3', '', 'Missing or unverified'));
         var ul2 = el('ul');
-        ['Current TNZ market price: not verified. The Alpha Vantage TSX listing is unconfirmed; enter a sourced observation.',
-            'TTF forward curve: not retrieved. The path is anchored to hedge strikes executed after Q3 2026 and the consultant deck.',
+        ['TNZ close: C$42.11 on 15 Dec 2026 from TMX Money, corroborated by two other quote pages. Not a direct exchange feed. Alpha Vantage TSX is still unverified.',
+            'TTF: a 15 Dec 2026 ICE Endex screen republished by Elexys is the "TTF forwards" scenario. It is not an exchange settlement file. The Base path remains the hedge-anchored hypothesis. Years after 2032 are extrapolation.',
             'Peer data: no peer figures are stored; listings must be confirmed before use.',
             'Year-end 2026 reserves: not yet published; the model uses the 2025 year-end report.',
             'Quarterly statements for Q4 2025 and Q1/Q2 2026 balance sheets: only the Q3 interim columns are stored.',
@@ -979,7 +1037,7 @@
         try { r = scenarioRun(st.active); } catch (e) { err = e.message; }
         var k = el('div', 'val-kpis');
         if (r) {
-            [['DCF / share', money(r.perShare)], ['EV', mm(r.ev)], ['Equity', mm(r.equity)], ['Last producing', r.result.forecast.lastProducingPeriod]].forEach(function (x) { var s = el('span', 'val-kpi', x[0]); s.appendChild(el('b', '', x[1])); k.appendChild(s); });
+            [['Common / share', money(r.commonPerShare)], ['EV', mm(r.ev)], ['Equity', mm(r.equity)], ['Last producing', r.result.forecast.lastProducingPeriod]].forEach(function (x) { var s = el('span', 'val-kpi', x[0]); s.appendChild(el('b', '', x[1])); k.appendChild(s); });
         }
         head.appendChild(k);
         var tools = el('details', 'k-menu k-menu-right');
@@ -1098,6 +1156,7 @@
         if (!host || !F || !T) return;
         fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (json) {
             data = json;
+            installForwardScenario(data.ttfForwards);
             base = T.buildDefaultInputs(data);
             cat = T.catalog(data);
             catByKey = {};
@@ -1105,6 +1164,7 @@
             keys = T.KEYS;
             st = load();
             render();
+            fetch('model/baseline-stage4.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (b) { if (b && st) { st.baseline = b; render(); } }).catch(function () {});
             loadQuote();
             loadCaseLinks();
         }).catch(function (e) {

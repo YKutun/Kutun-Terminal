@@ -216,9 +216,20 @@ class CliAndSafetyTests(unittest.TestCase):
             self.assertEqual(ca.main(["--as-of", "2026-02-30"]), 2)
 
     def test_module_does_not_import_collectors_or_providers(self):
+        # Read this module's own imports. sys.modules is process-wide and fails when an
+        # earlier test has already imported pandas.
+        import ast
+        with open(ca.__file__, encoding="utf-8") as fh:
+            tree = ast.parse(fh.read())
+        found = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                found.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                found.add(node.module.split(".")[0])
         for name in ("yfinance", "pandas", "commodity_tracker", "equity_engine", "macro_engine",
-                     "finance_tracker", "urllib.request"):
-            self.assertNotIn(name, sys.modules, name)
+                     "finance_tracker", "urllib"):
+            self.assertNotIn(name, found, name)
 
     def test_run_is_read_only_and_reproducible(self):
         with tempfile.TemporaryDirectory() as tmp:
