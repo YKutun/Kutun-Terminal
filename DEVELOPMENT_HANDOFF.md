@@ -1,3 +1,13 @@
+# Development handoff — 16 Dec 2026, later pass
+
+HEAD when this pass started was `c6ec3b5`, not `c2dfba6`. The decision screen was already committed. This pass is uncommitted. Nothing was pushed. Private holdings were not rewritten.
+
+Eligible Tenaz close is CAD 42.11 on 2026-12-15. Yahoo `TNZ.TO` raw and adjusted closes match: no dividend or split in the retrieved year. The 16 Dec bar was retrieved at 14:56 Toronto time, before the 16:00 close. It printed 44.05 earlier and 44.41 at 19:56 UTC. That bar is rejected. The 10-share result stays market value CAD 421.10, price P&L CAD -0.60, about -0.142281% before unknown fees. Entry CAD 42.17 is unchanged.
+
+WACC weights use the notes carrying amount, C$311.5 million, not company net debt. The undrawn facility, cash, and rig leases are outside that weight. No note price, so no yield. Weekly beta versus the S&P/TSX Composite is -0.34 with standard error 0.60 and R-squared 0.006. It is not used. The provisional WACC remains an assumed beta of 0.8 to 1.2. The saved 12% discount rate was not applied or changed.
+
+Harbour has an enterprise value of about USD 9.61 billion: 1,480,571,727 shares as of 11 Dec 2026 times 239.2 pence on 16 Dec, converted at Yahoo GBPUSD 1.2747, plus USD 5.1 billion net debt at 30 Sep. Derived LTM EBITDAX is 5.1 / 0.6 = USD 8.5 billion, and that multiple is not applied to Tenaz. Ithaca, Serica, and Kistos have bridges and explicit exclusions. Serica's 16 Dec placing raised the share count to 472,282,087 after the last price. Vermilion remains the only EV/FFO peer. `data/private/thesis.json` now holds the recalled Tenaz thesis, created 2026-12-16T20:01:00Z, journal empty, linked to holding `tnz-2026-12-14-me`.
+
 # Development handoff — 16 Dec 2026
 
 ## 1. Objective and workflows

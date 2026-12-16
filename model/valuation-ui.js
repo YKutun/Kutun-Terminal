@@ -422,14 +422,16 @@
         pane.appendChild(el('p', 'val-note', 'NAV and DCF both use booked volumes, on different dates, price decks, and discount rates. A blend is a judgment about method error. It is not a sum of two independent assets, and it is not a scenario probability. An empty method weight is missing, not zero, and is not redistributed.'));
         if (W && price) {
             var equityM = price.value * cur.inputs.scalars.dilutedShares / 1000;
-            var debtM = data.debt.netDebtQ3.value / 1000;
+            var debtM = data.debt.notes.carrying / 1000;
             var est = W.estimate({ equityValue: equityM, debtValue: debtM });
             var cmp = W.compareToProposal(est);
             pane.appendChild(el('h3', '', est.label));
             pane.appendChild(el('p', 'val-note', est.formulas.costOfEquity + '. ' + est.formulas.wacc + '. Cash-flow currency ' + est.currency + '. Valuation date ' + est.valuationDate + '.'));
-            pane.appendChild(el('p', '', 'Risk-free ' + pct(est.inputs.riskFree) + ' (' + W.FILED.riskFree.date + ', ' + W.FILED.riskFree.label + '). Equity risk premium ' + pct(est.inputs.erp) + ' (' + W.FILED.erp.date + '). Coupon used as the debt proxy ' + pct(est.inputs.costOfDebt) + '. Tax shield in the base row ' + pct(est.inputs.taxShield) + '. Equity value C$' + fmt(equityM, 1) + 'M at the observed price. Net debt C$' + fmt(debtM, 1) + 'M at 30 Sep 2026.'));
+            pane.appendChild(el('p', '', 'Risk-free ' + pct(est.inputs.riskFree) + ' (' + W.FILED.riskFree.date + ', ' + W.FILED.riskFree.label + '). Equity risk premium ' + pct(est.inputs.erp) + ' (' + W.FILED.erp.date + '). Debt in the weight is the notes carrying amount, C$' + fmt(debtM, 1) + 'M, not company net debt of C$' + fmt(data.debt.netDebtQ3.value / 1000, 1) + 'M. The facility is undrawn. Cash stays in the equity bridge and is not subtracted here. Leases (rig and barge, about C$' + fmt((data.debt.leases.current + data.debt.leases.nonCurrent) / 1000, 1) + 'M) are excluded from this weight because those payments are a financing item beside capex; adding them here and in the cash flows would count them twice. Coupon ' + pct(est.inputs.costOfDebt) + ' is not a yield: the notes have no current price, so yield to the 14 Nov 2029 maturity is not calculated. Tax shield in the base row is ' + pct(est.inputs.taxShield) + '. Netherlands CIT and state profit share are not the same shield.'));
             if (est.waccRange) pane.appendChild(el('p', '', 'Provisional cost of equity ' + pct(est.costOfEquityRange[0]) + ' to ' + pct(est.costOfEquityRange[1]) + '. Provisional WACC ' + pct(est.waccRange[0]) + ' to ' + pct(est.waccRange[1]) + '. ' + cmp.note));
             est.gaps.forEach(function (g) { pane.appendChild(el('p', 'val-note', g)); });
+            if (st.marketDoc && st.marketDoc.beta) pane.appendChild(el('p', 'val-note', 'Regression versus the S&P/TSX Composite on completed sessions: weekly beta ' + st.marketDoc.beta.weekly.beta + ' (standard error ' + st.marketDoc.beta.weekly.standardError + ', R-squared ' + st.marketDoc.beta.weekly.rSquared + ', n=' + st.marketDoc.beta.weekly.n + '). Daily beta ' + st.marketDoc.beta.daily.beta + ' (standard error ' + st.marketDoc.beta.daily.standardError + '). ' + st.marketDoc.beta.note));
+            if (st.selectedQuote && st.selectedQuote.rejectedIncomplete) pane.appendChild(el('p', 'val-note', 'Rejected incomplete bar: ' + st.selectedQuote.rejectedIncomplete.date + ' raw close ' + st.selectedQuote.rejectedIncomplete.rawClose + '. ' + st.selectedQuote.rejectedIncomplete.reason));
             var sensRows = [0.095, 0.10, 0.102, 0.12].map(function (rate) {
                 var run = scenarioRun(st.active, [{ type: 'set', path: 'scalars.discountRate', value: rate }]);
                 return { cells: [pct(rate), money(run.commonPerShare), money(run.perShare)] };
@@ -502,7 +504,7 @@
             if (!ev || !ev.isTrusted || !C) return;
             var wtxt = '';
             if (W && price) {
-                var est2 = W.estimate({ equityValue: price.value * cur.inputs.scalars.dilutedShares / 1000, debtValue: data.debt.netDebtQ3.value / 1000 });
+                var est2 = W.estimate({ equityValue: price.value * cur.inputs.scalars.dilutedShares / 1000, debtValue: data.debt.notes.carrying / 1000 });
                 wtxt = est2.label + '. ' + (est2.waccRange ? (pct(est2.waccRange[0]) + ' to ' + pct(est2.waccRange[1])) : 'no range') + '. ' + est2.gaps.join(' ');
             }
             var peerTxt = (data.peerObservations || []).map(function (o) {
@@ -657,6 +659,7 @@
     }
     function currentPrice() {
         if (st.price && isNum(st.price.value)) return st.price;
+        if (st.selectedQuote && st.selectedQuote.ok && isNum(st.selectedQuote.value)) return st.selectedQuote;
         var filed = filedPrice();
         if (filed) return filed;
         if (st.cachedQuote) return st.cachedQuote;
@@ -924,6 +927,21 @@
 
     function sectionComps(pane) {
         pane.appendChild(el('h2', '', 'Comparable companies'));
+        if (st.peerDoc && root.KutunPeers) {
+            var sets = root.KutunPeers.subsets(st.peerDoc);
+            pane.appendChild(el('p', '', sets.ffo.metric + ': ' + sets.ffo.count + ' eligible. Median ' + (sets.ffo.median == null ? 'n/a' : fmt(sets.ffo.median, 2) + 'x ' + sets.ffo.currency) + '. ' + sets.ffo.excluded));
+            pane.appendChild(el('p', '', sets.ebitdax.metric + ': ' + sets.ebitdax.count + ' eligible. Median ' + (sets.ebitdax.median == null ? 'n/a' : fmt(sets.ebitdax.median, 2) + 'x ' + sets.ebitdax.currency) + '. ' + sets.ebitdax.excluded));
+            (st.peerDoc.companies || []).forEach(function (c) {
+                var box = el('details');
+                box.appendChild(el('summary', '', c.name + ' · ' + c.listing + (c.confirmed ? '' : ' · not in an eligible median')));
+                box.appendChild(el('p', '', c.exposure || ''));
+                box.appendChild(el('p', '', c.versusTenaz || ''));
+                (c.eligible || []).forEach(function (s) { box.appendChild(el('p', '', 'Eligible: ' + s)); });
+                (c.excluded || []).forEach(function (s) { box.appendChild(el('p', 'val-note', 'Excluded: ' + s)); });
+                pane.appendChild(box);
+            });
+            pane.appendChild(el('p', 'val-note', 'EV per reserve barrel and EV per flowing barrel are not stand-alone values. A low ratio can be undeveloped barrels, tax, decline, or a liability. Listing country is not the eligibility test.'));
+        }
         pane.appendChild(el('p', 'val-note', 'Peers are candidates until you confirm the listing and enter sourced figures with a date and currency. Only confirmed peers with inputs enter the medians. Enter figures in C$ millions (convert at the stated date).'));
         var filedPeers = {};
         (data.peerObservations || []).forEach(function (o) { filedPeers[o.name] = o; });
@@ -1393,6 +1411,17 @@
             fetch('model/baseline-stage4.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (b) { if (b && st) { st.baseline = b; render(); } }).catch(function () {});
             fetch('model/baseline-audit.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (b) { if (b && st) { st.auditBaseline = b; render(); } }).catch(function () {});
             fetch('data/private/holdings.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (h) { if (h && st) { st.holdingFile = h; render(); } }).catch(function () {});
+            Promise.all([
+                fetch('model/tnz-market.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }),
+                fetch('model/peer-bridges.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; })
+            ]).then(function (pair) {
+                if (!st) return;
+                st.marketDoc = pair[0];
+                st.peerDoc = pair[1];
+                var filed = data && data.market && data.market.price;
+                st.selectedQuote = root.KutunQuote ? root.KutunQuote.select(pair[0], filed, new Date().toISOString().slice(0, 10)) : null;
+                render();
+            });
             loadQuote();
             loadCaseLinks();
         }).catch(function (e) {

@@ -384,13 +384,18 @@
         }
 
         function marketObservation() {
-            return fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) {
-                return res.ok ? res.json() : null;
-            }).then(function (data) {
+            function filed(data) {
                 var p = data && data.market && data.market.price;
-                if (!p || typeof p.value !== 'number') return {};
-                return { 'tsx:TNZ': { value: p.value, date: p.date, source: p.source, currency: p.currency, live: false } };
-            }).catch(function () { return {}; });
+                return p && typeof p.value === 'number' ? p : null;
+            }
+            return Promise.all([
+                fetch('model/tnz-market.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }),
+                fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; })
+            ]).then(function (pair) {
+                var chosen = root.KutunQuote ? root.KutunQuote.select(pair[0], filed(pair[1]), new Date().toISOString().slice(0, 10)) : null;
+                if (!chosen || !chosen.ok) return {};
+                return { 'tsx:TNZ': { value: chosen.value, date: chosen.date, source: chosen.source, currency: chosen.currency, live: false, status: chosen.status } };
+            });
         }
 
         function el(tag, cls, text) {

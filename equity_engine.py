@@ -209,9 +209,14 @@ def fetch_ticker(symbol: str) -> tuple[bool, dict | None, list[str]]:
             "trailingPE":           sanitise_scalar(get_stat('trailingPE')),
             "fiftyTwoWeekHigh":     sanitise_scalar(get_stat('fiftyTwoWeekHigh')),
             "fiftyTwoWeekLow":      sanitise_scalar(get_stat('fiftyTwoWeekLow')),
+            "currency":             get_stat('currency'),
+            "exchange":             get_stat('exchange'),
+            "timezone":             get_stat('exchangeTimezoneName'),
+            "priceBasis":           "raw close; auto_adjust false",
+            "providerSymbol":       symbol,
         }
 
-        history = ticker.history(period="1y")
+        history = ticker.history(period="1y", auto_adjust=False)
         historical_prices = {}
         if history is not None and not history.empty:
             for date, row in history.iterrows():

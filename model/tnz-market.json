@@ -1,0 +1,80 @@
+{
+  "schema": "kutun_market_observation_v1",
+  "instrument": "tsx:TNZ",
+  "providerSymbol": "TNZ.TO",
+  "provider": "yfinance",
+  "currency": "CAD",
+  "exchange": "Toronto Stock Exchange",
+  "exchangeCode": "TOR",
+  "timezone": "America/Toronto",
+  "sessionCloseLocal": "16:00",
+  "retrievedAt": "2026-12-16T19:56:25Z",
+  "pricePrecision": "daily bar, date only, not a timestamped print",
+  "adjustment": {
+    "rawField": "Close with auto_adjust false",
+    "adjustedField": "Close with auto_adjust true",
+    "dividendsInRetrievedYear": [],
+    "splitsInRetrievedYear": [],
+    "rawEqualsAdjusted": true,
+    "note": "No dividend or split was returned in the one-year window, so the raw close and the adjusted close are the same number. That is an observation about this window, not a claim about older history outside it."
+  },
+  "incomplete": {
+    "date": "2026-12-16",
+    "rawClose": 44.41,
+    "reason": "Retrieved at 2026-12-16T19:56:25Z, which is 14:56 in America/Toronto, before the 16:00 close. The bar is not a completed session. An earlier retrieval the same day printed 44.05; this retrieval printed 44.41. The move is why an incomplete bar is not eligible."
+  },
+  "beta": {
+    "benchmark": "^GSPTSE",
+    "benchmarkName": "S&P/TSX Composite",
+    "sample": "completed sessions from 2025-12-16 through 2026-12-15",
+    "weekly": {
+      "n": 52,
+      "beta": -0.338,
+      "standardError": 0.597,
+      "rSquared": 0.006,
+      "window": "2025-12-24 to 2026-12-15"
+    },
+    "daily": {
+      "n": 250,
+      "beta": 0.136,
+      "standardError": 0.249,
+      "rSquared": 0.001
+    },
+    "usable": false,
+    "note": "The standard error is larger than the slope and R-squared is about zero. One year of returns, after the Netherlands transaction changed the asset mix, does not identify a beta. The regression is disclosed and is not used in the WACC range."
+  },
+  "sessions": [
+    {
+      "date": "2026-12-11",
+      "rawClose": 42.45,
+      "adjustedClose": 42.45,
+      "complete": true
+    },
+    {
+      "date": "2026-12-14",
+      "rawClose": 42.28,
+      "adjustedClose": 42.28,
+      "complete": true
+    },
+    {
+      "date": "2026-12-15",
+      "rawClose": 42.11,
+      "adjustedClose": 42.11,
+      "complete": true
+    },
+    {
+      "date": "2026-12-16",
+      "rawClose": 44.41,
+      "adjustedClose": 44.41,
+      "complete": false
+    }
+  ],
+  "sharesVendor": 33062000,
+  "filedFallback": {
+    "value": 42.11,
+    "date": "2026-12-15",
+    "currency": "CAD",
+    "source": "TMX Money close (QuoteMedia), corroborated on stockanalysis.com and ldmicro.com",
+    "url": "https://money.tmx.com/en/quote/TNZ"
+  }
+}
