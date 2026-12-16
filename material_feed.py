@@ -369,6 +369,20 @@ def serve(port: int) -> None:
                 threading.Thread(target=work, daemon=True).start()
                 self._json(202, {"ok": True, "started": mode})
                 return
+            if path == "/import-private-holdings":
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 200000:
+                    self._json(400, {"ok": False, "error": "holdings body is empty or too large"})
+                    return
+                try:
+                    doc = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._json(400, {"ok": False, "error": "holdings body is not JSON"})
+                    return
+                import holdings_file
+                result = holdings_file.write_if_empty(holdings_file.RELATIVE, doc)
+                self._json(200 if result["ok"] else 409, result)
+                return
             self.send_error(404, "unknown refresh")
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)

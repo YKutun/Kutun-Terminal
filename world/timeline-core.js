@@ -144,7 +144,7 @@
         lines.push('Analogues are descriptive. They are not a forecast.');
         (opts.analogues || []).forEach(function (a) { lines.push('- ' + a); });
         lines.push('');
-        lines.push('Contradictions and missing data: ' + (opts.missing || 'See the event cards.'));
+            lines.push('Contradictions and missing data: ' + (opts.missing || 'See the event cards. Private holdings are omitted unless a private export is chosen.'));
         if (opts.includePrivate) {
             lines.push('');
             lines.push('Private notes were included by an explicit choice.');

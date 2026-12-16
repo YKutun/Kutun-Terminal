@@ -247,6 +247,120 @@
         return (x * 100).toFixed(6) + '%';
     }
 
+    var PRIVATE_URL = 'data/private/holdings.json';
+    var FILE_SCHEMA = 'kutun_holdings_v1';
+
+    function validDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
+        var parts = value.split('-');
+        var dt = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));
+        return dt.getUTCFullYear() === +parts[0] && dt.getUTCMonth() === +parts[1] - 1 && dt.getUTCDate() === +parts[2];
+    }
+
+    function validatePrivate(doc) {
+        var errors = [];
+        if (!doc || doc.schema !== FILE_SCHEMA) return { ok: false, errors: ['missing or unknown schema'], rows: [] };
+        if (!Array.isArray(doc.holdings)) return { ok: false, errors: ['holdings must be a list'], rows: [] };
+        var seen = {};
+        var rows = [];
+        doc.holdings.forEach(function (row, i) {
+            var where = 'holdings[' + i + ']';
+            var bad = false;
+            if (!row || typeof row.id !== 'string' || !row.id.trim()) { errors.push(where + ' id is required'); bad = true; }
+            else if (seen[row.id]) { errors.push('duplicate transaction id ' + row.id); bad = true; }
+            else seen[row.id] = true;
+            ['owner', 'company', 'ticker', 'exchange', 'source'].forEach(function (k) {
+                if (typeof row[k] !== 'string' || !row[k].trim()) { errors.push(where + ' ' + k + ' is required'); bad = true; }
+            });
+            if (!isNum(row.quantity) || row.quantity <= 0) { errors.push(where + ' quantity must be positive'); bad = true; }
+            if (!validDate(row.purchase_date)) { errors.push(where + ' purchase_date is invalid'); bad = true; }
+            if (!isNum(row.entry_price)) { errors.push(where + ' entry_price must be a number'); bad = true; }
+            if (typeof row.currency !== 'string' || !/^[A-Z]{3}$/.test(row.currency)) { errors.push(where + ' currency is invalid'); bad = true; }
+            if (row.fees != null && !isNum(row.fees)) { errors.push(where + ' fees must be a number or null'); bad = true; }
+            if (row.side && row.side !== 'buy' && row.side !== 'sell') { errors.push(where + ' side must be buy or sell'); bad = true; }
+            if (!bad) rows.push(row);
+        });
+        return { ok: errors.length === 0, errors: errors, rows: rows };
+    }
+
+    function costBeforeFees(quantity, entry) {
+        return Math.round((quantity * entry + 1e-9) * 100) / 100;
+    }
+
+    function fileToLots(rows) {
+        return rows.map(function (row) {
+            var sell = row.side === 'sell';
+            var qty = sell ? -row.quantity : row.quantity;
+            return {
+                id: row.id,
+                instrumentId: String(row.exchange).toLowerCase() + ':' + row.ticker,
+                name: row.company,
+                ticker: row.ticker,
+                listing: row.exchange,
+                currency: row.currency,
+                ownerId: row.owner,
+                account: row.account || '',
+                enteredBy: '',
+                purchaseDate: row.purchase_date,
+                quantity: qty,
+                executionPrice: row.entry_price,
+                consideration: sell ? 0 : costBeforeFees(row.quantity, row.entry_price),
+                fees: row.fees,
+                feesNote: row.fees == null ? 'Unknown. Not assumed to be zero.' : '',
+                source: row.source,
+                thesisId: row.exchange === 'TSX' && row.ticker === 'TNZ' ? 'personal-tenaz-2026-12-16' : '',
+                valuationModel: row.ticker === 'TNZ' ? 'tenaz' : ''
+            };
+        });
+    }
+
+    function legacyToPrivate(book) {
+        var holdings = [];
+        var seen = {};
+        (book.lots || book.positions || []).forEach(function (lot) {
+            if (!lot || !lot.id || seen[lot.id]) return;
+            seen[lot.id] = true;
+            holdings.push({
+                id: lot.id,
+                owner: lot.ownerId === 'me' || !lot.ownerId ? 'Me' : lot.ownerId,
+                account: lot.account || 'Personal',
+                company: lot.name,
+                ticker: lot.ticker,
+                exchange: lot.listing,
+                quantity: lot.quantity,
+                purchase_date: lot.purchaseDate,
+                entry_price: lot.executionPrice,
+                currency: lot.currency,
+                fees: lot.fees == null ? null : lot.fees,
+                source: lot.source || 'user-reported'
+            });
+        });
+        return { schema: FILE_SCHEMA, holdings: holdings };
+    }
+
+    function mergeImport(fileDoc, legacyBook) {
+        var current = fileDoc && Array.isArray(fileDoc.holdings) ? fileDoc.holdings : [];
+        if (current.length) return { ok: false, error: 'The private file already has holdings. Nothing was imported.', doc: fileDoc };
+        var doc = legacyToPrivate(legacyBook);
+        var check = validatePrivate(doc);
+        if (!check.ok) return { ok: false, error: check.errors[0], doc: doc };
+        return { ok: true, doc: { schema: FILE_SCHEMA, holdings: check.rows }, added: check.rows.length };
+    }
+
+    function publicExport(text, includePrivate) {
+        if (!includePrivate) return 'Private holdings are omitted.';
+        return text || '';
+    }
+
+    function quoteStatus(market, today) {
+        if (!market || !isNum(market.value)) return 'unavailable';
+        if (!market.date) return 'undated';
+        var age = (Date.parse(today + 'T00:00:00Z') - Date.parse(market.date + 'T00:00:00Z')) / 86400000;
+        if (!isFinite(age)) return 'undated';
+        if (age > 7) return 'stale';
+        return 'dated observation, not a live quote';
+    }
+
     function mount(doc) {
         var host = doc.getElementById('portfolio-root');
         if (!host) return;
@@ -254,6 +368,20 @@
         var status = '';
         var ownerFilter = 'all';
         var openKey = '';
+        var privateFile = { missing: true, doc: null, errors: [] };
+
+        function loadPrivate() {
+            return fetch(PRIVATE_URL, { cache: 'no-store' }).then(function (res) {
+                if (res.status === 404) return { missing: true, doc: null, errors: [] };
+                if (!res.ok) return { missing: false, doc: null, errors: ['private holdings file could not be read (' + res.status + ')'] };
+                return res.json().then(function (doc) {
+                    var v = validatePrivate(doc);
+                    return { missing: false, doc: doc, errors: v.errors, rows: v.rows };
+                });
+            }).catch(function () {
+                return { missing: false, doc: null, errors: ['private holdings file could not be read'] };
+            });
+        }
 
         function marketObservation() {
             return fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) {
@@ -273,14 +401,19 @@
         }
 
         function paint(markets) {
-            var loaded = readBook(storage);
-            if (loaded.ok && loaded.migrated) writeBook(storage, loaded.book);
+            var browserBook = readBook(storage);
+            var checked = privateFile.doc ? validatePrivate(privateFile.doc) : { ok: !privateFile.errors.length, errors: privateFile.errors || [], rows: [] };
+            var lotsAll = fileToLots(checked.rows || []);
+            var book = { owners: [], lots: lotsAll, watchlist: browserBook.ok ? browserBook.book.watchlist : [] };
+            var seenOwners = {};
+            lotsAll.forEach(function (lot) {
+                if (!seenOwners[lot.ownerId]) { seenOwners[lot.ownerId] = true; book.owners.push({ id: lot.ownerId, name: lot.ownerId }); }
+            });
             while (host.firstChild) host.removeChild(host.firstChild);
             host.appendChild(el('h2', '', 'Holdings'));
-            host.appendChild(el('p', 'thesis-note', 'Positions stay in this browser only, localStorage key ' + STORE + ' for this exact address. They are not in the project files. Another browser or a cleared site store will not have them. Owner is whose capital it is. Entered by is only who typed the row. This is not a brokerage connection and not a pooled fund.'));
-            if (!loaded.ok) host.appendChild(el('p', 'thesis-bad', loaded.error + ' Nothing was overwritten.'));
+            host.appendChild(el('p', 'thesis-note', 'Holdings are read from data/private/holdings.json in this project folder. To add a trade, add one transaction to that file or ask Cursor to update it. Do not edit the calculated market value. OneDrive or a manual copy moves the file to another computer. GitHub does not carry it. Owner is whose capital it is. This is not a brokerage connection.'));
             if (status) host.appendChild(el('p', 'thesis-ok', status));
-            var book = loaded.ok ? loaded.book : emptyBook();
+            (checked.errors || []).forEach(function (err) { host.appendChild(el('p', 'thesis-bad', err)); });
 
             var actions = el('div', 'thesis-actions');
             function button(label, primary, fn) {
@@ -290,15 +423,21 @@
                 actions.appendChild(b);
                 return b;
             }
-            button('Add my reported Tenaz position', true, function () {
-                var again = readBook(storage);
-                if (!again.ok) { status = again.error; paint(markets); return; }
-                var step = addLot(again.book, reportedTenazLot());
-                if (step.error) { status = step.error; paint(markets); return; }
-                var written = writeBook(storage, step.book);
-                status = !written.ok ? written.error : (step.added ? 'Saved in this browser under owner Me. Fees are still unknown.' : 'That lot is already stored. It was not duplicated.');
-                paint(markets);
-            });
+            button('Reload private holdings', true, function () { reload(); });
+            var fileEmpty = !lotsAll.length;
+            var legacy = browserBook.ok ? browserBook.book : emptyBook();
+            if (fileEmpty && legacy.lots && legacy.lots.length) {
+                button('Import browser holdings into private file', false, function () {
+                    var proposal = mergeImport(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, legacy);
+                    if (!proposal.ok) { status = proposal.error; paint(markets); return; }
+                    fetch('/import-private-holdings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(proposal.doc) }).then(function (res) {
+                        return res.json().then(function (body) { return { code: res.status, body: body }; });
+                    }).then(function (res) {
+                        status = res.body && res.body.ok ? ('Imported ' + res.body.count + ' transaction(s) into data/private/holdings.json. The file is now the source.') : ((res.body && res.body.error) || 'Import did not write the file.');
+                        reload();
+                    }).catch(function () { status = 'Import failed. The private file was not changed.'; paint(markets); });
+                });
+            }
             button('Save personal Tenaz thesis', false, function () {
                 if (!root.KutunThesis || !root.KutunThesis.savePersonalTenaz) { status = 'Thesis storage is not available.'; paint(markets); return; }
                 var saved = root.KutunThesis.savePersonalTenaz(storage, new Date().toISOString());
@@ -306,6 +445,7 @@
                 paint(markets);
             });
             host.appendChild(actions);
+            if (privateFile.missing && !lotsAll.length) host.appendChild(el('p', '', 'No private holdings file was found. Add data/private/holdings.json, then press Reload private holdings. See README_private_data.md.'));
 
             var filter = el('label', 'thesis-note', 'Owner ');
             var select = doc.createElement('select');
@@ -328,7 +468,7 @@
 
             var lots = book.lots.filter(function (lot) { return ownerFilter === 'all' || lot.ownerId === ownerFilter; });
             var rows = aggregate(lots, function (lot) { return markets[lot.instrumentId] || null; });
-            if (!rows.length) host.appendChild(el('p', '', 'No holding is stored for this filter. The reported Tenaz purchase is not saved until you use the button above.'));
+            if (!rows.length && !privateFile.missing) host.appendChild(el('p', '', 'No holding is stored for this filter. To add a trade, add one transaction to data/private/holdings.json. Do not edit the calculated market value.'));
             rows.forEach(function (row) {
                 var owner = book.owners.filter(function (o) { return o.id === row.ownerId; })[0];
                 host.appendChild(el('p', '', (owner ? owner.name : row.ownerId) + ' · ' + row.listing + ':' + row.ticker + ' · ' + row.quantity + ' shares · entry ' + money(row.entry, row.currency) + ' · market ' + (row.marketPrice == null ? 'unavailable' : money(row.marketPrice, row.currency) + ' on ' + row.marketDate) + ' · price change ' + (row.pnl == null ? 'unavailable' : money(row.pnl, row.currency) + ' (' + pct(row.priceChange) + ')') + ' before fees.'));
@@ -373,7 +513,8 @@
                 });
                 table.appendChild(tr);
                 var note = doc.createElement('tr');
-                var noteCell = el('td', 'thesis-note', (row.marketSource || 'No quote source') + (markets[row.instrumentId] && markets[row.instrumentId].live === false ? '. Dated observation, not a live quote. Price change is before fees and is not a total return.' : ''));
+                var freshness = quoteStatus(markets[row.instrumentId], new Date().toISOString().slice(0, 10));
+                var noteCell = el('td', 'thesis-note', (row.marketSource || 'No quote source') + '. Currency ' + row.currency + '. Quote status: ' + freshness + '. Price change is before fees and is not a total return. Intrinsic value is not used as the price.');
                 noteCell.colSpan = 13;
                 note.appendChild(noteCell);
                 table.appendChild(note);
@@ -398,59 +539,21 @@
             host.appendChild(el('p', 'thesis-note', 'Combined view keeps each owner on their own rows. Two owners are not merged into one position. Allocation is not shown: there is no known portfolio denominator.'));
 
             var more = doc.createElement('details');
-            more.appendChild(el('summary', '', 'Backup, owners, and market-data refresh'));
-            var ownerName = doc.createElement('input');
-            ownerName.className = 'thesis-field';
-            ownerName.placeholder = 'Additional owner';
-            ownerName.setAttribute('aria-label', 'Additional owner');
-            var addO = el('button', 'thesis-btn', 'Add owner');
-            addO.type = 'button';
-            addO.addEventListener('click', function () {
-                var again = readBook(storage);
-                if (!again.ok) { status = again.error; paint(markets); return; }
-                var step = addOwner(again.book, ownerName.value);
-                var written = step.added ? writeBook(storage, step.book) : { ok: true };
-                status = step.error || (!step.added ? 'That owner already exists.' : (written.ok ? 'Owner added in this browser.' : written.error));
-                paint(markets);
-            });
-            more.appendChild(ownerName);
-            more.appendChild(addO);
-            var exp = el('button', 'thesis-btn', 'Download holdings backup');
+            more.appendChild(el('summary', '', 'Private backup and market-data refresh'));
+            var exp = el('button', 'thesis-btn', 'Download private holdings backup');
             exp.type = 'button';
             exp.setAttribute('data-explicit-download', 'holdings');
             exp.addEventListener('click', function (event) {
                 if (!event.isTrusted) return;
-                var raw = storage.getItem(STORE) || JSON.stringify(emptyBook());
+                var raw = JSON.stringify(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, null, 2);
                 var blob = new Blob([raw], { type: 'application/json' });
                 var a = doc.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'kutun-holdings.json';
+                a.download = 'holdings-private-backup.json';
                 a.click();
                 URL.revokeObjectURL(a.href);
             });
             more.appendChild(exp);
-            var file = doc.createElement('input');
-            file.type = 'file';
-            file.accept = 'application/json,.json';
-            file.setAttribute('aria-label', 'Restore holdings backup');
-            file.addEventListener('change', function () {
-                var f = file.files && file.files[0];
-                file.value = '';
-                if (!f) return;
-                var reader = new FileReader();
-                reader.onload = function () {
-                    try {
-                        var docu = JSON.parse(String(reader.result || ''));
-                        var v = validateBook(docu);
-                        if (!v.ok) { status = 'Restore rejected. ' + v.errors[0]; paint(markets); return; }
-                        var written = writeBook(storage, v.book);
-                        status = written.ok ? 'Holdings backup restored in this browser.' : written.error;
-                    } catch (e) { status = 'That file is not readable JSON. Nothing was changed.'; }
-                    paint(markets);
-                };
-                reader.readAsText(f);
-            });
-            more.appendChild(file);
             var refreshNote = el('p', 'thesis-note', '');
             more.appendChild(refreshNote);
             function refresh(mode) {
@@ -511,7 +614,13 @@
             host.appendChild(row);
         }
 
-        marketObservation().then(function (markets) { paint(markets); });
+        function reload() {
+            Promise.all([marketObservation(), loadPrivate()]).then(function (pair) {
+                privateFile = pair[1];
+                paint(pair[0]);
+            });
+        }
+        reload();
     }
 
     if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', function () { mount(document); });
@@ -521,6 +630,8 @@
         emptyBook: emptyBook, reportedTenazLot: reportedTenazLot, reportedTenazPosition: reportedTenazLot,
         migrate: migrate, validateBook: validateBook, readBook: readBook, writeBook: writeBook,
         addLot: addLot, addPosition: addLot, addOwner: addOwner, addWatch: addWatch,
-        priceChange: priceChange, markLot: markLot, mark: markLot, aggregate: aggregate, mount: mount
+        priceChange: priceChange, markLot: markLot, mark: markLot, aggregate: aggregate, mount: mount,
+        validatePrivate: validatePrivate, fileToLots: fileToLots, legacyToPrivate: legacyToPrivate,
+        mergeImport: mergeImport, publicExport: publicExport, costBeforeFees: costBeforeFees, quoteStatus: quoteStatus
     };
 });

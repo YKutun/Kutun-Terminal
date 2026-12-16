@@ -184,7 +184,7 @@
             var packet = el(doc, 'button', 'thesis-btn', 'Copy research packet');
             packet.type = 'button';
             packet.addEventListener('click', function () {
-                var text = Core.researchPacket({ question: current.title, events: [current], analogues: ['See the analogue control. Descriptive only.'], missing: 'Market-consensus date is not established. Fees on the holding are unknown.', includePrivate: false });
+                var text = Core.researchPacket({ question: current.title, events: [current], analogues: ['See the analogue control. Descriptive only.'], includePrivate: false });
                 if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
                 detail.appendChild(el(doc, 'textarea', 'thesis-field', text));
             });
