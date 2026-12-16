@@ -804,6 +804,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
+    <link href="ui/design.css?v=s4b" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -1016,9 +1017,10 @@
     <!-- ════════════════════════════════════════
          TAB 4: VALUATION & CREDIT
     ════════════════════════════════════════ -->
-    <div id="valuation" class="tab-content ph-tab">
-        <h2>VALUATION &amp; CREDIT RISK</h2>
-        <div class="ph-box">[ AUTO-DCF ENGINE &amp; CREDIT RISK MODELS — IN DEVELOPMENT ]</div>
+    <div id="valuation" class="tab-content">
+        <div id="val-root" class="val-root">
+            <p class="thesis-note">Loading the valuation workspace…</p>
+        </div>
     </div>
 
     <!-- ════════════════════════════════════════
@@ -1079,25 +1081,56 @@
          TAB 8: RESEARCH / THESES
     ════════════════════════════════════════ -->
     <div id="research" class="tab-content">
+        <header class="rs-head">
+            <h1 class="rs-title">Research / Theses</h1>
+            <input id="thesis-search" class="thesis-field" type="search" placeholder="Search name, ticker or sector" aria-label="Search name, ticker or sector">
+            <select id="thesis-filter-status" class="k-select" aria-label="Status">
+                <option value="">All statuses</option>
+                <option value="draft">Draft</option>
+                <option value="monitoring">Monitoring</option>
+                <option value="invalidated">Invalidated</option>
+                <option value="archived">Archived</option>
+            </select>
+            <select id="thesis-filter-sector" class="k-select" aria-label="Sector"><option value="">All sectors</option></select>
+            <select id="thesis-filter-review" class="k-select" aria-label="Review date">
+                <option value="">Any review date</option>
+                <option value="overdue">Overdue or due today</option>
+                <option value="week">Due within 7 days</option>
+                <option value="unscheduled">Unscheduled</option>
+            </select>
+            <select id="thesis-sort" class="k-select" aria-label="Sort">
+                <option value="review">Sort: next review</option>
+                <option value="updated">Sort: last update</option>
+                <option value="name">Sort: name</option>
+                <option value="status">Sort: status</option>
+                <option value="evidence">Sort: new evidence</option>
+            </select>
+            <span class="rs-spacer"></span>
+            <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
+            <button type="button" class="thesis-btn" id="thesis-tenaz-example">Tenaz example (read-only)</button>
+            <details class="k-menu k-menu-right" id="thesis-more">
+                <summary class="thesis-btn">More</summary>
+                <div class="k-menu-body">
+                    <button type="button" class="thesis-btn" id="thesis-example">Blank sample preview</button>
+                    <button type="button" class="thesis-btn" id="thesis-backup">Backup / restore</button>
+                    <div id="thesis-backup-panel" hidden>
+                        <button type="button" class="thesis-btn" id="thesis-export" data-explicit-download="backup">Export JSON backup</button>
+                        <label class="thesis-label" for="thesis-import-file">Import backup</label>
+                        <input id="thesis-import-file" type="file" accept="application/json,.json">
+                        <div id="thesis-import-preview"></div>
+                    </div>
+                    <button type="button" class="thesis-btn" id="thesis-open-case">Open the AI infrastructure research case</button>
+                    <p class="thesis-note">That case is dated research in World Monitor. It is not a personal thesis.</p>
+                    <h3 class="thesis-label">Storage</h3>
+                    <p class="thesis-note" id="thesis-storage-note"></p>
+                    <h3 class="thesis-label">News feed diagnostics</h3>
+                    <div id="thesis-diagnostics"></div>
+                </div>
+            </details>
+        </header>
         <section id="review-desk" class="review-desk"></section>
         <div class="thesis-shell">
             <div class="thesis-pane" id="thesis-list-pane">
-                <div class="quad-header" style="margin:-10px -12px 8px;"><span>RESEARCH / THESES</span></div>
-                <p class="thesis-note" id="thesis-storage-note"></p>
-                <input id="thesis-search" class="thesis-field" type="search" placeholder="Search title or ticker" aria-label="Search title or ticker">
-                <div class="thesis-actions">
-                    <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
-                    <button type="button" class="thesis-btn" id="thesis-example">Sample preview</button>
-                    <button type="button" class="thesis-btn" id="thesis-backup">Backup / restore</button>
-                </div>
-                <div id="thesis-backup-panel" hidden>
-                    <button type="button" class="thesis-btn" id="thesis-export" data-explicit-download="backup">Export JSON backup</button>
-                    <label class="thesis-label" for="thesis-import-file">Import backup</label>
-                    <input id="thesis-import-file" type="file" accept="application/json,.json">
-                    <div id="thesis-import-preview"></div>
-                </div>
-                <button type="button" class="thesis-btn" id="thesis-open-case">Open the AI infrastructure research case</button>
-                <p class="thesis-note">That case is dated research in World Monitor. It is not a personal thesis.</p>
                 <div id="thesis-list"></div>
             </div>
             <div class="thesis-pane" id="thesis-editor">
@@ -1112,42 +1145,65 @@
     <div id="world" class="tab-content">
         <div class="world-shell">
             <header class="world-header">
-                <span class="world-title">KUTUN WORLD MONITOR</span>
+                <span class="world-title">World Monitor</span>
                 <span class="world-badge">Demo data — not current research</span>
-                <button type="button" class="world-btn" id="world-data-status">Data status</button>
-                <button type="button" class="world-btn" id="world-collapse-left">Hide list</button>
-                <button type="button" class="world-btn" id="world-collapse-right">Hide brief</button>
-                <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
-                <button type="button" class="world-btn" id="world-proj-flat">Flat map</button>
-                <button type="button" class="world-btn on" id="world-open-explorer">Open scenario explorer</button>
-                <button type="button" class="world-btn" id="world-export-case" data-explicit-download="markdown">Download Markdown</button>
-                <button type="button" class="world-btn" id="world-copy-llm">Copy for LLM</button>
-                <label class="world-note" for="world-include-private"><input type="checkbox" id="world-include-private"> Include private notes and decisions</label>
-                <p id="world-copy-status" class="world-note"></p>
-                <textarea id="world-copy-fallback" class="thesis-field" hidden></textarea>
-                <div class="world-filters">
-                    <label class="world-note"><input type="checkbox" id="layer-demand" checked> Demand</label>
-                    <label class="world-note"><input type="checkbox" id="layer-power" checked> Power</label>
-                    <label class="world-note"><input type="checkbox" id="layer-equipment" checked> Equipment</label>
-                    <label class="world-note"><input type="checkbox" id="layer-fuel" checked> Fuel</label>
+                <div class="k-seg" role="tablist" aria-label="World Monitor view">
+                    <button type="button" class="world-btn on" id="world-mode-geo" role="tab" aria-selected="true">Geographic view</button>
+                    <button type="button" class="world-btn" id="world-mode-impact" role="tab" aria-selected="false">Impact map</button>
                 </div>
+                <div class="k-seg geo-only" aria-label="Projection">
+                    <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
+                    <button type="button" class="world-btn" id="world-proj-flat">Flat map</button>
+                </div>
+                <button type="button" class="world-btn on geo-only" id="world-open-explorer">Scenario explorer</button>
+                <button type="button" class="world-btn geo-only" id="world-collapse-right">Hide inspector</button>
+                <details class="k-menu" id="world-more">
+                    <summary class="world-btn">More</summary>
+                    <div class="k-menu-body">
+                        <button type="button" class="world-btn" id="world-data-status">Data status</button>
+                        <button type="button" class="world-btn" id="world-collapse-left">Hide scenario list</button>
+                        <button type="button" class="world-btn" id="world-export-case" data-explicit-download="markdown">Download Markdown</button>
+                        <button type="button" class="world-btn" id="world-copy-llm">Copy for LLM</button>
+                        <label class="world-note" for="world-include-private"><input type="checkbox" id="world-include-private"> Include private notes and decisions</label>
+                        <fieldset class="world-filters">
+                            <legend class="world-note">Map layers</legend>
+                            <label class="world-note"><input type="checkbox" id="layer-demand" checked> Demand</label>
+                            <label class="world-note"><input type="checkbox" id="layer-power" checked> Power</label>
+                            <label class="world-note"><input type="checkbox" id="layer-equipment" checked> Equipment</label>
+                            <label class="world-note"><input type="checkbox" id="layer-fuel" checked> Fuel</label>
+                        </fieldset>
+                    </div>
+                </details>
+                <p id="world-copy-status" class="world-note" aria-live="polite"></p>
+                <textarea id="world-copy-fallback" class="thesis-field" hidden></textarea>
             </header>
             <div class="world-body">
                 <aside class="world-pane" id="world-list">
-                    <h2>SCENARIOS</h2>
+                    <h2>Scenarios</h2>
                     <p class="world-note">North America is the demonstration region. Other countries are not monitored. Grey does not mean safe.</p>
                     <div id="world-scenario-list"></div>
-                    <h2>LAYERS</h2>
+                    <h2>Layers</h2>
                     <div id="world-filter-empty"></div>
                 </aside>
                 <section class="world-stage" id="world-stage">
                     <div id="world-map"></div>
                     <div id="world-fallback"></div>
                     <p class="world-attrib" id="world-map-status">MapLibre GL JS 5.6.2 (BSD-3-Clause) from jsDelivr. Country shapes: Natural Earth 110m, public domain, stored locally. No basemap tiles. Markers are illustrative regions, not facilities.</p>
+                    <section class="world-pane" id="world-explorer"></section>
                 </section>
-                <aside class="world-pane" id="world-brief"></aside>
-                <section class="world-pane" id="world-case"></section>
-                <section class="world-pane" id="world-explorer"></section>
+                <section class="world-impact" id="world-impact" aria-label="Impact map" hidden></section>
+                <div class="world-insp-handle" id="world-insp-handle" role="separator" aria-orientation="vertical" aria-label="Resize inspector" tabindex="0"></div>
+                <aside class="world-pane world-inspector" id="world-inspector" aria-label="Inspector">
+                    <div class="world-insp-bar">
+                        <span class="world-insp-title">Inspector</span>
+                        <button type="button" class="world-btn" id="world-insp-expand" aria-pressed="false">Widen</button>
+                    </div>
+                    <div id="world-brief"></div>
+                    <details class="world-fold" id="world-case-fold">
+                        <summary>Full case analysis</summary>
+                        <section id="world-case"></section>
+                    </details>
+                </aside>
             </div>
         </div>
     </div>
@@ -1157,10 +1213,20 @@
 <!-- ── App Logic ── -->
 <script src="app.js?v=workspace"></script>
 <script src="material.js?v=review1"></script>
-<script src="thesis.js?v=quote3"></script>
+<script src="research/workspace-core.js?v=s4b"></script>
+<script src="thesis.js?v=s4b"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+<!-- Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0 (all MIT). Pinned. Impact Map only; a list fallback renders if they fail. -->
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
 <script src="world/model.js?v=workspace"></script>
 <script src="world/research.js?v=workspace"></script>
-<script src="world/monitor.js?v=review2"></script>
+<script src="world/monitor.js?v=s4b"></script>
+<script src="world/impact-graph.js?v=s4b"></script>
+<script src="world/impact-map.js?v=s4b"></script>
+<script src="model/fin-core.js?v=s4b"></script>
+<script src="model/tenaz-model.js?v=s4b"></script>
+<script src="model/valuation-ui.js?v=s4b"></script>
 </body>
 </html>

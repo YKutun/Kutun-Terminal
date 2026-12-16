@@ -286,7 +286,7 @@
         var watch = (view.scenario.nextSteps || []).slice(0, 2).join(' ');
         fact('What to watch', watch);
         brief.appendChild(facts);
-        brief.appendChild(el('p', 'world-note', 'The full analysis is in the wide panel below the map.'));
+        brief.appendChild(el('p', 'world-note', 'Open "Full case analysis" below for the mechanism, evidence and exposures, or switch to the Impact map.'));
         var detail = docRef.getElementById('world-case');
         if (detail) clear(detail);
         else detail = brief;

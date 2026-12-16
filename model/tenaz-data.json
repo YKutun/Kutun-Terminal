@@ -1,0 +1,442 @@
+{
+  "schema": 1,
+  "kind": "kutun-company-data",
+  "company": {
+    "id": "tnz",
+    "name": "Tenaz Energy Corp.",
+    "ticker": "TNZ",
+    "exchange": "Toronto Stock Exchange",
+    "reportingCurrency": "CAD",
+    "units": "C$ thousands unless a line states otherwise",
+    "boeRatio": 6,
+    "retrieved": "2026-12-15"
+  },
+  "sources": [
+    { "id": "ar2022", "title": "2022 Fourth Quarter Report (audited annual financial statements and MD&A)", "url": "https://tenaz-energy.squarespace.com/s/TNZ-2022-Q4-Report.pdf", "published": "2023-03", "period": "FY2022 with FY2021 comparatives", "currency": "CAD", "units": "$000", "ref": "Consolidated statements pp. 39-42; highlights p. 1; FFO reconciliation in Advisories" },
+    { "id": "ar2023", "title": "2023 Annual Report", "url": "https://tenaz-energy.squarespace.com/s/Annual-Report.pdf", "published": "2024-03", "period": "FY2023 with FY2022 comparatives", "currency": "CAD", "units": "$000", "ref": "Highlights table; FFO reconciliation in Advisories" },
+    { "id": "ar2024", "title": "2024 Annual Report", "url": "https://tenaz-energy.squarespace.com/s/Tenaz-Energy-Corp-2024-Annual-Report.pdf", "published": "2025-03-12", "period": "FY2024 with FY2023 comparatives", "currency": "CAD", "units": "$000", "ref": "Consolidated statements pp. 36-39 (PDF pages 37-40); highlights table" },
+    { "id": "ar2025", "title": "2025 Annual Report", "url": "https://www.tenazenergy.com/s/Tenaz-Energy-Corp-2025-Annual-Report-v3-2-za57.pdf", "published": "2026-03-11", "period": "FY2025 with FY2024 comparatives", "currency": "CAD", "units": "$000", "ref": "Consolidated statements pp. 42-45; highlights table; FFO reconciliation in Advisories" },
+    { "id": "q3-2026", "title": "2026 Third Quarter Report (unaudited interim statements and MD&A)", "url": "https://www.tenazenergy.com/s/Q3-2026-Report.pdf", "published": "2026-11-04", "period": "Three and nine months ended 2026-09-30", "currency": "CAD unless EUR or USD is stated", "units": "$000", "ref": "Highlights pp. 1-3; outlook and hedges p. 6; guidance p. 10; segment production p. 13; realized prices p. 14; costs pp. 14-16; derivatives pp. 18-20; net debt and debt pp. 22-24; statements pp. 33-36; FFO reconciliation p. 29" },
+    { "id": "aif2025", "title": "2025 Annual Information Form (reserves data, McDaniel report dated 2026-03-11, effective 2025-12-31)", "url": "https://www.tenazenergy.com/s/2025-AIF-Tenaz-Energy-Corp-p9gg.pdf", "published": "2026-03-11", "period": "Reserves effective 2025-12-31", "currency": "EUR (M€ = thousands of euros)", "units": "Mboe, MMcf, Mbbl, M€", "ref": "Summary of Oil and Gas Reserves and NPV tables (PDF pages 19-20); price forecasts (PDF page 21); Appendix A contingent resources" },
+    { "id": "pr-2026-12-14", "title": "Operational Update and Increased Credit Facility", "url": "https://www.tenazenergy.com/s/Operational-Update-and-Increased-Credit-Facility-December-14-2026.pdf", "published": "2026-12-14", "period": "Event", "currency": "EUR and CAD as stated", "units": "MMcf/d", "ref": "Pages 1-2" },
+    { "id": "may-2026-note", "title": "Personal research note, Tenaz Energy Corp. (TNZ.TSE), May 14, 2026", "url": "", "published": "2026-05-14", "period": "Historical reference only", "currency": "CAD", "units": "as stated in the note", "ref": "Single-page note held locally by the user; not a company filing" }
+  ],
+  "statements": {
+    "periods": [
+      { "key": "FY2021", "label": "FY2021", "end": "2021-12-31", "months": 12, "type": "annual", "sourceId": "ar2022", "note": "Comparative column of the 2022 annual statements. Pre-acquisition Canadian company; shares reflect the December 23, 2021 ten-for-one consolidation." },
+      { "key": "FY2022", "label": "FY2022", "end": "2022-12-31", "months": 12, "type": "annual", "sourceId": "ar2022", "note": "First Netherlands interests (non-operated) acquired in 2022." },
+      { "key": "FY2023", "label": "FY2023", "end": "2023-12-31", "months": 12, "type": "annual", "sourceId": "ar2024", "note": "Comparative column of the 2024 annual statements. Includes a $20.7 million gain on acquisition." },
+      { "key": "FY2024", "label": "FY2024", "end": "2024-12-31", "months": 12, "type": "annual", "sourceId": "ar2025", "note": "As presented in the 2025 annual statements. The 2024 report showed current decommissioning ($2,311) separately and accounts payable of $20,994; the 2025 report combines them as $23,305." },
+      { "key": "FY2025", "label": "FY2025", "end": "2025-12-31", "months": 12, "type": "annual", "sourceId": "ar2025", "note": "TEN acquired May 1, 2025 and GEMS in Q4 2025. Growth is acquisition-driven. Includes a $192.2 million gain on acquisition and a $69.7 million contingent consideration remeasurement." },
+      { "key": "9M2025", "label": "9M 2025", "end": "2025-09-30", "months": 9, "type": "interim", "sourceId": "q3-2026", "note": "Comparative nine-month column of the Q3 2026 report. Used only to derive LTM." },
+      { "key": "9M2026", "label": "9M 2026", "end": "2026-09-30", "months": 9, "type": "interim", "sourceId": "q3-2026", "note": "Unaudited. Net loss reflects a $381.4 million unrealized derivative loss." }
+    ],
+    "data": {
+      "FY2021": {
+        "income": {
+          "ref": "2022 annual report p. 40",
+          "revenue": [["Petroleum and natural gas sales", 17830], ["Royalties", -2076]], "revenueTotal": 15754,
+          "expenses": [["Operating", 4978], ["Transportation", 737], ["General and administrative", 2273], ["Transaction costs", 1245], ["Interest and financing, net of income", 291], ["Foreign exchange gain", 0], ["Loss on derivative instruments", 2962], ["Share-based compensation", 557], ["Depletion, depreciation and amortization", 4660], ["Impairment and impairment reversal", -9683], ["Accretion of decommissioning liability", 199], ["Gain on dispositions", -804]],
+          "expensesTotal": 7415, "pretax": 8339,
+          "taxes": [["Current", 0], ["Deferred", 0]], "taxTotal": 0, "netIncome": 8339,
+          "oci": [], "comprehensive": 8339, "eps": { "basic": 0.57, "diluted": 0.56 }
+        },
+        "balance": {
+          "ref": "2022 annual report p. 39",
+          "currentAssets": [["Cash and cash equivalents", 25470], ["Restricted cash", 0], ["Accounts receivable", 1777], ["Prepaid expenses and deposits", 252], ["Derivative instruments", 0]], "currentAssetsTotal": 27499,
+          "nonCurrentAssets": [["Exploration and evaluation assets", 0], ["Property, plant and equipment", 47902], ["Right-of-use assets", 0], ["Investment in associate", 0]], "assetsTotal": 75401,
+          "currentLiabilities": [["Bank debt", 0], ["Accounts payable and accrued liabilities", 6750], ["Current portion of lease liabilities", 61], ["Taxes payable", 0], ["Derivative instruments", 600]], "currentLiabilitiesTotal": 7411,
+          "nonCurrentLiabilities": [["Lease liabilities", 106], ["Decommissioning liability", 2569], ["Deferred taxes", 0]], "liabilitiesTotal": 10086,
+          "equity": [["Share capital", 64503], ["Warrants", 3203], ["Contributed surplus", 7661], ["Deficit", -10052]], "equityTotal": 65315, "liabilitiesEquityTotal": 75401
+        },
+        "cashflow": {
+          "ref": "2022 annual report p. 42",
+          "netIncome": 8339,
+          "adjustments": [["Share-based compensation", 557], ["Depletion, depreciation and amortization", 4660], ["Impairment and impairment reversal", -9683], ["Accretion of decommissioning liability", 199], ["Unrealized foreign exchange gain", 0], ["Unrealized (gain) loss on derivative instruments", 231], ["Gain on dispositions", -804], ["Deferred taxes", 0], ["Decommissioning liabilities settled", 0], ["Change in non-cash working capital", 446]],
+          "cfo": 3945,
+          "investing": [["Exploration and evaluation asset expenditures", -80], ["Property, plant and equipment expenditures", -10311], ["Cash acquired in acquisition", 0], ["Restricted cash for security arrangements", 0], ["Dispositions", 1750], ["Change in non-cash working capital", 4403]],
+          "cfi": -4238,
+          "financing": [["Advance (repayment) of bank debt", -3985], ["Normal course issuer bid", 0], ["Issuance of common shares, net of issue costs", 29524], ["Proceeds from the exercise of stock options", 297], ["Repurchase of stock options", -34], ["Principal payments on lease liabilities", -39]],
+          "cff": 25763, "fx": 0, "changeInCash": 25470, "cashBegin": 0, "cashEnd": 25470, "interestPaid": 291, "taxesPaid": null
+        },
+        "equityChanges": {
+          "ref": "2022 annual report p. 41", "open": 26570,
+          "movements": [["Issued on recapitalization transaction", 29500], ["Rights offering", 1832], ["Share issue costs", -1808], ["Exercise of stock options", 297], ["Repurchase of stock options", -34], ["Share-based compensation expense", 557], ["Share-based compensation capitalized", 62], ["Net income", 8339]],
+          "close": 65315
+        },
+        "ffo": { "ref": "2022 annual report, Advisories", "cfo": 3945, "items": [["Change in non-cash operating working capital", -446]], "reported": 3499 },
+        "operating": { "ref": "2021 Q4 report highlights", "heavyOil": 506, "lightOil": 0, "ngl": 65, "gas": 2666, "totalBoe": 1015, "capex": 10391, "sharesEnd": 28438, "sharesBasicWtd": 14718, "sharesDilutedWtd": 14876, "operatingNetback": 27.10 }
+      },
+      "FY2022": {
+        "income": {
+          "ref": "2022 annual report p. 40",
+          "revenue": [["Petroleum and natural gas sales", 34087], ["Royalties", -5947]], "revenueTotal": 28140,
+          "expenses": [["Operating", 8308], ["Transportation", 1020], ["General and administrative", 5056], ["Transaction costs", 2684], ["Interest and financing, net of income", 99], ["Foreign exchange gain", -324], ["Loss on derivative instruments", 1700], ["Share-based compensation", 1268], ["Depletion, depreciation and amortization", 6433], ["Impairment and impairment reversal", -4240], ["Accretion of decommissioning liability", 241], ["Gain on dispositions", 0]],
+          "expensesTotal": 22245, "pretax": 5895,
+          "taxes": [["Current", 527], ["Deferred", 131]], "taxTotal": 658, "netIncome": 5237,
+          "oci": [], "comprehensive": 5237, "eps": { "basic": 0.18, "diluted": 0.18 }
+        },
+        "balance": {
+          "ref": "2022 annual report p. 39",
+          "currentAssets": [["Cash and cash equivalents", 1832], ["Restricted cash", 59091], ["Accounts receivable", 10251], ["Prepaid expenses and deposits", 1099], ["Derivative instruments", 44]], "currentAssetsTotal": 72317,
+          "nonCurrentAssets": [["Exploration and evaluation assets", 14706], ["Property, plant and equipment", 104275], ["Right-of-use assets", 12], ["Investment in associate", 12591]], "assetsTotal": 203901,
+          "currentLiabilities": [["Bank debt", 21483], ["Accounts payable and accrued liabilities", 14396], ["Current portion of lease liabilities", 66], ["Taxes payable", 22284], ["Derivative instruments", 520]], "currentLiabilitiesTotal": 58749,
+          "nonCurrentLiabilities": [["Lease liabilities", 59], ["Decommissioning liability", 30435], ["Deferred taxes", 43287]], "liabilitiesTotal": 132530,
+          "equity": [["Share capital", 63831], ["Warrants", 3203], ["Contributed surplus", 8871], ["Deficit", -4534]], "equityTotal": 71371, "liabilitiesEquityTotal": 203901
+        },
+        "cashflow": {
+          "ref": "2022 annual report p. 42",
+          "netIncome": 5237,
+          "adjustments": [["Share-based compensation", 1268], ["Depletion, depreciation and amortization", 6433], ["Impairment and impairment reversal", -4240], ["Accretion of decommissioning liability", 241], ["Unrealized foreign exchange gain", -334], ["Unrealized (gain) loss on derivative instruments", -124], ["Gain on dispositions", 0], ["Deferred taxes", 131], ["Decommissioning liabilities settled", -256], ["Change in non-cash working capital", 991]],
+          "cfo": 9347,
+          "investing": [["Exploration and evaluation asset expenditures", 0], ["Property, plant and equipment expenditures", -17101], ["Cash acquired in acquisition", 1812], ["Restricted cash for security arrangements", -36506], ["Dispositions", 0], ["Change in non-cash working capital", -2096]],
+          "cfi": -53891,
+          "financing": [["Advance (repayment) of bank debt", 21483], ["Normal course issuer bid", -754], ["Issuance of common shares, net of issue costs", 0], ["Proceeds from the exercise of stock options", 231], ["Repurchase of stock options", 0], ["Principal payments on lease liabilities", -54]],
+          "cff": 20906, "fx": 0, "changeInCash": -23638, "cashBegin": 25470, "cashEnd": 1832, "interestPaid": 359, "taxesPaid": null
+        },
+        "equityChanges": {
+          "ref": "2022 annual report p. 41", "open": 65315,
+          "movements": [["Exercise of stock options", 231], ["Normal course issuer bid", -754], ["Share-based compensation expense", 1268], ["Share-based compensation capitalized", 74], ["Net income", 5237]],
+          "close": 71371
+        },
+        "ffo": { "ref": "2022 annual report, Advisories", "cfo": 9347, "items": [["Change in non-cash operating working capital", -991], ["Decommissioning liabilities settled", 256]], "reported": 8612 },
+        "operating": { "ref": "2022 and 2023 report highlights", "heavyOil": 667, "lightOil": 0, "ngl": 56, "gas": 2972, "totalBoe": 1218, "capex": 17101, "sharesEnd": 28093, "sharesBasicWtd": 28424, "sharesDilutedWtd": 28878, "operatingNetback": 42.31 }
+      },
+      "FY2023": {
+        "income": {
+          "ref": "2024 annual report p. 37",
+          "revenue": [["Petroleum and natural gas sales", 64852], ["Royalties", -4856]], "revenueTotal": 59996,
+          "expenses": [["Transportation", 3165], ["Operating", 22459], ["Income from associate", -3507], ["General and administrative", 7384], ["Transaction costs", 3759], ["Interest and financing", -1002], ["Foreign exchange loss", 308], ["Gain on derivative instruments", -241], ["Share-based compensation", 1858], ["Depletion, depreciation and amortization", 19962], ["Accretion of decommissioning liability", 5505], ["Loss (gain) on acquisition", -20652]],
+          "expensesTotal": 38998, "pretax": 20998,
+          "taxes": [["Current (recovery) expense", 338], ["Deferred (recovery) expense", -5887]], "taxTotal": -5549, "netIncome": 26547,
+          "oci": [["Currency translation adjustments", 254]], "comprehensive": 26801, "eps": { "basic": 0.97, "diluted": 0.91 }
+        },
+        "balance": {
+          "ref": "2024 annual report p. 36",
+          "currentAssets": [["Cash", 50300], ["Restricted cash", 32944], ["Accounts receivable", 8002], ["Prepaid expenses and deposits", 1004], ["Derivative instruments", 238]], "currentAssetsTotal": 92488,
+          "nonCurrentAssets": [["Prepaid expenses", 0], ["Right-of-use assets", 198], ["Exploration and evaluation assets", 8870], ["Investment in associate", 21366], ["Deposit on acquisition", 0], ["Property, plant and equipment", 115793]], "assetsTotal": 238715,
+          "currentLiabilities": [["Accounts payable and accrued liabilities", 15671], ["Decommissioning liability", 2310], ["Taxes payable", 24931], ["Derivative instruments", 1076]], "currentLiabilitiesTotal": 43988,
+          "nonCurrentLiabilities": [["Long-term debt", 0], ["Lease liabilities", 244], ["Decommissioning liability", 42979], ["Deferred taxes", 55151]], "liabilitiesTotal": 142362,
+          "equity": [["Share capital", 60875], ["Warrants", 3203], ["Contributed surplus", 10918], ["Retained earnings", 21103], ["Accumulated other comprehensive income", 254]], "equityTotal": 96353, "liabilitiesEquityTotal": 238715
+        },
+        "cashflow": {
+          "ref": "2024 annual report p. 39",
+          "netIncome": 26547,
+          "adjustments": [["Income from associate", -3507], ["Deferred taxes", -5887], ["Depletion, depreciation and amortization", 19962], ["Accretion of decommissioning liability", 5505], ["Share-based compensation", 1858], ["Unrealized (gain) loss on derivative instruments", 361], ["Unrealized foreign exchange loss", 311], ["Gain on acquisition", -20652], ["Decommissioning liabilities settled", -9048], ["Change in non-cash working capital", -274]],
+          "cfo": 15176,
+          "investing": [["Property and equipment asset expenditures", -23336], ["Exploration and evaluation asset expenditures", -1519], ["Cash acquired in acquisition", 36807], ["Property acquisition", 0], ["Restricted cash for security arrangements", 42187], ["Dividend from associate", 6140], ["Deposit on acquisition", 0], ["Change in non-cash working capital", -2083]],
+          "cfi": 58196,
+          "financing": [["Repayment of revolving credit facility", -21483], ["Issuance of senior unsecured notes", 0], ["Normal course issuer bid", -3866], ["Principal payments on lease liabilities", -9]],
+          "cff": -25358, "fx": 454, "changeInCash": 48468, "cashBegin": 1832, "cashEnd": 50300, "interestPaid": 692, "taxesPaid": 7441
+        },
+        "equityChanges": {
+          "ref": "2024 annual report p. 38", "open": 71371,
+          "movements": [["Normal course issuer bid", -3866], ["Share-based compensation", 2047], ["Net income", 26547], ["Currency translation adjustments", 254]],
+          "close": 96353
+        },
+        "ffo": { "ref": "2023 annual report, Advisories", "cfo": 15176, "items": [["Change in non-cash operating working capital", 274], ["Decommissioning liabilities settled", 9048], ["Midstream income", 4364]], "reported": 28862 },
+        "operating": { "ref": "2023 and 2024 report highlights", "heavyOil": 917, "lightOil": 0, "ngl": 64, "gas": 8749, "totalBoe": 2439, "capex": 24855, "sharesEnd": 26793, "sharesBasicWtd": 27429, "sharesDilutedWtd": 29053, "operatingNetback": 43.50 }
+      },
+      "FY2024": {
+        "income": {
+          "ref": "2025 annual report p. 43",
+          "revenue": [["Petroleum and natural gas sales", 63000], ["Royalties", -5275]], "revenueTotal": 57725,
+          "expenses": [["Transportation", 2796], ["Operating", 31740], ["Income from associate", -4383], ["General and administrative", 9570], ["Transaction costs", 4763], ["Interest expense", 448], ["Foreign exchange loss", 471], ["Gain on derivative instruments", -372], ["Share-based compensation", 3033], ["Depletion, depreciation and amortization", 20871], ["Accretion of decommissioning liability", 5361], ["Gain on acquisition", 470], ["Remeasurement of contingent consideration", 0]],
+          "expensesTotal": 74768, "pretax": -17043,
+          "taxes": [["Current expense (recovery)", -10907], ["Deferred (recovery) expense", 1577]], "taxTotal": -9330, "netIncome": -7713,
+          "oci": [["Currency translation adjustments", 696]], "comprehensive": -7017, "eps": { "basic": -0.28, "diluted": -0.28 }
+        },
+        "balance": {
+          "ref": "2025 annual report p. 42 (2024 comparative, reclassified)",
+          "currentAssets": [["Cash", 139906], ["Restricted cash", 40252], ["Accounts receivable", 6230], ["Prepaid expenses and deposits", 2144], ["Derivative instruments", 5]], "currentAssetsTotal": 188537,
+          "nonCurrentAssets": [["Prepaid expenses", 2622], ["Deposit on acquisition", 34036], ["Investment in associate", 21460], ["Derivative instruments", 0], ["Right-of-use assets", 155], ["Exploration and evaluation assets", 10830], ["Property, plant and equipment", 133187]], "assetsTotal": 390827,
+          "currentLiabilities": [["Accounts payable and accrued liabilities", 23305], ["Taxes payable", 16999], ["Contingent consideration", 0], ["Lease liabilities", 0], ["Derivative instruments", 0]], "currentLiabilitiesTotal": 40304,
+          "nonCurrentLiabilities": [["Contingent consideration", 0], ["Long-term debt", 138275], ["Lease liabilities", 268], ["Decommissioning liability", 61896], ["Deferred taxes", 57959]], "liabilitiesTotal": 298702,
+          "equity": [["Share capital", 63405], ["Warrants", 2774], ["Contributed surplus", 12090], ["Retained earnings", 12906], ["Accumulated other comprehensive income", 950]], "equityTotal": 92125, "liabilitiesEquityTotal": 390827
+        },
+        "cashflow": {
+          "ref": "2025 annual report p. 45",
+          "netIncome": -7713,
+          "adjustments": [["Income from associate", -4383], ["Deferred taxes", 1577], ["Depletion, depreciation and amortization", 20871], ["Accretion of decommissioning liability", 5361], ["Share-based compensation", 3033], ["Unrealized gain on derivative instruments", -843], ["Unrealized foreign exchange loss", 862], ["Amortization of deferred financing costs and premium", 0], ["Gain on acquisition", 470], ["Remeasurement of contingent consideration", 0], ["Decommissioning liabilities settled", -5350], ["Change in non-cash working capital", -7641]],
+          "cfo": 6244,
+          "investing": [["Property and equipment asset expenditures", -16277], ["Exploration and evaluation asset expenditures", -1948], ["Cash received on acquisitions", 0], ["Property acquisition", -2532], ["Restricted cash for security arrangements", -6320], ["Dividend from associate", 4804], ["Deposit on acquisition", -34301], ["Change in non-cash working capital", 2454]],
+          "cfi": -54120,
+          "financing": [["Issuance of senior unsecured notes", 138275], ["Letter of credit posting", -150], ["Exercise of stock options", 503], ["Exercise of warrants", 430], ["Normal course issuer bid", -1230], ["Principal payments on lease liabilities", 22]],
+          "cff": 137850, "fx": -368, "changeInCash": 89606, "cashBegin": 50300, "cashEnd": 139906, "interestPaid": 758, "taxesPaid": 1432
+        },
+        "equityChanges": {
+          "ref": "2025 annual report p. 44", "open": 96353,
+          "movements": [["Normal course issuer bid", -1230], ["Share-based compensation", 3085], ["PSUs vested", 0], ["Options exercised", 504], ["Warrants exercised", 430], ["Net loss", -7713], ["Currency translation adjustments", 696]],
+          "close": 92125
+        },
+        "ffo": { "ref": "2025 annual report, Advisories", "cfo": 6244, "items": [["Change in non-cash operating working capital", 7641], ["Decommissioning liabilities settled", 5350], ["Midstream income", 5289]], "reported": 24524 },
+        "operating": { "ref": "2024 and 2025 report highlights", "heavyOil": 988, "lightOil": 0, "ngl": 68, "gas": 9792, "totalBoe": 2688, "capex": 18225, "netDebt": -9953, "sharesEnd": 27610, "sharesBasicWtd": 27105, "sharesDilutedWtd": 31067, "operatingNetback": 28.96 }
+      },
+      "FY2025": {
+        "income": {
+          "ref": "2025 annual report p. 43",
+          "revenue": [["Petroleum and natural gas sales", 291036], ["Royalties", -6902]], "revenueTotal": 284134,
+          "expenses": [["Transportation", 7944], ["Operating", 115954], ["Income from associate", -5281], ["General and administrative", 8589], ["Transaction costs", 16416], ["Interest expense", 18388], ["Foreign exchange loss", 3293], ["Gain on derivative instruments", -25701], ["Share-based compensation", 7120], ["Depletion, depreciation and amortization", 111598], ["Accretion of decommissioning liability", 19027], ["Gain on acquisition", -192247], ["Remeasurement of contingent consideration", -69704]],
+          "expensesTotal": 15396, "pretax": 268738,
+          "taxes": [["Current expense (recovery)", 5269], ["Deferred (recovery) expense", -52144]], "taxTotal": -46875, "netIncome": 315613,
+          "oci": [["Currency translation adjustments", 8504]], "comprehensive": 324117, "eps": { "basic": 11.18, "diluted": 10.02 }
+        },
+        "balance": {
+          "ref": "2025 annual report p. 42",
+          "currentAssets": [["Cash", 64241], ["Restricted cash", 39306], ["Accounts receivable", 151605], ["Prepaid expenses and deposits", 23447], ["Derivative instruments", 8449]], "currentAssetsTotal": 287048,
+          "nonCurrentAssets": [["Prepaid expenses", 1753], ["Deposit on acquisition", 0], ["Investment in associate", 23362], ["Derivative instruments", 14643], ["Right-of-use assets", 29430], ["Exploration and evaluation assets", 138860], ["Property, plant and equipment", 2034591]], "assetsTotal": 2529687,
+          "currentLiabilities": [["Accounts payable and accrued liabilities", 174167], ["Taxes payable", 105997], ["Contingent consideration", 14729], ["Lease liabilities", 10334], ["Derivative instruments", 74]], "currentLiabilitiesTotal": 305301,
+          "nonCurrentLiabilities": [["Contingent consideration", 5565], ["Long-term debt", 312957], ["Lease liabilities", 17978], ["Decommissioning liability", 331860], ["Deferred taxes", 1117939]], "liabilitiesTotal": 2091600,
+          "equity": [["Share capital", 92909], ["Warrants", 697], ["Contributed surplus", 11892], ["Retained earnings", 323135], ["Accumulated other comprehensive income", 9454]], "equityTotal": 438087, "liabilitiesEquityTotal": 2529687
+        },
+        "cashflow": {
+          "ref": "2025 annual report p. 45",
+          "netIncome": 315613,
+          "adjustments": [["Income from associate", -5281], ["Deferred taxes", -52144], ["Depletion, depreciation and amortization", 111598], ["Accretion of decommissioning liability", 19027], ["Share-based compensation", 4509], ["Unrealized gain on derivative instruments", -23480], ["Unrealized foreign exchange loss", 3671], ["Amortization of deferred financing costs and premium", -230], ["Gain on acquisition", -192247], ["Remeasurement of contingent consideration", -69704], ["Decommissioning liabilities settled", -2151], ["Change in non-cash working capital", 1674]],
+          "cfo": 110855,
+          "investing": [["Property and equipment asset expenditures", -67246], ["Exploration and evaluation asset expenditures", -50184], ["Cash received on acquisitions", 56138], ["Property acquisition", -347081], ["Restricted cash for security arrangements", 3982], ["Dividend from associate", 4996], ["Deposit on acquisition", 0], ["Change in non-cash working capital", 39445]],
+          "cfi": -359950,
+          "financing": [["Issuance of senior unsecured notes", 175074], ["Letter of credit posting", 0], ["Exercise of stock options", 3240], ["Exercise of warrants", 3482], ["Normal course issuer bid", -6132], ["Principal payments on lease liabilities", -5666]],
+          "cff": 169998, "fx": 3432, "changeInCash": -75665, "cashBegin": 139906, "cashEnd": 64241, "interestPaid": 27926, "taxesPaid": 37964
+        },
+        "equityChanges": {
+          "ref": "2025 annual report p. 44", "open": 92125,
+          "movements": [["Normal course issuer bid", -6132], ["Share-based compensation", 4509], ["Share consideration on acquisition", 16746], ["PSUs and RSUs vested", 0], ["Options exercised", 3240], ["Warrants exercised", 3482], ["Net income", 315613], ["Currency translation adjustments", 8504]],
+          "close": 438087
+        },
+        "ffo": { "ref": "2025 annual report, Advisories", "cfo": 110855, "items": [["Change in non-cash operating working capital", -1674], ["Share-based compensation", 2611], ["Decommissioning liabilities settled", 2151], ["Midstream income", 6253], ["Amortization of deferred financing costs and premium", 230]], "reported": 120426 },
+        "operating": { "ref": "2025 annual report highlights; net debt restated in Q3 2026 report p. 22", "heavyOil": 1164, "lightOil": 0, "ngl": 164, "gas": 49684, "totalBoe": 9609, "capex": 117430, "netDebt": 334816, "netDebtAsOriginallyReported": 345150, "sharesEnd": 31789, "sharesBasicWtd": 28232, "sharesDilutedWtd": 31502, "operatingNetback": 47.47 }
+      },
+      "9M2025": {
+        "income": {
+          "ref": "Q3 2026 report p. 34 (comparative)",
+          "revenue": [["Petroleum and natural gas sales", 173436], ["Royalties", -4950]], "revenueTotal": 168486,
+          "expenses": [["Transportation", 5008], ["Operating", 70868], ["Income from associate", -3855], ["General and administrative", 6549], ["Transaction costs", 12414], ["Interest and finance expense", 10153], ["Foreign exchange loss (gain)", -1746], ["Loss (gain) on derivative instruments", -2283], ["Share-based compensation", 5481], ["Depletion, depreciation and amortization", 63856], ["Accretion of decommissioning liability", 16211], ["Gain on acquisition", -192247], ["Remeasurement of contingent consideration", -17716]],
+          "expensesTotal": -27307, "pretax": 195793,
+          "taxes": [["Current expense", 11155], ["Deferred recovery", -23420]], "taxTotal": -12265, "netIncome": 208058,
+          "oci": [["Currency translation adjustments", 12696]], "comprehensive": 220754, "eps": { "basic": 7.43, "diluted": 6.36 }
+        },
+        "cashflow": {
+          "ref": "Q3 2026 report p. 36 (comparative)",
+          "netIncome": 208058,
+          "adjustments": [["Income from associate", -3855], ["Deferred taxes", -23420], ["Depletion, depreciation and amortization", 63856], ["Accretion of decommissioning liability", 16211], ["Share-based compensation", 5481], ["Unrealized loss (gain) on derivative instruments", -954], ["Unrealized foreign exchange gain", -1631], ["Amortization of deferred financing costs and premium", 233], ["Gain on acquisition", -192247], ["Remeasurement of contingent consideration", -17716], ["Decommissioning liabilities settled", -1385], ["Change in non-cash working capital", 27982]],
+          "cfo": 80613,
+          "investing": [["Property and equipment asset expenditures", -32456], ["Exploration and evaluation asset expenditures", -794], ["Payment of contingent consideration", 0], ["Cash received on acquisition", 24785], ["Restricted cash for security arrangements", 3858], ["Dividend from associate", 2364], ["Change in non-cash working capital", -2148]],
+          "cfi": -4391,
+          "financing": [["Revolving credit facility", 0], ["Exercise of warrants", 235], ["Normal course issuer bid", -3821], ["Principal payments on lease liabilities", -3128]],
+          "cff": -6714, "fx": 4373, "changeInCash": 73881, "cashBegin": 139906, "cashEnd": 213787, "interestPaid": 9440, "taxesPaid": 33357
+        },
+        "equityChanges": {
+          "ref": "Q3 2026 report p. 35 (comparative)", "open": 92125,
+          "movements": [["Normal course issuer bid", -3821], ["Share-based compensation", 3299], ["PSUs and RSUs vested", 0], ["Options exercised", 0], ["Warrants exercised", 234], ["Net income", 208058], ["Currency translation adjustments", 12696]],
+          "close": 312591
+        },
+        "ffo": { "ref": "Q3 2026 report p. 29", "cfo": 80613, "items": [["Change in non-cash operating working capital", -27982], ["Decommissioning liabilities settled", 1385], ["Midstream income", 4580], ["Amortization of deferred financing costs and premium", -233]], "reported": 58363 },
+        "operating": { "ref": "Q3 2026 report highlights", "heavyOil": 1160, "lightOil": 0, "ngl": 95, "gas": 38111, "totalBoe": 7608, "capex": 33250, "netDebt": 65794, "sharesEnd": 28374, "sharesBasicWtd": 27998, "sharesDilutedWtd": 32721, "operatingNetback": 46.81 }
+      },
+      "9M2026": {
+        "income": {
+          "ref": "Q3 2026 report p. 34",
+          "revenue": [["Petroleum and natural gas sales", 566982], ["Royalties", -10123]], "revenueTotal": 556859,
+          "expenses": [["Transportation", 10847], ["Operating", 147374], ["Income from associate", -4660], ["General and administrative", 5867], ["Transaction costs", 0], ["Interest and finance expense", 30936], ["Foreign exchange loss (gain)", 329], ["Loss (gain) on derivative instruments", 454213], ["Share-based compensation", 11676], ["Depletion, depreciation and amortization", 166398], ["Accretion of decommissioning liability", 20843], ["Gain on acquisition", 0], ["Remeasurement of contingent consideration", 19050]],
+          "expensesTotal": 862873, "pretax": -306014,
+          "taxes": [["Current expense", 20517], ["Deferred recovery", -230201]], "taxTotal": -209684, "netIncome": -96330,
+          "oci": [["Currency translation adjustments", 1625]], "comprehensive": -94705, "eps": { "basic": -2.95, "diluted": -2.95 }
+        },
+        "balance": {
+          "ref": "Q3 2026 report p. 33 (as at 2026-09-30, unaudited)",
+          "currentAssets": [["Cash", 71030], ["Restricted cash", 0], ["Accounts receivable", 195976], ["Prepaid expenses and deposits", 45567], ["Derivative instruments", 1043]], "currentAssetsTotal": 313616,
+          "nonCurrentAssets": [["Prepaid expenses", 4107], ["Investment in associate", 23665], ["Derivative instruments", 0], ["Right-of-use assets", 246543], ["Exploration and evaluation assets", 146989], ["Property and equipment", 2131158]], "assetsTotal": 2866078,
+          "currentLiabilities": [["Accounts payable and accrued liabilities", 223379], ["Taxes payable", 117739], ["Contingent consideration", 0], ["Lease liabilities", 80815], ["Derivative instruments", 258439]], "currentLiabilitiesTotal": 680372,
+          "nonCurrentLiabilities": [["Contingent consideration", 26069], ["Derivative instruments", 101249], ["Lease liabilities", 168972], ["Long-term debt", 311505], ["Deferred taxes", 888133], ["Decommissioning liability", 353181]], "liabilitiesTotal": 2529481,
+          "equity": [["Share capital", 97495], ["Warrants", 0], ["Contributed surplus", 16500], ["Retained earnings", 211523], ["Accumulated other comprehensive income", 11079]], "equityTotal": 336597, "liabilitiesEquityTotal": 2866078
+        },
+        "cashflow": {
+          "ref": "Q3 2026 report p. 36",
+          "netIncome": -96330,
+          "adjustments": [["Income from associate", -4660], ["Deferred taxes", -230201], ["Depletion, depreciation and amortization", 166398], ["Accretion of decommissioning liability", 20843], ["Share-based compensation", 8154], ["Unrealized loss (gain) on derivative instruments", 381431], ["Unrealized foreign exchange gain", -14], ["Amortization of deferred financing costs and premium", -1382], ["Gain on acquisition", 0], ["Remeasurement of contingent consideration", 19050], ["Decommissioning liabilities settled", -10590], ["Change in non-cash working capital", -43272]],
+          "cfo": 209427,
+          "investing": [["Property and equipment asset expenditures", -206735], ["Exploration and evaluation asset expenditures", -42414], ["Payment of contingent consideration", -13382], ["Cash received on acquisition", 0], ["Restricted cash for security arrangements", 39048], ["Dividend from associate", 3748], ["Change in non-cash working capital", 35537]],
+          "cfi": -184198,
+          "financing": [["Revolving credit facility", 0], ["Exercise of warrants", 1088], ["Normal course issuer bid", -16157], ["Principal payments on lease liabilities", -3356]],
+          "cff": -18425, "fx": -15, "changeInCash": 6789, "cashBegin": 64241, "cashEnd": 71030, "interestPaid": 21414, "taxesPaid": 15447
+        },
+        "equityChanges": {
+          "ref": "Q3 2026 report p. 35", "open": 438087,
+          "movements": [["Normal course issuer bid", -16157], ["Share-based compensation", 7163], ["PSUs and RSUs vested", 1121], ["Warrants exercised", 1088], ["Net loss", -96330], ["Currency translation adjustments", 1625]],
+          "close": 336597
+        },
+        "ffo": { "ref": "Q3 2026 report p. 29", "cfo": 209427, "items": [["Change in non-cash operating working capital", 43272], ["Decommissioning liabilities settled", 10590], ["Midstream income", 5394], ["Amortization of deferred financing costs and premium", 1382]], "reported": 270065 },
+        "operating": { "ref": "Q3 2026 report highlights", "heavyOil": 1151, "lightOil": 0, "ngl": 298, "gas": 102298, "totalBoe": 18498, "capex": 249149, "netDebt": 366119, "sharesEnd": 33062, "sharesBasicWtd": 32624, "sharesDilutedWtd": 34239, "operatingNetback": 80.01 }
+      }
+    }
+  },
+  "quarterly": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report pp. 1, 13-16",
+    "periods": ["Q3 2025", "Q2 2026", "Q3 2026"],
+    "rows": {
+      "salesTotal": [95636, 159971, 273720],
+      "ffo": [40196, 74216, 131275],
+      "capex": [13096, 58173, 98969],
+      "netDebt": [65794, 367047, 366119],
+      "totalBoe": [11832, 17125, 22122],
+      "gasMcfd": [62634, 93143, 124498],
+      "heavyOil": [1282, 1310, 1100],
+      "ngl": [111, 291, 272],
+      "operatingNetback": [49.08, 69.05, 104.52],
+      "ttfCadMcf": [15.34, 21.53, 29.90],
+      "wtiUsd": [64.95, 92.79, 85.79]
+    }
+  },
+  "segmentQ3_2026": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report pp. 13-16",
+    "days": 92,
+    "netherlands": { "ngl": 168, "gas": 117619, "boe": 19771, "sales": 261135, "royalties": 2444, "transport": 3559, "opex": 51285, "realizedBoe": 143.57 },
+    "canada": { "heavyOil": 1100, "ngl": 105, "gas": 6879, "boe": 2352, "sales": 12585, "royalties": 2270, "transport": 639, "opex": 2584, "realizedBoe": 58.16 },
+    "ga": 2612,
+    "midstreamIncome": 1785,
+    "realizedHedgeLoss": 54401,
+    "currentTax": 12686,
+    "interest": 11671,
+    "benchmarks": { "wtiUsd": 85.79, "eurcad": 1.61, "usdcad": 1.38, "wcsCad": 100.56, "aecoCadMcf": 1.57, "ttfEurMcf": 18.57, "ttfCadMcf": 29.90, "ttfEurMwhApprox": 64 },
+    "ytd": { "netherlandsRealizedBoe": 120.06, "ttfCadMcf": 23.32, "netherlandsBoe": 16141 }
+  },
+  "conversions": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report p. 6: €85/MWh shown as $39.11/Mcf; €35.70/MWh as $16.43/Mcf; €39.50/MWh as $18.18/Mcf",
+    "pairs": [[85.0, 39.11], [35.70, 16.43], [39.50, 18.18], [38.02, 17.50], [35.75, 16.45]]
+  },
+  "hedges": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report pp. 19-20, positions as at 2026-09-30 plus contracts entered after 2026-09-30 (through 2026-11-04)",
+    "contracts": [
+      { "index": "TTF", "q": "2026Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 9140, 29.70], ["boughtPut", 5400, 36.10], ["soldPut", 1440, 17.50], ["soldCall", 5400, 53.16]] },
+      { "index": "TTF", "q": "2026Q4", "currency": "EUR", "unit": "MWh/d", "physical": true, "legs": [["swap", 7632, 31.38]] },
+      { "index": "TTF", "q": "2027Q1", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 11300, 32.27], ["boughtPut", 6840, 42.27], ["soldPut", 1800, 15.00], ["soldCall", 6840, 66.24]] },
+      { "index": "TTF", "q": "2027Q2", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 10220, 32.45], ["boughtPut", 5760, 34.34], ["soldPut", 2880, 15.63], ["soldCall", 5760, 46.28]] },
+      { "index": "TTF", "q": "2027Q3", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 10220, 32.45], ["boughtPut", 5760, 34.34], ["soldPut", 2880, 15.63], ["soldCall", 5760, 46.28]] },
+      { "index": "TTF", "q": "2027Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 10220, 32.45], ["boughtPut", 5040, 33.54], ["soldPut", 2880, 15.63], ["soldCall", 5040, 46.04]] },
+      { "index": "TTF", "q": "2028Q1", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 5040, 33.63], ["boughtPut", 4320, 31.84], ["soldPut", 4320, 16.54], ["soldCall", 4320, 38.67]] },
+      { "index": "TTF", "q": "2028Q2", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 5040, 33.63], ["boughtPut", 3960, 31.33], ["soldPut", 3960, 16.23], ["soldCall", 3960, 37.53]] },
+      { "index": "TTF", "q": "2028Q3", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 5040, 33.63], ["boughtPut", 3240, 31.62], ["soldPut", 3240, 16.50], ["soldCall", 3240, 36.98]] },
+      { "index": "TTF", "q": "2028Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["swap", 5040, 33.63], ["boughtPut", 3240, 31.62], ["soldPut", 3240, 16.50], ["soldCall", 3240, 36.98]] },
+      { "index": "THE", "q": "2026Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 1440, 27.50], ["soldPut", 1440, 15.00], ["soldCall", 1440, 31.50]] },
+      { "index": "THE", "q": "2027Q1", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 2880, 29.95], ["soldPut", 2880, 15.00], ["soldCall", 2880, 35.75]] },
+      { "index": "THE", "q": "2027Q2", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 3600, 29.96], ["soldPut", 3600, 15.00], ["soldCall", 3600, 36.00]] },
+      { "index": "THE", "q": "2027Q3", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 3600, 29.96], ["soldPut", 3600, 15.00], ["soldCall", 3600, 36.00]] },
+      { "index": "THE", "q": "2027Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 3600, 29.96], ["soldPut", 3600, 15.00], ["soldCall", 3600, 36.00]] },
+      { "index": "THE", "q": "2028Q1", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 720, 30.00], ["soldPut", 720, 15.00], ["soldCall", 720, 37.00]] },
+      { "index": "THE", "q": "2028Q2", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 720, 30.00], ["soldPut", 720, 15.00], ["soldCall", 720, 37.00]] },
+      { "index": "THE", "q": "2028Q3", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 720, 30.00], ["soldPut", 720, 15.00], ["soldCall", 720, 37.00]] },
+      { "index": "THE", "q": "2028Q4", "currency": "EUR", "unit": "MWh/d", "legs": [["boughtPut", 720, 30.00], ["soldPut", 720, 15.00], ["soldCall", 720, 37.00]] },
+      { "index": "AECO", "q": "2026Q4", "currency": "CAD", "unit": "GJ/d", "legs": [["swap", 3000, 2.99]] },
+      { "index": "AECO", "q": "2027Q1", "currency": "CAD", "unit": "GJ/d", "legs": [["swap", 2500, 3.00]] },
+      { "index": "AECO", "q": "2027Q2", "currency": "CAD", "unit": "GJ/d", "legs": [["swap", 2500, 3.00]] },
+      { "index": "AECO", "q": "2027Q3", "currency": "CAD", "unit": "GJ/d", "legs": [["swap", 2500, 3.00]] },
+      { "index": "AECO", "q": "2027Q4", "currency": "CAD", "unit": "GJ/d", "legs": [["swap", 2500, 3.00]] },
+      { "index": "WTI", "q": "2026Q4", "currency": "USD", "unit": "bbl/d", "legs": [["swap", 300, 65.00], ["boughtPut", 300, 60.00], ["soldCall", 300, 70.28]] },
+      { "index": "WTI", "q": "2027Q1", "currency": "USD", "unit": "bbl/d", "legs": [["swap", 300, 65.00]] },
+      { "index": "TTF", "q": "2027Q1", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["boughtPut", 360, 75.00], ["soldCall", 360, 117.50]] },
+      { "index": "TTF", "q": "2027Q4", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 240, 65.25], ["boughtPut", 1440, 54.00], ["soldCall", 1440, 78.25]] },
+      { "index": "TTF", "q": "2028Q1", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 3240, 43.54], ["boughtPut", 720, 46.75], ["soldCall", 720, 73.50]] },
+      { "index": "TTF", "q": "2028Q2", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 3600, 42.86]] },
+      { "index": "TTF", "q": "2028Q3", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 3600, 42.86]] },
+      { "index": "TTF", "q": "2028Q4", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 3600, 42.86], ["boughtPut", 360, 32.50], ["soldCall", 360, 43.25]] },
+      { "index": "TTF", "q": "2029Q1", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 360, 35.11], ["boughtPut", 360, 32.14], ["soldCall", 360, 42.77]] },
+      { "index": "TTF", "q": "2029Q2", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 360, 35.50]] },
+      { "index": "TTF", "q": "2029Q3", "currency": "EUR", "unit": "MWh/d", "after": true, "legs": [["swap", 360, 35.50]] }
+    ],
+    "excluded": [
+      { "text": "Sold swaption: counterparty may enter a TTF swap of 720 MWh/d at €30.00 for Jan-Dec 2028, expiry 2027-09-30. Not modelled as exercised; the model shows it as an open risk.", "q": "2028" }
+    ],
+    "summary": "Company summary (p. 6): Q4 2026 72% of TTF exposure at €35.70/MWh; 2027 48% at €39.50/MWh; 2028 24% at €38.02/MWh; 2029 1% at €35.75/MWh. WTI 43% Q4 2026 at US$67.64/bbl and 6% in 2027 at US$65.00/bbl. AECO 45% and 40% at $3.17/Mcf. No foreign currency derivatives at 2026-09-30."
+  },
+  "debt": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report pp. 22-24; credit facility size updated by the 2026-12-14 release",
+    "notes": { "principal": 305000, "carrying": 311505, "coupon": 0.12, "paymentDates": ["05-14", "11-14"], "maturity": "2029-11-14", "callSchedule": [["2027-05-14", 1.06], ["2028-05-14", 1.03], ["2029-05-14", 1.00]] },
+    "rbl": { "size": 300000, "sizeAtQ3": 250000, "drawn": 0, "maturity": "2028-04", "covenant": "Net debt to EBITDA maximum 3.50; 0.59 at 2026-09-30", "sizeSourceId": "pr-2026-12-14" },
+    "netDebtQ3": { "value": 366119, "definition": "Long-term debt plus non-current contingent consideration plus working capital deficit excluding net current derivatives and current lease liabilities (revised Q3 2026)", "components": [["Current liabilities less current assets", 366756], ["Exclude net current derivative liability", -257396], ["Exclude current lease liabilities", -80815], ["Long-term debt", 311505], ["Non-current contingent consideration", 26069]] },
+    "leases": { "current": 80815, "nonCurrent": 168972, "undiscountedObligations": 290237, "note": "Mostly the drilling rig and workover barge used in capital activities. The company net debt excludes them." },
+    "contingentConsideration": { "balance": 26069, "terms": "TEN seller receives 50% of TEN free cash flow for 2026 and 25% for 2027, paid in the following first quarter. The 2026-09-30 balance relates only to 2027 FCF, payable Q1 2028. GEMS adds up to US$60 million for exploration success (not recognized at 2026-09-30).", "sourceId": "q3-2026" },
+    "derivativesNetLiabilityQ3": 358645,
+    "decommissioningLiabilityQ3": 353181
+  },
+  "guidance": {
+    "sourceId": "q3-2026",
+    "ref": "Q3 2026 report p. 10 and p. 7",
+    "rows": [
+      { "item": "2026 average production (boe/d)", "low": 19500, "high": 22500, "date": "2026-11-04", "note": "Expected toward the lower end." },
+      { "item": "2026 capital expenditures ($MM)", "low": 300, "high": 325, "date": "2026-11-04" },
+      { "item": "2027 average production (boe/d)", "low": 26000, "high": 30000, "date": "2026-11-04" },
+      { "item": "2027 capital expenditures ($MM)", "low": 300, "high": 350, "date": "2026-11-04", "note": "About 85% drilling and workovers, 15% long-lead and facilities." },
+      { "item": "Long-range plan production by end of 2030 (boe/d)", "low": null, "high": 40000, "date": "2026-11-04", "note": "Preliminary plan, 'up to'. Not guidance." }
+    ]
+  },
+  "reserves": {
+    "sourceId": "aif2025",
+    "effective": "2025-12-31",
+    "evaluator": "McDaniel & Associates, reports dated 2026-03-11",
+    "unit": "Mboe, company gross (working interest before royalties)",
+    "increments": {
+      "total": { "pdp": 32328, "pdnp": 5168, "pud": 19893, "probable": 34340 },
+      "netherlands": { "pdp": 29562, "pdnp": 5156, "pud": 14193, "probable": 28710 },
+      "canada": { "pdp": 2766, "pdnp": 12, "pud": 5699, "probable": 5630 }
+    },
+    "reportedTotals": { "proved": 57389, "twoP": 91729, "netProved": 56253, "netTwoP": 89797 },
+    "npvCurrency": "EUR",
+    "npvUnit": "M€ (thousands of euros)",
+    "npv": {
+      "rates": [0, 0.05, 0.10, 0.15, 0.20],
+      "beforeTax": { "pdp": [289335, 435113, 463701, 452967, 429976], "pdnp": [185446, 148109, 121566, 102084, 87362], "pud": [433482, 340421, 270193, 216720, 175472], "proved": [908263, 923643, 855460, 771771, 692810], "probable": [1181543, 826117, 614778, 477804, 383480], "twoP": [2089806, 1749760, 1470238, 1249575, 1076290] },
+      "afterTax": { "pdp": [191482, 348838, 386055, 382106, 364620], "pdnp": [154894, 120704, 96995, 79930, 67243], "pud": [301777, 235064, 183954, 144822, 114606], "proved": [648153, 704607, 667005, 606857, 546469], "probable": [764406, 521385, 380052, 290232, 229426], "twoP": [1412559, 1225992, 1047057, 897090, 775896] }
+    },
+    "futureNetRevenue2P": { "revenue": 4873380, "royalties": 95207, "operating": 1464678, "development": 519399, "abandonment": 704289, "fnrBeforeTax": 2089806, "taxes": 677247, "fnrAfterTax": 1412559 },
+    "futureNetRevenue1P": { "revenue": 2990355, "royalties": 54930, "operating": 1005966, "development": 336513, "abandonment": 684683, "fnrBeforeTax": 908263, "taxes": 260109, "fnrAfterTax": 648153 },
+    "contingent": { "unit": "Mboe, company gross", "c1": 24122, "c2": 38005, "c3": 53356, "chanceOfDevelopment": 0.63, "risked2C": 24100, "maturity": "Development on hold (economic)", "npv10BeforeTaxUnrisked": 229108, "npv10BeforeTaxRisked": 141347, "npv10AfterTaxUnrisked": 151129, "npv10AfterTaxRisked": 93238, "note": "Table header reads (€M); the magnitudes match the thousand-euro reserves tables, so the values are read as M€ (thousands). NPV covers 11 of 15 fields." },
+    "priceDeck": {
+      "name": "Consultant Average Price Forecast, January 1, 2026 (GLJ, Sproule, McDaniel)",
+      "years": [2026, 2027, 2028, 2029, 2030, 2031, 2032],
+      "ttfUsdMmbtu": [10.19, 9.94, 10.19, 10.50, 10.71, 10.92, 11.14],
+      "usdPerEur": [1.15, 1.15, 1.15, 1.16, 1.16, 1.16, 1.16],
+      "wtiUsd": [59.92, 65.10, 70.28, 71.93, 73.37, 74.84, 76.34],
+      "brentUsd": [63.92, 69.13, 74.36, 76.10, 77.62, 79.17, 80.76],
+      "aecoCadMmbtu": [3.00, 3.30, 3.49, 3.58, 3.65, 3.72, 3.80],
+      "usdPerCad": [0.728, 0.737, 0.740, 0.740, 0.740, 0.740, 0.740]
+    }
+  },
+  "events": [
+    { "date": "2025-05-01", "text": "Closed NAM Offshore B.V. (now TEN) acquisition.", "sourceId": "q3-2026" },
+    { "date": "2025-10", "text": "Issued $165 million of 12% senior unsecured notes at an 8.4% premium.", "sourceId": "q3-2026" },
+    { "date": "2025-Q4", "text": "Closed GEMS acquisition (contingent consideration up to US$60 million on exploration success).", "sourceId": "q3-2026" },
+    { "date": "2026-11-04", "text": "Q3 2026: production 22,122 boe/d; FFO $131.3 million; capex $99.0 million; realized pre-tax hedge loss $54.4 million; net debt $366.1 million. 2027 guidance 26,000-30,000 boe/d on $300-350 million.", "sourceId": "q3-2026" },
+    { "date": "2026-12-14", "text": "K17-FA-102B on production at a restricted 24.7 MMcf/d gross (14.8 net) after a 34.6 MMcf/d gross test; K17-FA-1 platform near 40 MMcf/d gross (24 net) capacity. RBL increased from $250 million to $300 million, undrawn.", "sourceId": "pr-2026-12-14" }
+  ],
+  "historicalReference": {
+    "sourceId": "may-2026-note",
+    "date": "2026-05-14",
+    "label": "Historical personal research. Prices, targets, forecasts and conclusions are not current verified inputs.",
+    "items": [
+      { "key": "sharePrice", "label": "Share price used in the note", "value": 57.00, "unit": "C$/share" },
+      { "key": "target", "label": "Base-case target", "value": 85.00, "unit": "C$/share" },
+      { "key": "range", "label": "Forward valuation range", "text": "C$65-95; full scenario range C$45-110+" },
+      { "key": "marketCap", "label": "Market capitalization", "value": 1870, "unit": "C$ millions" },
+      { "key": "ev", "label": "Enterprise value", "value": 2260, "unit": "C$ millions" },
+      { "key": "shares", "label": "Shares outstanding", "value": 32.8, "unit": "millions" },
+      { "key": "production2026", "label": "2026E production midpoint", "value": 21000, "unit": "boe/d" },
+      { "key": "q1Production", "label": "Q1 2026 production", "value": 16183, "unit": "boe/d" },
+      { "key": "q1Netback", "label": "Q1 2026 operating netback", "value": 57.48, "unit": "C$/boe" },
+      { "key": "twoP", "label": "2P reserves", "value": 91.7, "unit": "MMboe" },
+      { "key": "ffo2026", "label": "2026E FFO (implied in the note)", "value": 389, "unit": "C$ millions" },
+      { "key": "capex2026", "label": "2026E capex", "value": 300, "unit": "C$ millions" },
+      { "key": "netDebt", "label": "Net debt", "value": 389.4, "unit": "C$ millions" },
+      { "key": "hedge2026", "label": "2026 TTF exposure hedged", "value": 55, "unit": "%" },
+      { "key": "navRange", "label": "NAV range", "text": "C$36-68; conservative 2P NAV C$36-41; 2P plus risked 2C C$40-45" },
+      { "key": "dcfRange", "label": "DCF range", "text": "C$90-110, conditional on TTF staying elevated and 2026 capex driving 2027 growth" },
+      { "key": "compsRange", "label": "Comparables and sell-side range", "text": "C$70-80" },
+      { "key": "scenarios", "label": "Scenario ranges", "text": "Bear C$45-55, Base C$80-90, Bull C$110+" }
+    ]
+  }
+}

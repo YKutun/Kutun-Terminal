@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-15 (sourced thesis quotes; uncommitted)
+**Last updated:** 2026-12-15 (Stage 4 research workspace and Tenaz valuation; uncommitted on `0e95538`)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -41,6 +41,19 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 8. Live confirmation of Stage 3B2.2 was done on 2026-12-15 in the IDE browser. Both notes, the export, outcome switching, and the fictional-demo toggle worked. Details are in the Stage 3B2.2 section.
 9. The research-link follow button (`alsoOutcomeId`) is still open. A thesis quote is separate from the October 4, 2026 case valuation.
 10. SEDAR+ has no public filings feed. GlobeNewswire Canada is a press-release feed, not a SEDAR+ filing. Automated Tenaz quotes need `ALPHAVANTAGE_API_KEY`.
+11. Tenaz model inputs still missing: a verified TNZ price, a quoted TTF forward curve, confirmed peer data, year-end 2026 reserves, Q4 2025 and Q1/Q2 2026 quarterly balance sheets, and Dutch tax pools (cash tax is a flat rate on EBITDA less a capex deduction).
+12. Stage 4 checks were headless Chrome at 1280/1366/1536/1920. A manual pass in your own browser is still advised.
+
+---
+
+## Stage 4: research workspace and Tenaz valuation (2026-12-15)
+
+Uncommitted on local `main` after `0e95538`. Modified: `index.html` (cache-bust `?v=s4b`), `thesis.js`, `world/monitor.js` (brief text only), `world/impact-map.js` background-click history. New: `ui/design.css`, `world/impact-graph.js`, `world/impact-map.js`, `world/tenaz-gas-case.json`, `research/workspace-core.js`, `model/fin-core.js`, `model/tenaz-model.js`, `model/tenaz-data.json`, `model/valuation-ui.js`, `tools/browser-check.mjs`, and five test files.
+
+- **World Monitor:** Geographic View and Impact Map. Impact Map shows the AI case (16 of 40 nodes visible at first; indicators and instruments open on Enter or double-click) and the European gas and Tenaz case (17 nodes). Selecting a node highlights its upstream and downstream path. Arrow keys step, Backspace goes back, F fits. Edge notes are stored in `kutun.impactJournal.v1`. Valuation-linked nodes open a preview in Valuation & Credit.
+- **Research / Theses:** table with status, sector and review filters and sort; compact review strip; nine workspace sections; compare any two versions; read-only Tenaz example.
+- **Valuation & Credit:** eleven sections (summary, historical, operating, assumptions, forecast, DCF, reserve NAV, comparables, sensitivities, scenarios, sources). 160 of 160 statement checks pass. Base C$12.67 per diluted share at 12%, EV C$1,008.0M, equity C$441.8M, NAV C$35.69 before tax and C$16.71 after tax (consultant deck, 10%). Bear and Bull are labelled assumption sets; Bear shows negative equity and says so. No probability weighting. Geopolitical events preview on the active scenario and apply only to a new traced copy. Market price is a manual sourced observation; none is stored.
+- **Tests:** `node tests/test_fin_core.js` 73/0, `node tests/test_tenaz_model.js` 47/0, `node tests/test_impact_graph.js` 27/0, `node tests/test_workspace_core.js` 26/0, `py -m unittest tests.test_valuation_crosscheck` 4/0, plus all earlier Node suites passing. Python discovery: 194 run, 1 failure (`test_coverage_audit` import-order artifact; passes alone, predates Stage 4).
 
 ---
 
