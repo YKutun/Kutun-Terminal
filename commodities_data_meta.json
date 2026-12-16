@@ -3,23 +3,20 @@
   "collector": "commodity_tracker.py",
   "collector_version": "stage2b_v1",
   "dataset_file": "commodities_data.json",
-  "dataset_sha256": "5c255bb2f469a9c91c2f79db8fccfc3c2ae1fece9de0697cd0d26aa18c602da3",
+  "dataset_sha256": "ca4a0dafac50f928507856ffd0d561af5ceef489b7083d4de55e338c9e412585",
   "dataset_replaced_by_this_attempt": true,
   "atomicity_note": "Dataset and sidecar are written as two separate atomic file replacements, not one transaction. Compare dataset_sha256 with the dataset (py commodity_tracker.py --verify).",
   "provider": "yfinance (Yahoo Finance)",
   "request": {
     "start": "2005-01-01",
-    "end": "2026-10-01",
+    "end": "2026-12-16",
     "end_convention": "passed to the provider as given",
     "interval": "not passed (provider default)",
-    "auto_adjust": "explicit: False",
-    "price_field_rule": "explicit: 'Close'",
-    "download_options": {
-      "auto_adjust": false,
-      "price_field": "Close"
-    },
+    "auto_adjust": "not passed (provider/library default)",
+    "price_field_rule": "'Adj Close' if present for the symbol, else 'Close'",
+    "download_options": {},
     "timeout_seconds": 30,
-    "as_of_utc_date": "2026-10-01"
+    "as_of_utc_date": "2026-12-16"
   },
   "dependencies": {
     "python": "3.12.1",
@@ -28,8 +25,8 @@
     "numpy": "2.4.3"
   },
   "last_attempt": {
-    "started_utc": "2026-10-01T02:58:14.066489+00:00",
-    "completed_utc": "2026-10-01T02:58:21.132681+00:00",
+    "started_utc": "2026-12-16T17:08:46.634712+00:00",
+    "completed_utc": "2026-12-16T17:08:54.991224+00:00",
     "outcome": "partial",
     "exit_status": 2,
     "batch_error": null,
@@ -49,7 +46,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 12,
@@ -58,9 +55,9 @@
         },
         "removed_total": 12,
         "reordered": false,
-        "usable_observations": 5466,
+        "usable_observations": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -69,20 +66,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5466,
+        "records": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5455,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5466,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.5,
+        "max_rel_change": 0.00011944006497539535,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Silver": {
@@ -91,7 +88,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 12,
@@ -100,9 +97,9 @@
         },
         "removed_total": 12,
         "reordered": false,
-        "usable_observations": 5466,
+        "usable_observations": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -111,20 +108,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5466,
+        "records": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5455,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5466,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 1.1099999999999994,
+        "max_rel_change": 0.018134291782388488,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Platinum": {
@@ -133,7 +130,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 570,
@@ -142,9 +139,9 @@
         },
         "removed_total": 570,
         "reordered": false,
-        "usable_observations": 4908,
+        "usable_observations": 4961,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -153,20 +150,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 4908,
+        "records": 4961,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 4897,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 4908,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 23.100000000000136,
+        "max_rel_change": 0.013388199837718868,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Palladium": {
@@ -175,7 +172,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 455,
@@ -184,9 +181,9 @@
         },
         "removed_total": 455,
         "reordered": false,
-        "usable_observations": 5023,
+        "usable_observations": 5076,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -195,20 +192,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5023,
+        "records": 5076,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5012,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5023,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 6.599999999999909,
+        "max_rel_change": 0.005463576158940322,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Copper": {
@@ -217,7 +214,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 9,
@@ -226,9 +223,9 @@
         },
         "removed_total": 9,
         "reordered": false,
-        "usable_observations": 5469,
+        "usable_observations": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -237,20 +234,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5469,
+        "records": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5458,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5469,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.040000000000000036,
+        "max_rel_change": 0.006060606060606067,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Soybeans": {
@@ -259,7 +256,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 7,
@@ -268,9 +265,9 @@
         },
         "removed_total": 7,
         "reordered": false,
-        "usable_observations": 5471,
+        "usable_observations": 5524,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -279,20 +276,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5471,
+        "records": 5524,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5460,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5471,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 3.75,
+        "max_rel_change": 0.0029086678301337987,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Brent Crude": {
@@ -301,7 +298,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 706,
@@ -310,9 +307,9 @@
         },
         "removed_total": 706,
         "reordered": false,
-        "usable_observations": 4772,
+        "usable_observations": 4825,
         "first": "2007-07-30",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -321,20 +318,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 4772,
+        "records": 4825,
         "first": "2007-07-30",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 4761,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 4772,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 5.960000000000008,
+        "max_rel_change": 0.06108434969765305,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "WTI Crude": {
@@ -343,7 +340,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 9,
@@ -352,9 +349,9 @@
         },
         "removed_total": 9,
         "reordered": false,
-        "usable_observations": 5469,
+        "usable_observations": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 1,
         "warnings": [
@@ -363,20 +360,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5469,
+        "records": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5458,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5469,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.5700000000000074,
+        "max_rel_change": 0.006343906510851502,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Natural Gas": {
@@ -385,7 +382,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 8,
@@ -394,9 +391,9 @@
         },
         "removed_total": 8,
         "reordered": false,
-        "usable_observations": 5470,
+        "usable_observations": 5523,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -405,20 +402,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5470,
+        "records": 5523,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5459,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5470,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.03999999999999959,
+        "max_rel_change": 0.013377926421404545,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Cocoa": {
@@ -427,7 +424,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 13,
@@ -436,9 +433,9 @@
         },
         "removed_total": 13,
         "reordered": false,
-        "usable_observations": 5465,
+        "usable_observations": 5518,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -447,38 +444,38 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5465,
+        "records": 5518,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5454,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5465,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 29.0,
+        "max_rel_change": 0.005432746346946422,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Lumber": {
       "symbol": "LBS=F",
       "status": "retained",
       "reasons": [
-        "response rejected: no usable observations (5478 row(s) removed: nan=5478)"
+        "response rejected: no usable observations (5531 row(s) removed: nan=5531)"
       ],
       "price_field": null,
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
-          "nan": 5478,
+          "nan": 5531,
           "infinite": 0,
           "non_numeric": 0
         },
-        "removed_total": 5478,
+        "removed_total": 5531,
         "reordered": false,
         "usable_observations": 0,
         "first": null,
@@ -486,7 +483,7 @@
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
-        "price_field": "Close"
+        "price_field": "Adj Close"
       },
       "coverage": {
         "records": 1,
@@ -503,7 +500,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 12,
@@ -512,9 +509,9 @@
         },
         "removed_total": 12,
         "reordered": false,
-        "usable_observations": 5466,
+        "usable_observations": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -523,20 +520,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5466,
+        "records": 5519,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5455,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5466,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.990000000000002,
+        "max_rel_change": 0.053168635875402895,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Corn": {
@@ -545,7 +542,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 9,
@@ -554,9 +551,9 @@
         },
         "removed_total": 9,
         "reordered": false,
-        "usable_observations": 5469,
+        "usable_observations": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -565,20 +562,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5469,
+        "records": 5522,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5458,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5469,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.25,
+        "max_rel_change": 0.0004995004995004995,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     },
     "Wheat": {
@@ -587,7 +584,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5478,
+        "rows_received": 5531,
         "removed_rows": {
           "null": 0,
           "nan": 7,
@@ -596,9 +593,9 @@
         },
         "removed_total": 7,
         "reordered": false,
-        "usable_observations": 5471,
+        "usable_observations": 5524,
         "first": "2005-01-03",
-        "last": "2026-09-30",
+        "last": "2026-12-15",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [
@@ -607,20 +604,20 @@
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5471,
+        "records": 5524,
         "first": "2005-01-03",
-        "last": "2026-09-30"
+        "last": "2026-12-15"
       },
       "revisions": {
-        "shared_dates": 5460,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
+        "shared_dates": 5471,
+        "revised_dates": 1,
+        "first_revised": "2026-09-30",
+        "last_revised": "2026-09-30",
+        "max_abs_change": 0.75,
+        "max_rel_change": 0.0011111111111111111,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-10-01T02:58:14.066489+00:00",
+      "last_successful_refresh_utc": "2026-12-16T17:08:46.634712+00:00",
       "last_successful_refresh_known": true
     }
   }
