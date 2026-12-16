@@ -1,11 +1,15 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-16 (tax schedules and financing stub; uncommitted after `283465e`)
+**Last updated:** 2026-12-16 (investment workspace after `a11138d`; holding and thesis are browser-only and not yet activated in your browser)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
 
 Stage 1B chart/event/snapshot integrity work is delivered. This file is the concise status/backlog, not a full transcript. Pre-cleanup history: recovery ZIP (`Kutun-Terminal-main/STAGE1B_STATUS.md`, `PROJECT_CONTEXT.md`, `DATA_COVERAGE_AUDIT.md`, `EVENT_DATE_AUDIT.md`) and Git `7f9b987`.
+
+## Investment workspace (2026-12-16)
+
+Portfolio replaces the placeholder. A holding is stored only after "Add my reported Tenaz position" in that browser (`kutun.holdings.v1`). The personal thesis is a separate save (`kutun.theses.v1`) and does not replace the read-only example. Fees stay unknown. Market P&L uses the dated C$42.11 observation, not the model. Peer rows for Harbour and Ithaca are nine-month local-currency research and are not in the Canadian multiple. Weights blend DCF, NAV, and the Vermilion EV/FFO figure only when they sum to 1. The market-implied figure is a TTF shift that matches the observed price, not a new base case. Tax work is committed as `a11138d` and was not pushed.
 
 ---
 

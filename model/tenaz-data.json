@@ -498,8 +498,8 @@
       "productionBoed": 44700,
       "reserves2PMboe": 138,
       "date": "2026-11-01",
-      "source": "Serica half-year results, 6 Aug 2026, US dollars: H1 production 44,700 boe/d, EBITDAX $301M, free cash flow $184M, net cash $26M. These are six months, not LTM, and not in Canadian dollars. 138 mmboe 2P at year-end 2025 is from the November 2026 presentation. No dated CAD or GBP share count is used.",
-      "missing": "Dated CAD or GBP market capitalization, LTM EBITDA/FFO/FCF, CAD net debt"
+      "source": "AIM: SQZ. Reporting currency is US dollars; the listing is sterling. Half-year results, 6 Aug 2026: H1 production 44,700 boe/d, EBITDAX $301M, free cash flow $184M, net cash $26M. Six months, not LTM. EBITDAX is not EBITDA. 138 mmboe 2P at year-end 2025 is from the November 2026 presentation. No dated share count is paired with a price, so market cap and enterprise value are not calculated.",
+      "missing": "Dated share price and actual shares outstanding on the same day; LTM EBITDA, FFO and free cash flow; a sterling or CAD enterprise-value bridge"
     },
     {
       "name": "Kistos Holdings",
@@ -507,8 +507,26 @@
       "productionBoed": 20500,
       "reserves2PMboe": 47.6,
       "date": "2026-06-30",
-      "source": "Kistos RNS, 28 July 2026: H1 2026 pro forma production 20,500 boe/d, pro forma 2P 47.6 MMboe, adjusted net debt USD 23 million. No CAD share price in that release, so it is excluded from the multiples.",
-      "missing": "CAD market cap, CAD net debt, LTM EBITDA, LTM FFO"
+      "source": "AIM: KIST. RNS 28 July 2026: H1 2026 pro forma production 20,500 boe/d, pro forma 2P 47.6 MMboe, adjusted net debt USD 23 million. Pro forma is not the reported historical result. No share count or price is in that release, so market cap is not calculated.",
+      "missing": "Dated price, actual shares outstanding, LTM EBITDA, LTM FFO, and an enterprise-value bridge in one currency"
+    },
+    {
+      "name": "Harbour Energy",
+      "confirmed": false,
+      "productionBoed": 501000,
+      "date": "2026-11-04",
+      "currency": "USD",
+      "source": "LSE: HBR. November 2026 presentation: Q1-Q3 2026 production 501 kboepd (not LTM; full-year guidance 500-505). Q1-Q3 EBITDAX $6.8bn and free cash flow $2.4bn. EBITDAX is not EBITDA and is not FFO. Net debt $5.1bn at 30 Sep 2026, 0.6x net debt / LTM EBITDAX (the leverage ratio uses LTM; the $6.8bn does not). Voting shares 1,580 million as at May 2026, before later buybacks, so that count is not paired with a December price. A secondary screen showed 249.20 pence on 14 Dec 2026; that is not an exchange feed and is not used as market cap. LLOG and Waldorf were acquired; Indonesia was sold. Mix includes Norway, the UK, Argentina, the US and Mexico.",
+      "missing": "Shares outstanding on the price date after buybacks; an exchange price; LTM EBITDAX as a reported number rather than the 0.6x ratio; reserves with an effective date; leases and decommissioning in the enterprise-value bridge"
+    },
+    {
+      "name": "Ithaca Energy",
+      "confirmed": false,
+      "productionBoed": 125000,
+      "date": "2026-11-18",
+      "currency": "USD",
+      "source": "LSE: ITH. Nine months to 30 Sep 2026, from the 18 Nov 2026 results: production 125 kboe/d (year-to-date, not LTM; full-year guidance 123-127). EBITDAX $1,784 million. Free cash flow $773 million. Adjusted net debt $988.5 million and cash $598 million. EBITDAX, cash from operations, and free cash flow are not interchangeable. FT.com showed 226.80 pence at 14 Dec 2026 12:54 GMT, delayed. A third-party sterling market value is not used. No share count is paired with that price.",
+      "missing": "Actual shares outstanding on the price date; an exchange price file; LTM rather than nine-month EBITDAX and free cash flow; reserves and decommissioning with an effective date"
     }
   ],
   "statementCoverage": {

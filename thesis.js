@@ -2192,6 +2192,85 @@
         }).catch(function () { /* the desk still lists theses */ });
         loadNewsCache();
         loadQuoteCache(function () { if (state.open) renderEditor(); });
+        root.KutunThesis.openSaved = function (id) {
+            var found = state.saved.filter(function (t) { return t.id === id; })[0];
+            if (!found) {
+                var loaded = readStored(storage);
+                if (loaded.ok) {
+                    state.saved = loaded.theses;
+                    found = state.saved.filter(function (t) { return t.id === id; })[0];
+                }
+            }
+            if (!found) return false;
+            state.open = clone(found);
+            state.dirty = false;
+            state.editing = false;
+            try { if (session) session.setItem(OPEN_KEY, id); } catch (e) { /* hint only */ }
+            renderList();
+            renderEditor();
+            return true;
+        };
+    }
+
+    var PERSONAL_TENAZ_ID = 'personal-tenaz-2026-12-16';
+
+    function personalTenazThesis(iso) {
+        var t = blankThesis(iso, PERSONAL_TENAZ_ID);
+        t.example = false;
+        t.readOnly = false;
+        t.title = 'Tenaz Energy: personal thesis for the 14 Dec 2026 purchase';
+        t.ticker = 'TNZ';
+        t.aliases = ['tsx:TNZ', 'Tenaz Energy'];
+        t.status = 'monitoring';
+        t.geography = 'Netherlands gas (TTF) and Canada';
+        t.industryExposure = 'Energy: European natural gas';
+        t.development = 'Recorded on 16 Dec 2026 as the rationale recalled for a purchase on 14 Dec 2026. These are user beliefs pending verification. They are not a journal written on the purchase date. 2P means proved plus probable reserves. 2C means best-estimate contingent resources. Neither a resource volume nor executive share ownership establishes investment value.';
+        t.timing = 'Through the 2026 reserve report and the 2027 production year. Not a price target.';
+        t.catalysts = 'Year-end 2026 reserves; 2027 wells; hedge roll-off; a sourced change in European gas supply.';
+        t.beneficiaries = 'Unhedged Netherlands gas volumes, if TTF rises and the volumes are produced.';
+        t.adverselyAffected = 'European gas buyers, and Tenaz equity if hedges, tax, or funding absorb the price move.';
+        t.links = [
+            { effect: 'A supply shock reaches TTF', mechanism: 'User belief: European security tension or a Middle East shipping disruption reduces alternative gas supply. This pass did not verify a December 2026 NATO operational fact. Serica\'s 6 Aug 2026 half-year report described Strait of Hormuz constraints as a first-half 2026 price influence. That is not a December 2026 fact.' },
+            { effect: 'TTF reaches realized prices only on unhedged volumes', mechanism: 'Q4 2026 is about 72% hedged and 2027 about 48% hedged at strikes well below recent spot. The same shock is not applied again to hedged volumes.' },
+            { effect: 'Cash flow, tax, and the equity bridge', mechanism: 'Higher unhedged realized prices raise field cash flow, then cash tax (Netherlands CIT and state profit share, Canada if the loss pool is used up) and the financing bridge. Demand destruction, other LNG supply, storage, policy intervention, a higher discount rate, and abandonment are offsets, not a second copy of the price shock.' }
+        ];
+        t.evidence = [
+            { kind: 'sourced', text: '2P reserves 91.7 MMboe and separate contingent resources at 31 Dec 2025. 2C is not proved reserves.', sourceUrl: 'https://www.tenazenergy.com/reports-and-filings', sourceDate: '2026-03-11', note: 'AIF 2025. Volume is not value.' },
+            { kind: 'sourced', text: 'At 8 Dec 2025, directors and officers owned 5.2 million common shares (16.3% basic). They no longer held warrants or stock options. Another 3.0 million shares were issuable under DSUs, RSUs, PSUs, and other warrants. Awards are not the same as shares bought with personal capital.', sourceUrl: 'https://www.newsfilecorp.com/release/277365/TENAZ-ENERGY-CORP.-ANNOUNCES-EXERCISE-OF-WARRANTS-AND-OPTIONS-INCREASING-DIRECTOR-AND-OFFICER-SHARE-OWNERSHIP', sourceDate: '2025-12-08', note: 'Company release. Not a later SEDI extract.' },
+            { kind: 'assumption', text: 'User belief, recalled 16 Dec 2026: European energy security and Russia/NATO tension may support demand for non-Russian gas. Not verified as a December 2026 operational fact in this pass.', sourceUrl: '', sourceDate: '2026-12-16', note: 'Belief, not a sourced event.' },
+            { kind: 'sourced', text: 'User belief, recalled 16 Dec 2026: Middle East shipping disruption may tighten LNG and support TTF. The sourced shipping reference on file is Serica\'s H1 2026 comment, not a December observation.', sourceUrl: 'https://www.serica-energy.com/media/vx1buftj/serica-2026-hy-results-final.pdf', sourceDate: '2026-08-06', note: 'H1 2026 company commentary. The December belief itself is not this source.' }
+        ];
+        t.counterevidence = [
+            { kind: 'sourced', text: 'Hedges, demand destruction, other LNG, storage, and policy can offset a TTF spike. The model already contains the hedge book; do not add the same price shock twice.', sourceUrl: '', sourceDate: '2026-11-04', note: 'Q3 2026 hedge table.' },
+            { kind: 'sourced', text: 'Cash tax and the abandonment tail can absorb cash flow even if the gas price is higher.', sourceUrl: '', sourceDate: '2026-12-16', note: 'Model tax schedule, assumption-dependent.' }
+        ];
+        t.marketExpectations = 'The observed market price and the model value are different numbers. See Valuation for the market-implied TTF shift. This thesis does not set a target.';
+        t.supportConditions = 'A dated primary update that 2P or 2C moved for an economic reason the model can represent, or a sourced TTF move that survives the hedge book.';
+        t.invalidateConditions = '2027 volumes miss guidance; TTF falls through the hedge strikes; a primary filing shows director and officer common-share ownership materially reduced; or the tax and funding bridge consumes the unhedged cash flow.';
+        t.nextReviewDate = '2027-03-31';
+        t.holding = {
+            label: 'Tenaz Energy TSX:TNZ user-reported',
+            shares: '10',
+            tradeDate: '2026-12-14',
+            costBasis: 'CAD 42.17 execution; consideration CAD 421.70; fees unknown, not assumed zero'
+        };
+        t.drivers = [
+            { id: 'reserves', step: 'development', branch: 'main', evidence: 'User hypothesis: 2P and 2C may support later development. Sourced opening point is the AIF at 31 Dec 2025, not a 2026 update.', observationDate: '2026-12-16', assumption: 'Development still has to be drilled, funded, and taxed. Volume is not value.', metric: '2P and 2C', direction: 'unclear', timing: 'Year-end 2026 reserve report', invalidation: 'Revisions down, or development capital that does not add flowing barrels.', inputState: 'assumption' },
+            { id: 'ownership', step: 'valuation', branch: 'main', evidence: 'User hypothesis: executive ownership may align management. Primary disclosure: 5.2 million common shares at 8 Dec 2025. Options and warrants held by directors and officers were exercised or gone. DSUs, RSUs, and PSUs are not common shares.', observationDate: '2025-12-08', assumption: 'Alignment is not a cash-flow input and is not a valuation by itself.', metric: 'common shares owned', direction: 'unclear', timing: 'Next information circular', invalidation: 'A later primary filing shows the common-share stake sold down.', inputState: 'observation' },
+            { id: 'security', step: 'operating', branch: 'main', evidence: 'User hypothesis: European security and Russia/NATO tension may support alternative gas demand. Not verified here as a December 2026 fact.', observationDate: '2026-12-16', assumption: 'Path: event, then gas demand, then TTF, then unhedged realized price. Demand destruction and storage work the other way.', metric: 'TTF', direction: 'up', timing: 'Unspecified; not a forecast', invalidation: 'TTF does not rise, or hedges cover the volume.', inputState: 'assumption' },
+            { id: 'lng', step: 'operating', branch: 'offset', evidence: 'User hypothesis: Middle East shipping disruption may tighten LNG. Sourced related comment is Serica H1 2026, not December 2026.', observationDate: '2026-08-06', assumption: 'Other LNG supply, policy intervention, and higher financing costs are offsets. Do not apply this shock on top of the security driver if both are the same TTF move.', metric: 'TTF', direction: 'up', timing: 'Unspecified', invalidation: 'Shipping normalizes or other supply replaces the barrels.', inputState: 'assumption' }
+        ];
+        return t;
+    }
+
+    function savePersonalTenaz(storage, iso) {
+        var loaded = readStored(storage);
+        if (!loaded.ok) return { ok: false, error: loaded.error, saved: false };
+        if (loaded.theses.some(function (t) { return t.id === PERSONAL_TENAZ_ID; })) return { ok: true, already: true, saved: true };
+        var thesis = personalTenazThesis(iso);
+        var written = commitSave(loaded.theses, thesis, storage, iso, 'Personal Tenaz thesis from the purchase rationale, recorded as recalled. Not a 14 Dec journal entry.');
+        if (!written.ok) return { ok: false, error: written.error, saved: false };
+        return { ok: true, already: false, saved: true, id: PERSONAL_TENAZ_ID };
     }
 
     root.KutunThesis = {
@@ -2231,6 +2310,9 @@
         quoteFreshness: quoteFreshness,
         previousWeekday: previousWeekday,
         sampleProducerThesis: sampleProducerThesis,
+        PERSONAL_TENAZ_ID: PERSONAL_TENAZ_ID,
+        personalTenazThesis: personalTenazThesis,
+        savePersonalTenaz: savePersonalTenaz,
         attachRevision: attachRevision,
         readRevision: readRevision,
         compareThesis: compareThesis,
@@ -2241,4 +2323,5 @@
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', function () { mount(document); });
     }
+    if (typeof module === 'object' && module.exports) module.exports = root.KutunThesis;
 })(typeof window !== 'undefined' ? window : globalThis);

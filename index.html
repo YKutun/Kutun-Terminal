@@ -739,6 +739,13 @@
             height: 100%;
             min-height: 0;
         }
+        #portfolio-root {
+            display: block;
+            height: auto;
+            max-width: 720px;
+            padding: 16px;
+        }
+        #portfolio-root .thesis-card { display: block; width: 100%; margin: 8px 0; }
         .thesis-pane {
             background: #0d0d0d;
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -804,7 +811,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=s4d" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=s4e" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -1072,9 +1079,10 @@
     <!-- ════════════════════════════════════════
          TAB 7: PORTFOLIO & WATCHLIST
     ════════════════════════════════════════ -->
-    <div id="portfolio" class="tab-content ph-tab">
-        <h2>PORTFOLIO &amp; WATCHLIST</h2>
-        <div class="ph-box">[ LIVE FUND PERFORMANCE &amp; WATCHLIST MANAGEMENT — IN DEVELOPMENT ]</div>
+    <div id="portfolio" class="tab-content">
+        <div id="portfolio-root">
+            <p class="thesis-note">Loading holdings…</p>
+        </div>
     </div>
 
     <!-- ════════════════════════════════════════
@@ -1213,8 +1221,9 @@
 <!-- ── App Logic ── -->
 <script src="app.js?v=workspace"></script>
 <script src="material.js?v=review1"></script>
-<script src="research/workspace-core.js?v=s4d"></script>
-<script src="thesis.js?v=s4d"></script>
+<script src="holdings.js?v=s4f"></script>
+<script src="research/workspace-core.js?v=s4e"></script>
+<script src="thesis.js?v=s4f"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 <!-- Cytoscape.js 3.30.2, dagre 0.8.5, cytoscape-dagre 2.5.0 (all MIT). Pinned. Impact Map only; a list fallback renders if they fail. -->
 <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
@@ -1222,11 +1231,11 @@
 <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
 <script src="world/model.js?v=workspace"></script>
 <script src="world/research.js?v=workspace"></script>
-<script src="world/monitor.js?v=s4d"></script>
-<script src="world/impact-graph.js?v=s4d"></script>
-<script src="world/impact-map.js?v=s4d"></script>
-<script src="model/fin-core.js?v=s4d"></script>
-<script src="model/tenaz-model.js?v=s4d"></script>
-<script src="model/valuation-ui.js?v=s4d"></script>
+<script src="world/monitor.js?v=s4e"></script>
+<script src="world/impact-graph.js?v=s4e"></script>
+<script src="world/impact-map.js?v=s4e"></script>
+<script src="model/fin-core.js?v=s4e"></script>
+<script src="model/tenaz-model.js?v=s4e"></script>
+<script src="model/valuation-ui.js?v=s4f"></script>
 </body>
 </html>

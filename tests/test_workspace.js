@@ -1,0 +1,33 @@
+'use strict';
+const assert = require('assert');
+const H = require('../holdings.js');
+const Thesis = require('../thesis.js');
+
+const mem = { store: {}, getItem(k) { return this.store[k] || null; }, setItem(k, v) { this.store[k] = String(v); } };
+const book = H.emptyBook();
+const fake = { id: 'test-pos', instrumentId: 'test:ABC', name: 'Example', ticker: 'ABC', listing: 'TEST', currency: 'CAD', purchaseDate: '2026-01-02', quantity: 2, executionPrice: 10, consideration: 20, fees: null, source: 'test' };
+const once = H.addPosition(book, fake);
+const twice = H.addPosition(once.book, fake);
+assert.strictEqual(once.added, true);
+assert.strictEqual(twice.added, false);
+assert.strictEqual(twice.book.positions.length, 1);
+const marked = H.mark(fake, { value: 11, date: '2026-01-03', source: 'test quote' });
+assert.strictEqual(marked.marketValue, 22);
+assert.strictEqual(marked.unrealizedBeforeFees, 2);
+assert.strictEqual(H.mark(fake, null).marketValue, null);
+const written = H.writeBook(mem, once.book);
+assert.strictEqual(written.ok, true);
+assert.strictEqual(H.readBook(mem).book.positions.length, 1);
+
+const iso = '2026-12-16T15:00:00.000Z';
+const thesis = Thesis.personalTenazThesis(iso);
+const check = Thesis.validateThesis(thesis);
+assert.strictEqual(check.ok, true, (check.errors || []).join('; '));
+assert.strictEqual(thesis.example, false);
+assert.strictEqual(thesis.readOnly, false);
+assert.notStrictEqual(thesis.id, 'example-tenaz-readonly');
+assert.strictEqual(thesis.journal.length, 0);
+const saved = Thesis.savePersonalTenaz(mem, iso);
+assert.strictEqual(saved.saved, true);
+assert.strictEqual(Thesis.savePersonalTenaz(mem, iso).already, true);
+console.log('workspace tests passed');

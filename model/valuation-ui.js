@@ -115,6 +115,7 @@
             s.edits = d.edits || {};
             s.price = d.price || null;
             s.peers = d.peers || {};
+            s.weights = d.weights || null;
             if (d.active && s.scenarios[d.active]) s.active = d.active;
             s.loadNote = '';
         } catch (e) { s.loadNote = 'Saved valuation workspace could not be read; defaults are shown and nothing was overwritten.'; s.readOnlyStore = true; }
@@ -125,7 +126,7 @@
         var user = {};
         st.order.forEach(function (id) { if (!BUILT_IN[id]) user[id] = st.scenarios[id]; });
         try {
-            root.localStorage.setItem(STORE, JSON.stringify({ schema: 1, kind: 'kutun-valuation', model: 'tenaz', savedAt: new Date().toISOString(), active: st.active, scenarios: user, edits: st.edits, price: st.price, peers: st.peers }));
+            root.localStorage.setItem(STORE, JSON.stringify({ schema: 1, kind: 'kutun-valuation', model: 'tenaz', savedAt: new Date().toISOString(), active: st.active, scenarios: user, edits: st.edits, price: st.price, peers: st.peers, weights: st.weights || null }));
         } catch (e) { /* storage full or blocked; the session keeps working */ }
     }
 
@@ -420,6 +421,50 @@
         card('Market price observation', price ? money(price.value) : 'None', price ? (price.date + ' · ' + price.source) : 'Enter a sourced price below');
         if (price) card('Common equity vs observed price', pct(cur.commonPerShare / price.value - 1), 'Gap to the common-equity value, not a forecast return');
         pane.appendChild(cards);
+        pane.appendChild(el('h3', '', 'Method weights'));
+        pane.appendChild(el('p', 'val-note', 'DCF, reserve NAV, and a comparable multiple are different methods. They are not averaged unless you enter weights that sum to 1. An empty weight means that method is shown and not blended. The blend is not a new cash-flow model.'));
+        var w = st.weights || { dcf: '', nav: '', comps: '' };
+        var wrow = el('div', 'val-row');
+        function weightInput(key, label) {
+            var input = numInput(w[key], '0.01');
+            input.setAttribute('aria-label', label + ' weight');
+            input.addEventListener('change', function () {
+                if (!st.weights) st.weights = { dcf: '', nav: '', comps: '' };
+                st.weights[key] = input.value === '' ? '' : parseFloat(input.value);
+                persist();
+                render();
+            });
+            wrow.appendChild(field(label, input));
+        }
+        weightInput('dcf', 'DCF weight');
+        weightInput('nav', 'NAV weight');
+        weightInput('comps', 'Comps weight');
+        pane.appendChild(wrow);
+        var compImplied = null;
+        (data.peerObservations || []).forEach(function (o) {
+            if (!o.confirmed || o.currency !== 'CAD' || !isNum(o.marketCap) || !isNum(o.netDebt) || !isNum(o.ffo) || !(o.ffo > 0)) return;
+            var mult = (o.marketCap + o.netDebt) / o.ffo;
+            var ltmFfo = null;
+            try {
+                var S = data.statements.data;
+                var l = F.ltm(F.normalizePeriod(S.FY2025), F.normalizePeriod(S['9M2026']), F.normalizePeriod(S['9M2025']));
+                ltmFfo = l.ffo / 1000;
+            } catch (e) { ltmFfo = null; }
+            if (isNum(ltmFfo) && isNum(data.debt.netDebtQ3.value)) compImplied = (mult * ltmFfo - data.debt.netDebtQ3.value / 1000) / (cur.inputs.scalars.dilutedShares / 1000);
+        });
+        var parts = [['DCF common equity', cur.commonPerShare], ['NAV after tax', navAT.perShare], ['CAD comps, EV/FFO', compImplied]];
+        var blend = null;
+        var nums = [w.dcf, w.nav, w.comps].map(function (x) { return x === '' || x == null ? null : Number(x); });
+        if (nums.every(isNum) && Math.abs(nums[0] + nums[1] + nums[2] - 1) < 0.001 && parts.every(function (p) { return isNum(p[1]); })) {
+            blend = nums[0] * parts[0][1] + nums[1] * parts[1][1] + nums[2] * parts[2][1];
+        }
+        pane.appendChild(el('p', '', parts.map(function (p) { return p[0] + ' ' + (isNum(p[1]) ? money(p[1]) : 'n/a'); }).join(' · ') + (blend == null ? '. No blend.' : '. Weighted blend ' + money(blend) + '.')));
+        if (price) {
+            var implied = F.bisect(function (v) { return perShareWith(st.active, [{ type: 'add', key: 'ttf', value: v }]); }, price.value, -40, 80, { tol: 0.05, maxIter: 28 });
+            pane.appendChild(el('p', 'val-note', implied.ok
+                ? ('Market-implied expectation: the observed ' + money(price.value) + ' equals this scenario\'s algebraic residual if TTF is shifted by ' + (implied.value > 0 ? '+' : '') + fmt(implied.value, 1) + ' EUR/MWh in every period. Common equity stays floored at zero when the residual is negative. The shift is not the base case.')
+                : ('Market-implied expectation: no TTF shift between -40 and +80 EUR/MWh makes this scenario\'s residual equal the observed ' + money(price.value) + '. The market price and the model are different objects.')));
+        }
         pane.appendChild(el('h3', '', 'Scenarios'));
         pane.appendChild(scenarioTable(false));
         var negative = st.order.filter(function (id) { return scenarioRun(id).equity < 0; });
@@ -759,7 +804,7 @@
         (data.peerObservations || []).forEach(function (o) {
             if (o.missing) pane.appendChild(el('p', 'val-note', o.name + ' missing: ' + o.missing + '. ' + (o.source || '')));
         });
-        pane.appendChild(el('p', 'val-note', 'Harbour Energy and Ithaca Energy stay candidates. No dated CAD market cap, net debt and LTM earnings were verified for them. Serica H1 2026 EBITDAX and free cash flow are in US dollars and are not in this median. Vermilion production in the multiple is the nine-month 2026 average, not LTM. Vermilion does not report EBITDA, so EV/EBITDA has no peer in this set. Tenaz LTM free cash flow is about zero, so EV/FCF is not applied to Tenaz.'));
+        pane.appendChild(el('p', 'val-note', 'Only Vermilion is in the Canadian median. Serica and Kistos are six-month US-dollar figures. Harbour and Ithaca are nine-month figures, not LTM, and their December sterling prices are not multiplied by a May or unknown share count. EBITDAX is not EBITDA, FFO, cash from operations, or free cash flow. Local currency is kept; no FX conversion is invented.'));
         if (!used.length) { pane.appendChild(el('p', 'val-warn', 'No confirmed peer has a market cap and net debt, so no implied value is shown.')); return; }
         var mult = used.map(function (p) { var d = st.peers[p.name]; return F.peerMultiples({ marketCap: d.marketCap, netDebt: d.netDebt, ebitda: d.ebitda, ffo: d.ffo, productionBoed: d.productionBoed ? d.productionBoed / 1000 : null, reserves2PMboe: d.reserves2PMboe, fcf: d.fcf }); });
         var S = data.statements.data;
