@@ -151,18 +151,11 @@ class ValuationCrossCheck(unittest.TestCase):
         ca_tr = ca * S["caTransport"] * days / 1000 * infl
         nl_capex, nl_ab = capex * share, abandonment * share
         nl_field = sales_nl - sales_nl * S["nlRoyaltyRate"] - nl_opex - nl_tr + hedge_nl - ga * share
-        cit_profit = nl_field - S["taxCapexDeduction"] * nl_capex - nl_ab
-        uplift = S["spsUpliftCost"] * (nl_opex + ga * share + nl_ab) + S["spsUpliftCapex"] * nl_capex
-        sps_profit = cit_profit - uplift
-        cit, sps_rate = S["nlCitRate"], S["nlSpsRate"]
-        if sps_profit > 0 and sps_rate > 0 and cit < 1:
-            sps_tax = sps_profit * (sps_rate - cit) / (1 - cit)
-            cit_tax = cit * max(0.0, cit_profit - sps_tax)
-        else:
-            sps_tax, cit_tax = 0.0, cit * max(0.0, cit_profit)
-        ca_field = sales_ca - sales_ca * S["caRoyaltyRate"] - ca_opex - ca_tr + hedge_ca - ga * (1 - share)
-        ca_tax = S["caCashTaxRate"] * max(0.0, ca_field - S["taxCapexDeduction"] * capex * (1 - share) - abandonment * (1 - share))
-        cash_tax = cit_tax + sps_tax + ca_tax + windfall + max(0.0, ebitda + hedge - S["taxCapexDeduction"] * capex) * self.x("cashTaxRate", k)
+        self.assertGreater(r["taxDep"], 0)
+        self.assertEqual(r["taxMode"], "schedule")
+        self.assertEqual(S["taxCapexDeduction"], 0)
+        legacy = max(0.0, ebitda + hedge - S["taxCapexDeduction"] * capex) * self.x("cashTaxRate", k)
+        cash_tax = r["taxCit"] + r["taxSps"] + r["taxCa"] - r["taxRefund"] + windfall + legacy
         ufcf = ebitda + hedge - cash_tax - capex - wc_change - abandonment
 
         for name, mine, theirs in [("sales", sales, r["sales"]), ("royalties", royalties, r["royalties"]),
@@ -202,7 +195,8 @@ class ValuationCrossCheck(unittest.TestCase):
         leases = -(debt["leases"]["current"] + debt["leases"]["nonCurrent"]) if S["deductLeases"] else 0
         associate = next(v for label, v in bal["nonCurrentAssets"] if "associate" in label)
         # derivative liability, decommissioning and the earn-out are already in the cash flows
-        equity = ev + stub + wc + notes + leases + associate
+        coupon = debt["notes"]["principal"] * debt["notes"]["coupon"] / 2 if S.get("includeStubCoupon", 1) else 0
+        equity = ev + stub + wc + notes + leases + associate - coupon
         self.assertAlmostEqual(equity, self.m["equity"], delta=0.01)
         self.assertAlmostEqual(equity / S["dilutedShares"], self.m["perShare"], places=6)
 

@@ -94,15 +94,31 @@
             { key: 'extraSwapPrice', group: 'Hedging', label: 'Additional TTF swap price', unit: 'EUR/MWh', kind: 'series', basis: 'assumption', value: function () { return 40; }, note: '', source: '' },
 
             // Scalars
+            { key: 'modelVersion', group: 'Valuation', label: 'Model version', unit: 'id', kind: 'scalar', basis: 'sourced', value: 'tax-2026-12-16', note: 'Tax pools, straight-line Netherlands depreciation, loss carry-forward and a dated financing stub. The frozen C$7.07 file is the prior version.', source: '' },
             { key: 'valuationDate', group: 'Valuation', label: 'Valuation date', unit: 'date', kind: 'scalar', basis: 'sourced', value: '2026-12-15', note: 'The day after the 2026-12-14 information cutoff. The balance sheet is still 2026-09-30, so cash flow from 2026-10-01 up to this date is an estimate in the equity bridge, not a reported balance.', source: 'pr-2026-12-14' },
             { key: 'nlCitRate', group: 'Tax', label: 'Netherlands corporate tax rate', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.258, note: 'Statutory rate on taxable profit above EUR 200,000 for 2026. The 19% band is immaterial at this scale and is not applied.', source: 'Belastingdienst, vennootschapsbelastingtarief 2026' },
             { key: 'nlSpsRate', group: 'Tax', label: 'Netherlands state profit share', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.50, note: 'Mijnbouwwet article 69 rate. Tenaz says current tax is CIT plus state profit share. Set to 0 to turn SPS off. Q3 2026 paid no SPS because uplift exceeded the base.', source: 'Mijnbouwwet art. 69; q3-2026 MD&A income taxes' },
-            { key: 'spsUpliftCost', group: 'Tax', label: 'SPS uplift on operating costs', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.10, note: 'Extra deduction for SPS on operating, G&A and decommissioning. Depletion uplift is not modelled because the cash tax base is not accounting profit.', source: 'q3-2026 MD&A income taxes' },
+            { key: 'spsUpliftCost', group: 'Tax', label: 'SPS uplift on operating costs', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.10, note: 'Extra deduction for SPS on operating, G&A, decommissioning and, when spsDepletionOn is 1, tax depreciation.', source: 'q3-2026 MD&A income taxes; 2025 FS note 15' },
             { key: 'spsUpliftCapex', group: 'Tax', label: 'SPS uplift on capital', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.40, note: 'Investment deduction for qualifying capital in the state profit share base.', source: 'q3-2026 MD&A; Dutch Mining Act investment deduction' },
-            { key: 'caCashTaxRate', group: 'Tax', label: 'Canada cash tax rate', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0, note: 'Q3 2026 current tax was entirely Netherlands. Canadian tax pools are not in the filings used here, so Canada cash tax defaults to zero. Enter a rate to test it.', source: 'q3-2026 MD&A income taxes' },
+            { key: 'caCashTaxRate', group: 'Tax', label: 'Canada cash tax rate', unit: 'fraction', kind: 'scalar', basis: 'sourced', value: 0.23, note: 'Combined federal and Alberta rate disclosed in the 2025 tax note. A quarter with no Canadian current tax does not set this rate to zero. Cash tax is still zero while the loss pool absorbs income.', source: '2025 FS note 15' },
+            { key: 'nlTaxLifeYears', group: 'Tax', label: 'Netherlands tax life of capital', unit: 'years', kind: 'scalar', basis: 'assumption', value: 10, note: 'Straight-line life for development capex. The 2025 MD&A says accounting DD&A exceeded the amount in taxable income, so full expensing is not supported. The life itself is not disclosed.', source: '2025 MD&A income taxes' },
+            { key: 'nlOpeningTaxBase', group: 'Tax', label: 'Opening Netherlands tax base', unit: 'C$000', kind: 'scalar', basis: 'assumption', value: 0, note: 'Undepreciated tax cost of assets already owned. Not disclosed. The deferred-tax PP&E balance is an accounting temporary difference, not this pool. Zero means only forecast capex is depreciated.', source: '' },
+            { key: 'nlLossOpen', group: 'Tax', label: 'Netherlands loss carry-forward', unit: 'C$000', kind: 'scalar', basis: 'sourced', value: 187100, note: 'Gross losses at 31 Dec 2025. One pool is applied to the combined CIT and SPS base because the note does not split them. Recognized deferred tax on all non-capital losses was only C$23.5M, which does not equal 50% of this balance. The gross loss is used; the deferred-tax asset is not forced to match.', source: '2025 FS note 15' },
+            { key: 'nlLossBand', group: 'Tax', label: 'Netherlands loss band fully usable', unit: 'C$000 per year', kind: 'scalar', basis: 'assumption', value: 1600, note: 'Dutch CIT allows the first EUR 1 million of profit to be offset in full. C$1.6M is EUR 1M at 1.60. The exact euro rate for the tax year is not in the filing.', source: 'Wet Vpb art. 20' },
+            { key: 'nlLossLimit', group: 'Tax', label: 'Netherlands loss limit above the band', unit: 'fraction of profit', kind: 'scalar', basis: 'sourced', value: 0.5, note: 'Profit above the EUR 1 million band can be offset only up to 50%.', source: 'Wet Vpb art. 20' },
+            { key: 'nlCarrybackYears', group: 'Tax', label: 'Netherlands loss carry-back', unit: 'years', kind: 'scalar', basis: 'sourced', value: 1, note: 'CIT carry-back is one year. Applied to the combined cash tax already accrued in the model, including SPS, because separate SPS loss accounts are not disclosed. A refund cannot exceed tax the model has already accrued.', source: 'Wet Vpb art. 20' },
+            { key: 'spsDepletionOn', group: 'Tax', label: 'SPS uplift includes tax depreciation', unit: '1 = yes', kind: 'scalar', basis: 'assumption', value: 1, note: 'The filing gives a 10% uplift on depletion. The model uses tax depreciation as that base, not accounting DD&A.', source: '2025 FS note 15; Q3 2026 MD&A' },
+            { key: 'explImmediate', group: 'Tax', label: 'Exploration capex expensed for tax', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 1, note: 'Forecast exploration capex defaults to zero, so this does not move the base case.', source: '' },
+            { key: 'caPoolRate', group: 'Tax', label: 'Canada pool deduction rate', unit: 'fraction per year', kind: 'scalar', basis: 'assumption', value: 0.30, note: 'Declining-balance proxy for Canadian development expense. The filing does not disclose CDE, CEE, COGPE or CCA balances. A quarter uses the annual rate times days/365.25.', source: 'Income Tax Act CDE rate, not a Tenaz disclosure' },
+            { key: 'caOpeningPool', group: 'Tax', label: 'Opening Canada tax pool', unit: 'C$000', kind: 'scalar', basis: 'assumption', value: 0, note: 'Undisclosed. Unrecognized Canadian oil and gas temporary differences were only C$0.3M at 31 Dec 2025, which is not a pool balance.', source: '2025 FS note 15' },
+            { key: 'caLossOpen', group: 'Tax', label: 'Canada non-capital losses', unit: 'C$000', kind: 'scalar', basis: 'sourced', value: 45200, note: 'C$45.2M at 31 Dec 2025, expiring between 2029 and 2042. The note does not give the amount expiring in each year, so the model does not expire any of it inside the forecast. That is an unresolved restriction.', source: '2025 FS note 15' },
+            { key: 'caCarrybackYears', group: 'Tax', label: 'Canada loss carry-back', unit: 'years', kind: 'scalar', basis: 'sourced', value: 3, note: 'Non-capital loss carry-back is three years. 2024 and 2025 Canadian current tax were zero, so there is no opening refund to claim. A refund appears only after the model has accrued Canadian tax.', source: 'Income Tax Act s. 111' },
+            { key: 'ukLossOpen', group: 'Tax', label: 'United Kingdom losses (not applied)', unit: 'C$000', kind: 'scalar', basis: 'sourced', value: 82900, note: 'Disclosed at 31 Dec 2025. The forecast has no UK taxable income, so this balance is not used.', source: '2025 FS note 15' },
             { key: 'nlCostShare', group: 'Tax', label: 'Netherlands share of unallocated costs', unit: 'fraction', kind: 'scalar', basis: 'calibrated', value: 0.914, note: 'Used for capex, G&A and abandonment when a period has no production. Equals Netherlands PDP divided by total PDP at 2025-12-31. Not a disclosed cost split.', source: 'aif2025 reserve increments' },
             { key: 'discountRate', group: 'Valuation', label: 'Discount rate (nominal, unlevered)', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0.12, note: 'Personal cost of capital for an offshore, gas-weighted, single-basin producer. Not derived from market data.', source: '' },
-            { key: 'dilutedShares', group: 'Valuation', label: 'Diluted shares', unit: '000', kind: 'scalar', basis: 'sourced', value: 34861, note: 'Q3 2026 weighted average diluted shares.', source: 'q3-2026 p. 1' },
+            { key: 'dilutedShares', group: 'Valuation', label: 'Shares for per-share value', unit: '000', kind: 'scalar', basis: 'sourced', value: 33062, note: 'Basic shares outstanding at 2026-09-30. The 14 Dec 2026 release did not update the count. This is a point-in-time basic count, not diluted.', source: 'q3-2026' },
+            { key: 'dilutedProxy', group: 'Valuation', label: 'Q3 diluted weighted-average proxy', unit: '000', kind: 'scalar', basis: 'sourced', value: 34861, note: 'Weighted average diluted shares for the three months ended 2026-09-30. Not used in the per-share value. Nine-month diluted average was 34,239.', source: 'q3-2026 MD&A share table' },
+            { key: 'includeStubCoupon', group: 'Valuation', label: 'Deduct November note coupon in the stub', unit: '1 = yes', kind: 'scalar', basis: 'sourced', value: 1, note: 'The 12% notes pay on 14 May and 14 November. The 14 Nov 2026 coupon falls after the balance sheet and before the valuation date. Set to 0 to match the frozen C$7.07 bridge.', source: 'q3-2026 debt note' },
             { key: 'deductLeases', group: 'Valuation', label: 'Deduct lease liabilities', unit: '1 = yes', kind: 'scalar', basis: 'assumption', value: 1, note: 'Rig and barge lease payments are financing cash flows, not in the capex measure, so they are deducted as debt-like.', source: 'q3-2026 p. 24' },
             { key: 'mwhPerMcf', group: 'Conversion', label: 'MWh per Mcf', unit: 'MWh/Mcf', kind: 'scalar', basis: 'calibrated', value: F.impliedMwhPerMcf(data.conversions.pairs, seg.benchmarks.eurcad), note: 'Implied by Tenaz Q3 2026 EUR/MWh to C$/Mcf conversions at EUR/CAD 1.61. A 1 Mcf = 1 MMBtu basis would be 0.2931.', source: 'q3-2026 p. 6' },
             { key: 'gjPerMcf', group: 'Conversion', label: 'GJ per Mcf', unit: 'GJ/Mcf', kind: 'scalar', basis: 'assumption', value: 1.055, note: '', source: '' },
@@ -129,7 +145,7 @@
             { key: 'caTransport', group: 'Costs', label: 'Canada transportation', unit: 'C$/boe', kind: 'scalar', basis: 'sourced', value: 2.95, note: 'Q3 2026.', source: 'q3-2026 p. 15' },
             { key: 'gaPerYear', group: 'Costs', label: 'G&A', unit: 'C$000/yr', kind: 'scalar', basis: 'calibrated', value: 9000, note: 'Nine-month 2026 G&A was $5.9M after capital allocation; rounded up for growth.', source: 'q3-2026 p. 16' },
             { key: 'inflation', group: 'Costs', label: 'Cost inflation', unit: 'annual', kind: 'scalar', basis: 'assumption', value: 0.02, note: 'Consultant-average deck uses 2%.', source: 'aif2025' },
-            { key: 'taxCapexDeduction', group: 'Tax', label: 'Capex deductible in year', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 1.0, note: 'Simplification of tax depreciation and uplift.', source: '' },
+            { key: 'taxCapexDeduction', group: 'Tax', label: 'Immediate capex deduction', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0, note: 'Set to 1 to restore the frozen audit case, which deducted all capex in the year it was spent. At 0 the tax schedule depreciates Netherlands development capex and pools Canadian capex.', source: '' },
             { key: 'workingCapitalPct', group: 'Costs', label: 'Working capital / annual sales', unit: 'fraction', kind: 'scalar', basis: 'assumption', value: 0.10, note: '', source: '' },
             { key: 'abandonmentTotal', group: 'Capital', label: 'Total remaining abandonment (undiscounted)', unit: 'C$000', kind: 'scalar', basis: 'sourced', value: Math.round(data.reserves.futureNetRevenue2P.abandonment * seg.benchmarks.eurcad), note: 'AIF 2P abandonment and reclamation of EUR 704.3M converted at 1.61.', source: 'aif2025' },
             { key: 'abandonmentTailYears', group: 'Capital', label: 'Abandonment tail periods', unit: 'periods', kind: 'scalar', basis: 'assumption', value: 3, note: 'Periods after the economic limit over which the remaining total is spent.', source: '' },
@@ -234,6 +250,66 @@
         ];
     }
 
+    function stubRollforward(data, forecast, inputs, stub) {
+        var q = forecast.rows.filter(function (r) { return r.key === stub.period; })[0];
+        var pre = q ? 1 - stub.frac : 0;
+        var coupon = 0;
+        var val = inputs.scalars.valuationDate;
+        if (inputs.scalars.includeStubCoupon !== 0 && stub.period && Date.parse('2026-11-14') < Date.parse(val) && Date.parse('2026-11-14') >= Date.parse('2026-10-01')) {
+            coupon = data.debt.notes.principal * data.debt.notes.coupon / 2;
+        }
+        function line(label, amount, kind, note) {
+            return { label: label, amount: amount, kind: kind, note: note };
+        }
+        var lines = [
+            line('Operating cash before tax and capital', q ? (q.ebitda + q.hedge) * pre : 0, 'estimate', 'Q4 model EBITDA and hedges times the fraction of the quarter before the valuation date.'),
+            line('Cash tax accrued in that fraction', q ? -q.cashTax * pre : 0, 'estimate', 'Model cash tax, not a reported instalment. 2025 taxes paid were C$38.0M against current tax expense of C$5.3M; nine-month 2026 taxes paid were C$15.4M against current tax expense of C$20.5M. Those gaps are timing, not forced into this line.'),
+            line('Capital expenditure', q ? -q.capex * pre : 0, 'estimate', 'Model capex for the elapsed fraction. No Q4 capital report exists yet.'),
+            line('Working-capital change', q ? -q.wcChange * pre : 0, 'estimate', 'Change from the 30 Sep level. The 30 Sep deficit itself is a separate bridge line.'),
+            line('Abandonment settled', q ? -q.abandonment * pre : 0, 'estimate', 'Model spend. Nine-month 2026 settlements were C$10.6M and are already in the 30 Sep cash balance.'),
+            line('Contingent consideration paid', q ? -(q.contingentPayment || 0) * pre : 0, 'reported-nil', 'No acquisition or earn-out payment is disclosed between 1 Oct and 15 Dec 2026.'),
+            line('Senior note coupon', -coupon, coupon ? 'contract' : 'none', coupon ? '12% of C$305M for half a year, paid 14 Nov 2026 under the note terms.' : 'Coupon is outside this window.'),
+            line('Note principal and RBL draw', 0, 'reported', 'No principal falls due. The 14 Dec 2026 release increased the undrawn RBL from C$250M to C$300M. Drawn amount remains zero.'),
+            line('Lease principal', 0, 'not applied', 'Lease payments in this window reduce the 30 Sep lease liability, which is already deducted in full. Deducting the cash again would double count.'),
+            line('Dividends', 0, 'none disclosed', 'No dividend is disclosed for this window.'),
+            line('Buybacks', 0, 'undisclosed', 'The nine-month NCIB spent C$16.2M. Nothing is disclosed after 30 Sep, so the estimate is zero rather than a run-rate.'),
+            line('Equity issuance', 0, 'none disclosed', 'Warrant and unit exercises in the nine-month statement are already in the 30 Sep share count.'),
+            line('Acquisitions', 0, 'none disclosed', 'No closing is disclosed in this window.')
+        ];
+        var net = lines.reduce(function (a, l) { return a + l.amount; }, 0);
+        return { lines: lines, coupon: coupon, preFraction: pre, netCash: net, ufcfPortion: stub.amount };
+    }
+
+    function changeFromFrozen(data) {
+        var old = {
+            'scalars.taxCapexDeduction': 1,
+            'scalars.caCashTaxRate': 0,
+            'scalars.nlLossOpen': 0,
+            'scalars.caLossOpen': 0,
+            'scalars.nlCarrybackYears': 0,
+            'scalars.caCarrybackYears': 0,
+            'scalars.spsDepletionOn': 0,
+            'scalars.dilutedShares': 34861,
+            'scalars.includeStubCoupon': 0,
+            'scalars.nlOpeningTaxBase': 0
+        };
+        function value(overrides) {
+            var inputs = F.applyOverrides(buildDefaultInputs(data), overrides);
+            return evaluate(data, inputs).perShare;
+        }
+        var steps = [
+            { label: 'Depreciate Netherlands capex over the tax life instead of deducting it immediately', overrides: { 'scalars.taxCapexDeduction': 0 } },
+            { label: 'SPS uplift on that tax depreciation', overrides: { 'scalars.spsDepletionOn': 1 } },
+            { label: 'Apply the disclosed Netherlands loss pool, with the 50% limit', overrides: { 'scalars.nlLossOpen': 187100 } },
+            { label: 'Netherlands one-year carry-back on abandonment losses', overrides: { 'scalars.nlCarrybackYears': 1 } },
+            { label: 'Canada at 23% with the disclosed loss pool and a 30% pool rate', overrides: { 'scalars.caCashTaxRate': 0.23, 'scalars.caLossOpen': 45200, 'scalars.caCarrybackYears': 3 } },
+            { label: 'Basic shares at 30 Sep 2026 instead of the Q3 diluted average', overrides: { 'scalars.dilutedShares': 33062 } },
+            { label: 'November note coupon in the stub', overrides: { 'scalars.includeStubCoupon': 1 } }
+        ];
+        var bridge = F.valuationBridge(value, old, steps);
+        return bridge;
+    }
+
     function stubCash(forecast, valuationDate) {
         if (!valuationDate) return { amount: 0, frac: 1, period: null };
         var vs = Date.parse(valuationDate);
@@ -253,10 +329,12 @@
         var forecast = F.runForecast(config, inputs);
         var val = F.dcf(forecast, { discountRate: inputs.scalars.discountRate, valuationDate: inputs.scalars.valuationDate });
         var stub = stubCash(forecast, inputs.scalars.valuationDate);
+        var roll = stubRollforward(data, forecast, inputs, stub);
         var items = bridgeItems(data, inputs);
-        if (stub.period) items.unshift({ label: 'Estimated unlevered cash flow after 2026-09-30 and before the valuation date', amount: stub.amount, note: 'Not a reported balance. ' + stub.period + ' is prorated; ' + Math.round((1 - stub.frac) * 100) + '% of that period is treated as already earned because the balance sheet is 30 September 2026.' });
+        if (stub.period) items.unshift({ label: 'Estimated unlevered cash flow after 2026-09-30 and before the valuation date', amount: stub.amount, note: 'Estimate, not a reported balance. ' + stub.period + ' is prorated; ' + Math.round((1 - stub.frac) * 100) + '% of that period is treated as already earned. Financing cash is the next line, not inside this amount.' });
+        if (roll.coupon !== 0) items.splice(1, 0, { label: 'Senior note coupon paid 2026-11-14', amount: -roll.coupon, note: 'Contractual semi-annual coupon. Not in a financial statement after 30 Sep 2026. Excluded from unlevered cash flow, and the note carrying value is not reduced by it, so the cash leaving is deducted here.' });
         var bridge = F.equityBridge(val.enterpriseValue, items, inputs.scalars.dilutedShares);
-        return { forecast: forecast, dcf: val, bridge: bridge, perShare: bridge.perShare, commonPerShare: bridge.commonPerShare, stub: stub, inputs: inputs };
+        return { forecast: forecast, dcf: val, bridge: bridge, perShare: bridge.perShare, commonPerShare: bridge.commonPerShare, stub: stub, stubRoll: roll, inputs: inputs };
     }
     function perShare(data, inputs) { return evaluate(data, inputs).perShare; }
 
@@ -370,6 +448,7 @@
         catalog: catalog, buildDefaultInputs: buildDefaultInputs, makeConfig: makeConfig, ttfFor: ttfFor,
         bridgeItems: bridgeItems, evaluate: evaluate, perShare: perShare, navTable: navTable,
         historicalComparison: historicalComparison, reserveRollforward: reserveRollforward, stubCash: stubCash,
+        stubRollforward: stubRollforward, changeFromFrozen: changeFromFrozen,
         PEERS: PEERS, producedBeforeBase: producedBeforeBase
     };
 });

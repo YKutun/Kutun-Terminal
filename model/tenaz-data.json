@@ -458,7 +458,8 @@
     "unit": "EUR/MWh",
     "source": "Elexys republication of ICE Endex Dutch TTF, updated 15 December 2026",
     "url": "https://www.elexys.be/insights/ice-endex-dutch-natural-gas-forward",
-    "note": "Secondary screen, not an ICE settlement file. The December 2026 contract had expired; Q4 2026 uses the January 2027 contract. 2033 and later repeat Cal-32 and are extrapolation.",
+    "note": "Secondary screen, not an ICE settlement file. Checked against the Elexys page updated 15 December 2026. Monthly Jan-27 71.68, Feb-27 71.41 and Mar-27 69.50 day-weight to 70.845, matching published Q1-27 70.84. No December 2026 contract is on that page. Q4 2026 therefore uses the January 2027 contract, 0.84 EUR/MWh above the Q1-27 quote. Cal-27 60.66 is the annual contract and is not used; 2027 uses the four quarterly quotes. 2033 and later repeat Cal-32 and are extrapolation.",
+    "proxy": { "period": "2026Q4", "used": "Jan-27", "value": 71.68, "alternate": "Q1-27", "alternateValue": 70.84, "gapEurMwh": 0.84 },
     "extrapolation": 24.94,
     "quotes": {
       "2026Q4": 71.68,
@@ -477,16 +478,17 @@
     {
       "name": "Vermilion Energy",
       "confirmed": true,
-      "marketCap": 2900,
-      "netDebt": 900,
+      "marketCap": 2896.3,
+      "netDebt": 1165.4,
       "ebitda": null,
-      "ffo": null,
-      "productionBoed": 122400,
+      "ffo": 941.2,
+      "productionBoed": 122888,
       "reserves2PMboe": 592.3,
-      "fcf": null,
+      "fcf": 358.8,
       "date": "2026-10-30",
-      "source": "Vermilion Q3 2026 presentation: C$19.13 and 151.4 million shares on 30 Oct 2026; market cap C$2.9B and EV C$3.8B (net debt implied C$0.9B). Production is 2026 guidance of 122,400 boe/d, not LTM. 2P 592.3 MMboe at 31 Dec 2025. LTM EBITDA and FFO were not in that table.",
-      "missing": "LTM EBITDA, LTM FFO, LTM FCF"
+      "currency": "CAD",
+      "source": "Price C$19.13 and 151.4 million shares on 30 Oct 2026 (Q3 presentation) give market cap C$2,896M. Net debt C$1,165M is the 30 Sep 2026 MD&A figure, not the C$0.9B implied by that presentation's C$3.8B enterprise value. LTM FFO C$941M = FY2025 C$1,010.3M + 9M2026 C$700.4M - 9M2025 C$769.5M. LTM FCF C$359M on the same bridge (FFO less drilling, development and exploration). Vermilion does not report EBITDA. Production 122,888 boe/d is the nine-month 2026 average, not LTM. 2P 592.3 MMboe at 31 Dec 2025.",
+      "missing": "LTM EBITDA (issuer does not report it); LTM production (only the nine-month average is used)"
     },
     {
       "name": "Serica Energy",
@@ -496,8 +498,8 @@
       "productionBoed": 44700,
       "reserves2PMboe": 138,
       "date": "2026-11-01",
-      "source": "Serica Cavendish presentation, November 2026: H1 2026 production 44,700 boe/d and 138 mmboe 2P at year-end 2025. A GBP market cap on that slide is attributed to a third-party ranking site, so it is not used. June 2026 net debt was disclosed in USD and is not converted here.",
-      "missing": "CAD market cap, CAD net debt, LTM EBITDA, LTM FFO"
+      "source": "Serica half-year results, 6 Aug 2026, US dollars: H1 production 44,700 boe/d, EBITDAX $301M, free cash flow $184M, net cash $26M. These are six months, not LTM, and not in Canadian dollars. 138 mmboe 2P at year-end 2025 is from the November 2026 presentation. No dated CAD or GBP share count is used.",
+      "missing": "Dated CAD or GBP market capitalization, LTM EBITDA/FFO/FCF, CAD net debt"
     },
     {
       "name": "Kistos Holdings",
@@ -510,9 +512,11 @@
     }
   ],
   "statementCoverage": {
-    "checkedAgainst": "Q3 2026 MD&A text (current tax table) and the internal statement identities. Full line-by-line reperformance of every annual PDF page was not completed in this pass.",
+    "checkedAgainst": "2025 audited financial statements note 15, the 2025 MD&A tax table, and the Q3 2026 MD&A tax table. Full line-by-line reperformance of every annual income-statement line was not completed.",
     "spotChecks": [
-      "Q3 2026 current tax C$12,686k and nine-month current tax C$20,517k, all Netherlands, match the MD&A income-tax table. SPS was nil in the quarter because uplift exceeded the base."
+      "FY2025 current tax expense C$5,269k, all Netherlands, Canada nil. Taxes paid C$37,964k. Taxes payable C$105,997k. Paid does not equal current expense; the payable rose from C$17.0M.",
+      "Nine months 2026 current tax C$20,517k, taxes paid C$15,447k, taxes payable C$117,739k. Opening payable plus current expense minus taxes paid is C$111,067k, C$6,672k short of the closing payable. That gap is not forced closed.",
+      "Note 15 at 31 Dec 2025: Canada non-capital losses C$45.2M, Netherlands losses C$187.1M, UK losses C$82.9M, recognized non-capital-loss deferred tax C$23.5M. The recognized asset is not 50% of the Netherlands losses."
     ],
     "reported": ["FY2021 income, balance, cash flow, equity", "FY2022 same", "FY2023 same", "FY2024 same (2025 comparative column)", "FY2025 same", "9M2025 income, cash flow, equity (no balance sheet)", "9M2026 income, balance, cash flow, equity", "Q3 2025, Q2 2026, Q3 2026 operating lines only"],
     "derived": ["LTM Q3 2026 flows = FY2025 + 9M2026 - 9M2025"],

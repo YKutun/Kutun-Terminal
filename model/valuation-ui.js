@@ -406,11 +406,13 @@
         var cards = el('div', 'val-cards');
         function card(k, v, s) { var c = el('div', 'val-card'); c.appendChild(el('div', 'k', k)); c.appendChild(el('div', 'v', v)); if (s) c.appendChild(el('div', 's', s)); cards.appendChild(c); }
         var edited = Object.keys(st.edits[st.active] || {});
+        pane.appendChild(el('p', 'val-note', 'Model ' + (cur.inputs.scalars.modelVersion || '') + '. Common equity uses basic shares outstanding at 30 Sep 2026 (' + fmt(cur.inputs.scalars.dilutedShares) + ' thousand). The Q3 diluted weighted average of ' + fmt(cur.inputs.scalars.dilutedProxy) + ' thousand is a proxy and is not the denominator. Intrinsic value is not the observed market price.'));
         if (edited.length) pane.appendChild(el('p', 'val-warn', 'This built-in scenario has ' + edited.length + ' saved edit(s) in this browser, kept as you left them: ' + edited.slice(0, 8).join(', ') + (edited.length > 8 ? '…' : '') + '. Reset on the Scenarios tab restores the code defaults. Unedited ' + st.scenarios[st.active].label + ' common equity is ' + money(run(applyOps(base, st.scenarios[st.active].ops)).commonPerShare) + ' per share.'));
-        if (st.baseline) pane.appendChild(el('p', 'val-note', 'Frozen Stage 4 baseline (read-only, pre-audit): C$' + fmt(st.baseline.base.perShare, 2) + ' per share at ' + pct(st.baseline.discountRate) + ', valuation date ' + st.baseline.valuationDate + '. The same frozen model at 11.3% is C$' + fmt(st.baseline.at11_3pct.perShare, 2) + '. That is a saved discount-rate edit, not a different formula.'));
+        if (st.baseline) pane.appendChild(el('p', 'val-note', 'Frozen Stage 4 baseline (read-only): C$' + fmt(st.baseline.base.perShare, 2) + ' per share at ' + pct(st.baseline.discountRate) + ', valuation date ' + st.baseline.valuationDate + '. The same frozen model at 11.3% is C$' + fmt(st.baseline.at11_3pct.perShare, 2) + '. That 11.3% figure is a saved discount-rate edit.'));
+        if (st.auditBaseline) pane.appendChild(el('p', 'val-note', 'Frozen audit baseline (read-only, ' + st.auditBaseline.git + '): common equity C$' + fmt(st.auditBaseline.base.commonPerShare, 2) + ' per share. Immediate capex deduction, Canada tax rate zero, diluted average ' + fmt(st.auditBaseline.dilutedShares) + ' thousand, valuation date ' + st.auditBaseline.valuationDate + '.'));
         card('Common equity per share', money(cur.commonPerShare), 'Discount rate ' + pct(cur.inputs.scalars.discountRate) + ', valuation date ' + cur.inputs.scalars.valuationDate + (data.market ? ', cutoff ' + data.market.informationCutoff : '') + (cur.shortfall < 0 ? '. Residual per share would be ' + money(cur.perShare) + '; that is not shown as a price.' : ''));
         card('Enterprise value', mm(cur.ev), 'PV of unlevered cash flow after the valuation date. No terminal value.');
-        card('Equity value', mm(cur.equity), fmt(cur.inputs.scalars.dilutedShares) + 'k diluted shares');
+        card('Equity value', mm(cur.equity), fmt(cur.inputs.scalars.dilutedShares) + 'k basic shares at 30 Sep 2026. Q3 diluted average ' + fmt(cur.inputs.scalars.dilutedProxy) + 'k is not used.');
         if (cur.shortfall < 0) card('Residual shortfall', mm(cur.shortfall), 'Claims exceed asset value. Common equity is shown as zero. Limited liability is applied; option value is not modelled.');
         card('Reserve NAV after tax', money(navAT.perShare), 'Before tax ' + money(navBT.perShare) + ' (consultant deck, 10%)');
         card('2027 production', fmt(prod27) + ' boe/d', 'Guidance 26,000-30,000');
@@ -434,9 +436,16 @@
         var ul = el('ul');
         ['Historical statements FY2021-FY2025 and 9M 2025/2026 reconciled (see Sources).',
             'Forecast, DCF, NAV, scenarios, sensitivities and reverse DCF are calculated from the inputs shown.',
-            'Still missing: year-end 2026 reserves, an ICE settlement file for TTF (a secondary 15 Dec 2026 screen is a separate scenario), Canadian tax pools, and LTM EBITDA or FFO for peers.',
+            'Still missing: year-end 2026 reserves, an ICE settlement file (the 15 Dec 2026 Elexys screen is a separate scenario), disclosed Netherlands and Canada tax-pool balances, and LTM EBITDA. Vermilion LTM FFO and FCF are entered; Serica H1 figures are in US dollars and are not in the median.',
             'The May 14, 2026 note used a different price deck, a C$85 base and a different liability and tax setup. This model is not fitted to that target.'].forEach(function (s) { ul.appendChild(el('li', '', s)); });
         pane.appendChild(ul);
+        if (!st.changeBridge) st.changeBridge = T.changeFromFrozen(data);
+        var cb = st.changeBridge;
+        pane.appendChild(el('h3', '', 'From the frozen C$7.07 case to this model'));
+        pane.appendChild(el('p', 'val-note', 'Steps are sequential and use the algebraic residual per share, so a negative residual is not shown as zero. Depreciation is applied before the loss pool. Reversing that order would assign more of the net change to depreciation, because the loss pool would absorb income that immediate expensing had already sheltered.'));
+        pane.appendChild(table(['Step', { label: 'Change C$/share', cls: 'num' }, { label: 'Residual C$/share', cls: 'num' }], [{ cells: ['Frozen audit case', '', { text: money(cb.start), cls: 'num' }] }].concat(cb.steps.map(function (s) {
+            return { cells: [s.label, { text: (s.delta > 0 ? '+' : '') + fmt(s.delta, 2), cls: 'num' }, { text: money(s.value), cls: 'num' }] };
+        }))));
     }
 
     function filedPrice() {
@@ -613,7 +622,7 @@
     function sectionForecast(pane) {
         var r = scenarioRun(st.active);
         pane.appendChild(el('h2', '', 'Financial forecast (C$ thousands)'));
-        pane.appendChild(el('p', 'val-note', 'Unlevered: interest and note principal are excluded and handled in the equity bridge. Hedge settlements are cash flows here, so the derivative liability is not deducted again. Cash tax = rate x max(0, EBITDA + hedges - capex deduction) + windfall levy.'));
+        pane.appendChild(el('p', 'val-note', 'Unlevered: interest is not deducted in the tax schedule and the note coupon sits in the equity bridge. Netherlands development capex is depreciated straight-line. Canada uses a declining-balance pool at the Canada rate. Losses and carry-back are in the tax rows.'));
         legend(pane);
         var rows = [
             seriesRow(r, 'Netherlands sales', function (x) { return x.salesNl; }),
@@ -626,7 +635,10 @@
             seriesRow(r, 'G&A', function (x) { return -x.ga; }),
             seriesRow(r, 'EBITDA', function (x) { return x.ebitda; }, { type: 'sub' }),
             seriesRow(r, 'Hedge settlements', function (x) { return x.hedge; }, { formula: 'Sum of swap and option payoffs on the Q3 2026 hedge book (plus extra swaps) x volume x FX' }),
+            seriesRow(r, 'Tax depreciation', function (x) { return -x.taxDep; }, { formula: 'Netherlands straight-line on forecast capex over the tax life, plus the Canada declining-balance deduction' }),
             seriesRow(r, 'Cash tax (incl. windfall)', function (x) { return -x.cashTax; }),
+            seriesRow(r, 'Of which tax refund', function (x) { return x.taxRefund || 0; }, { formula: 'Carry-back limited to tax already accrued in the model' }),
+            seriesRow(r, 'Netherlands loss pool, end', function (x) { return x.nlLossClose; }),
             seriesRow(r, 'Maintenance capex', function (x) { return -x.capexMaint; }),
             seriesRow(r, 'Development capex', function (x) { return -x.capexDev; }),
             seriesRow(r, 'Exploration capex', function (x) { return -x.capexExpl; }),
@@ -669,9 +681,16 @@
         brows.push({ cls: 'sub', cells: ['Residual equity (can be negative)', '', { text: fmt(b.equityValue), cls: 'num' }, 'Enterprise value plus applied bridge items.'] });
         brows.push({ cells: ['Common equity (limited liability)', '', { text: fmt(b.commonEquity), cls: 'num' }, 'Zero when the residual is negative. Option value is excluded.'] });
         brows.push({ cells: ['Residual shortfall', '', { text: fmt(b.shortfall), cls: 'num' }, 'Shown only as a diagnostic. Not a share price.'] });
-        brows.push({ cells: ['Diluted shares (thousands)', '', { text: fmt(b.dilutedShares), cls: 'num' }, 'Q3 2026 diluted weighted average. No later share count was in the 14 Dec 2026 release used here.'] });
+        brows.push({ cells: ['Shares used (thousands)', '', { text: fmt(b.dilutedShares), cls: 'num' }, 'Basic shares outstanding at 2026-09-30. The Q3 diluted weighted average of ' + fmt(S.dilutedProxy) + ' thousand is not applied.'] });
         brows.push({ cls: 'sub', cells: ['Common equity per share', '', { text: money(b.commonPerShare), cls: 'num' }, 'Residual per share, if different, is ' + money(b.perShare) + '.'] });
         pane.appendChild(table(['Item', { label: 'Balance', cls: 'num' }, { label: 'Applied', cls: 'num' }, 'Treatment'], brows));
+        if (r.result.stubRoll) {
+            pane.appendChild(el('h3', '', 'Cash roll-forward, 1 Oct 2026 to the valuation date'));
+            pane.appendChild(el('p', 'val-note', 'The unlevered piece is ' + mm(r.result.stub.amount) + '. Financing lines sit outside it. Reported items are marked; the operating lines are a proration of the Q4 model, not a filed quarter.'));
+            pane.appendChild(table(['Movement', { label: 'C$ thousands', cls: 'num' }, 'Kind', 'Basis'], r.result.stubRoll.lines.map(function (l) {
+                return { cells: [l.label, { text: fmt(l.amount), cls: 'num' }, l.kind, l.note] };
+            }).concat([{ cls: 'sub', cells: ['Net cash effect', { text: fmt(r.result.stubRoll.netCash), cls: 'num' }, '', 'Unlevered portion plus financing. Lease principal is excluded so it is not deducted twice.'] }])));
+        }
     }
 
     function sectionNav(pane) {
@@ -735,12 +754,12 @@
         });
         pane.appendChild(table(['Peer', 'Listing (to confirm)', 'Confirmed', 'Mkt cap', 'Net debt', 'LTM EBITDA', 'LTM FFO', 'Prod. boe/d', '2P MMboe', 'LTM FCF', 'Date', 'Source'], rows));
         var used = T.PEERS.filter(function (p) { var d = st.peers[p.name]; return d && d.confirmed && isNum(d.marketCap) && isNum(d.netDebt); });
-        var metrics = [['evEbitda', 'EV/EBITDA', 'x'], ['priceFfo', 'P/FFO', 'x'], ['evPerFlowing', 'EV per flowing boe/d', 'C$M'], ['evPer2P', 'EV per 2P boe', 'C$'], ['fcfYield', 'FCF yield', '%'], ['netDebtEbitda', 'Net debt/EBITDA', 'x']];
+        var metrics = [['evEbitda', 'EV/EBITDA', 'x'], ['evFfo', 'EV/FFO', 'x'], ['evFcf', 'EV/FCF', 'x'], ['priceFfo', 'P/FFO', 'x'], ['evPerFlowing', 'EV per flowing boe/d', 'C$M'], ['evPer2P', 'EV per 2P boe', 'C$'], ['fcfYield', 'FCF yield', '%']];
         pane.appendChild(el('h3', '', 'Medians and implied Tenaz value'));
         (data.peerObservations || []).forEach(function (o) {
             if (o.missing) pane.appendChild(el('p', 'val-note', o.name + ' missing: ' + o.missing + '. ' + (o.source || '')));
         });
-        pane.appendChild(el('p', 'val-note', 'Harbour Energy and Ithaca Energy stay candidates only. No dated CAD market cap, net debt and LTM earnings were verified for them in this pass, so they are not in the median. Production for Vermilion is 2026 guidance, not LTM, so EV/production is not an LTM multiple.'));
+        pane.appendChild(el('p', 'val-note', 'Harbour Energy and Ithaca Energy stay candidates. No dated CAD market cap, net debt and LTM earnings were verified for them. Serica H1 2026 EBITDAX and free cash flow are in US dollars and are not in this median. Vermilion production in the multiple is the nine-month 2026 average, not LTM. Vermilion does not report EBITDA, so EV/EBITDA has no peer in this set. Tenaz LTM free cash flow is about zero, so EV/FCF is not applied to Tenaz.'));
         if (!used.length) { pane.appendChild(el('p', 'val-warn', 'No confirmed peer has a market cap and net debt, so no implied value is shown.')); return; }
         var mult = used.map(function (p) { var d = st.peers[p.name]; return F.peerMultiples({ marketCap: d.marketCap, netDebt: d.netDebt, ebitda: d.ebitda, ffo: d.ffo, productionBoed: d.productionBoed ? d.productionBoed / 1000 : null, reserves2PMboe: d.reserves2PMboe, fcf: d.fcf }); });
         var S = data.statements.data;
@@ -748,7 +767,7 @@
         var l = F.ltm(n25, n9, n9p);
         var netDebt = data.debt.netDebtQ3.value / 1000;
         var ltmEbitda = (l.fieldEbitda - l.ga) / 1000, ltmFfo = l.ffo / 1000;
-        var tz = { ebitda: ltmEbitda, ffo: ltmFfo, prod: n9.totalBoe / 1000, twoP: data.reserves.reportedTotals.twoP / 1000 };
+        var tz = { ebitda: ltmEbitda, ffo: ltmFfo, fcf: (l.ffo - l.capex) / 1000, prod: n9.totalBoe / 1000, twoP: data.reserves.reportedTotals.twoP / 1000 };
         var shares = data.statements.data['9M2026'].operating.sharesEnd / 1000;
         var out = metrics.map(function (m) {
             var vals = mult.map(function (x) { return x[m[0]]; }).filter(isNum);
@@ -757,6 +776,8 @@
             var implied = null;
             if (isNum(med)) {
                 if (m[0] === 'evEbitda') implied = (med * tz.ebitda - netDebt) / shares;
+                else if (m[0] === 'evFfo' && tz.ffo > 0) implied = (med * tz.ffo - netDebt) / shares;
+                else if (m[0] === 'evFcf' && tz.fcf > 0) implied = (med * tz.fcf - netDebt) / shares;
                 else if (m[0] === 'priceFfo') implied = med * tz.ffo / shares;
                 else if (m[0] === 'evPerFlowing') implied = (med * tz.prod - netDebt) / shares;
                 else if (m[0] === 'evPer2P') implied = (med * tz.twoP - netDebt) / shares;
@@ -814,6 +835,7 @@
             { key: 'opex', label: 'NL fixed opex +15% / -15%', low: [{ type: 'scaleScalar', key: 'nlFixedOpexPerYear', factor: 1.15 }], high: [{ type: 'scaleScalar', key: 'nlFixedOpexPerYear', factor: 0.85 }] },
             { key: 'prob', label: 'Probable developed 50% / 100%', low: [{ type: 'set', path: 'scalars.probableDevPct', value: 0.5 }], high: [{ type: 'set', path: 'scalars.probableDevPct', value: 1 }] },
             { key: 'tax', label: 'Cash tax rate 35% / 25%', low: [{ type: 'fill', key: 'cashTaxRate', value: 0.35 }], high: [{ type: 'fill', key: 'cashTaxRate', value: 0.25 }] },
+            { key: 'life', label: 'Netherlands tax life 15y / 5y', low: [{ type: 'set', path: 'scalars.nlTaxLifeYears', value: 15 }], high: [{ type: 'set', path: 'scalars.nlTaxLifeYears', value: 5 }] },
             { key: 'aban', label: 'Abandonment +25% / -25%', low: [{ type: 'scaleScalar', key: 'abandonmentTotal', factor: 1.25 }], high: [{ type: 'scaleScalar', key: 'abandonmentTotal', factor: 0.75 }] }
         ];
         var tor = F.tornado(function (key, ops) { return perShareWith(id, ops); }, b.perShare, items.map(function (it) { return { key: it.key, label: it.label, low: it.low, high: it.high }; }));
@@ -965,6 +987,8 @@
 
     function sectionSources(pane) {
         pane.appendChild(el('h2', '', 'Sources and reconciliation'));
+        pane.appendChild(el('p', 'val-note', 'FY2025 current tax expense was C$5.3M, all Netherlands, while taxes paid were C$38.0M. Nine-month 2026 current tax was C$20.5M and taxes paid were C$15.4M. The forecast books cash tax when income is earned. It does not force those two reported figures to match. Opening loss balances are the 31 Dec 2025 gross amounts. The recognized deferred-tax asset on losses, C$23.5M, is smaller than 50% of the Netherlands losses and is not used as the pool.'));
+        if (data.ttfForwards && data.ttfForwards.proxy) pane.appendChild(el('p', 'val-note', 'TTF forwards scenario: ' + data.ttfForwards.note));
         pane.appendChild(table(['Source', 'Date', 'Period', 'Currency and units', 'Reference'], data.sources.map(function (s) {
             var a = el('span');
             if (s.url) { var link = el('a', '', s.title || s.id); link.href = s.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; a.appendChild(link); } else a.textContent = (s.title || s.id) + ' (no public URL)';
@@ -1165,6 +1189,7 @@
             st = load();
             render();
             fetch('model/baseline-stage4.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (b) { if (b && st) { st.baseline = b; render(); } }).catch(function () {});
+            fetch('model/baseline-audit.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (b) { if (b && st) { st.auditBaseline = b; render(); } }).catch(function () {});
             loadQuote();
             loadCaseLinks();
         }).catch(function (e) {

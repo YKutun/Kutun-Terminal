@@ -1,0 +1,23 @@
+{
+  "id": "audit-707-baseline",
+  "frozenAt": "2026-12-16",
+  "git": "283465e",
+  "readOnly": true,
+  "modelVersion": "audit-2026-12-16",
+  "note": "Unedited Base immediately before tax pools, the financing stub and the share-count change. Immediate capex deduction, Canada cash tax rate 0, no loss pools, no abandonment refund, Q3 weighted-average diluted shares.",
+  "valuationDate": "2026-12-15",
+  "discountRate": 0.12,
+  "dilutedShares": 34861,
+  "taxCapexDeduction": 1,
+  "nlCitRate": 0.258,
+  "nlSpsRate": 0.5,
+  "caCashTaxRate": 0,
+  "base": {
+    "perShare": 7.066825933124961,
+    "commonPerShare": 7.066825933124961,
+    "enterpriseValue": 765090.5628082992,
+    "equityValue": 246356.61885466927,
+    "stub": 47438.056046370075,
+    "lastProducing": "2033"
+  }
+}

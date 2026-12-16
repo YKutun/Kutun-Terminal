@@ -1,6 +1,6 @@
 # Current Status and Backlog
 
-**Last updated:** 2026-12-16 (Tenaz model audit; uncommitted on `70c1b7d`)
+**Last updated:** 2026-12-16 (tax schedules and financing stub; uncommitted after `283465e`)
 **Working folder:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main`
 **Git:** local `main`; `origin` is GitHub `YKutun/Kutun-Terminal` (`stage2-foundation` pushed, not merged)
 **Recovery ZIP:** `C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main_recovery_20261002_161057.zip`
@@ -45,6 +45,16 @@ Canonical historical commodity file: `evidence/commodities_data_pre_refresh_2026
 12. Stage 4 checks were headless Chrome at 1280/1366/1536/1920. A manual pass in your own browser is still advised.
 
 ---
+
+## Tax schedules and financing stub (2026-12-16)
+
+Uncommitted, after `283465e`. `model/baseline-audit.json` freezes the C$7.07 case. `model/baseline-stage4.json` still freezes C$12.67 and C$12.74. Saved scenarios in the browser are not cleared.
+
+The 2025 financial-statement tax note (note 15) and the 2025 and Q3 2026 MD&A tax tables were read. Netherlands development capex is depreciated straight-line over an assumed 10 years. Canada uses a 30% declining-balance assumption and the disclosed 23% rate. Loss carry-forwards are the disclosed gross balances. Abandonment cash refunds are limited to tax the model has already accrued, one year back in the Netherlands and three in Canada. Current tax expense and taxes paid are not forced to match. The valuation-date bridge now separates the prorated unlevered stub from the contractual 14 Nov 2026 coupon. The share denominator is basic shares at 30 Sep 2026 (33,062 thousand). The Q3 diluted average (34,861 thousand) is labelled and unused.
+
+Unedited common equity is about C$0. That is not a calibration. The opening Netherlands tax base is undisclosed and set to zero; a C$500M opening base would put common equity near C$3.78. Vermilion LTM FFO and FCF are in the comps. Serica H1 figures stay in US dollars and out of the median. Harbour and Ithaca are still candidates.
+
+Tests: `node tests/test_audit.js`, `node tests/test_tenaz_model.js`, `node tests/test_fin_core.js`, `py -m unittest tests.test_valuation_crosscheck tests.test_coverage_audit`.
 
 ## Tenaz model audit (2026-12-16)
 

@@ -284,10 +284,8 @@
         return out;
     }
 
-    // Netherlands cash tax: CIT on profit after a capex deduction, and state profit share at 50%
-    // with the statutory uplift, reduced by the Article 69 corporate-tax credit. Combined tax on
-    // the SPS base equals the SPS rate; CIT still applies to profit that the uplift removes from SPS.
-    // No loss carry-back. Canada is a separate editable rate (0 unless pools are entered).
+    // Immediate-deduction tax. Kept so a taxCapexDeduction of 1 reproduces the frozen C$7.07 case.
+    // Interest is not deducted: unlevered cash flow is taxed as if the assets were unlevered.
     function jurisdictionTax(S, r) {
         var cit = isNum(S.nlCitRate) ? S.nlCitRate : 0;
         var spsRate = isNum(S.nlSpsRate) ? S.nlSpsRate : 0;
@@ -314,6 +312,152 @@
         return { cit: citTax, sps: sps, ca: caTax, total: citTax + sps + caTax };
     }
 
+    function taxShare(S, r) {
+        return r.totalBoe > 0 ? r.nlBoe / r.totalBoe : (isNum(S.nlCostShare) ? S.nlCostShare : 0);
+    }
+    function nlTaxOnProfit(citProfit, uplift, S) {
+        var cit = isNum(S.nlCitRate) ? S.nlCitRate : 0;
+        var spsRate = isNum(S.nlSpsRate) ? S.nlSpsRate : 0;
+        if (!(citProfit > 0)) return { cit: 0, sps: 0, total: 0 };
+        var spsProfit = citProfit - uplift;
+        var sps = 0, citTax = 0;
+        if (spsProfit > 0 && spsRate > 0 && cit < 1) {
+            sps = spsProfit * (spsRate - cit) / (1 - cit);
+            citTax = cit * Math.max(0, citProfit - sps);
+        } else citTax = cit * citProfit;
+        return { cit: citTax, sps: sps, total: citTax + sps };
+    }
+    function initTaxState(S) {
+        var life = S.nlTaxLifeYears > 0 ? S.nlTaxLifeYears : 10;
+        var opening = isNum(S.nlOpeningTaxBase) && S.nlOpeningTaxBase > 0 ? S.nlOpeningTaxBase : 0;
+        return {
+            vintages: opening > 0 ? [{ bal0: opening, bal: opening, life: life }] : [],
+            nlLoss: isNum(S.nlLossOpen) ? Math.max(0, S.nlLossOpen) : 0,
+            caPool: isNum(S.caOpeningPool) ? Math.max(0, S.caOpeningPool) : 0,
+            caLoss: isNum(S.caLossOpen) ? Math.max(0, S.caLossOpen) : 0,
+            nlByYear: {},
+            caByYear: {}
+        };
+    }
+    // A new loss offsets tax already accrued in the same calendar year, then prior years
+    // up to the carry-back window, and only the remainder is carried forward.
+    function absorbLoss(loss, year, book, carryYears) {
+        var refund = 0;
+        var yb = book[year];
+        if (yb && yb.profit > 0 && yb.tax > 0) {
+            var offset = Math.min(loss, yb.profit);
+            var slice = yb.tax * (offset / yb.profit);
+            yb.profit -= offset;
+            yb.tax -= slice;
+            refund += slice;
+            loss -= offset;
+        }
+        var yNum = Number(year);
+        var n = isNum(carryYears) ? carryYears : 0;
+        for (var i = 1; i <= n && loss > 0; i++) {
+            var prev = book[String(yNum - i)];
+            if (!prev || prev.profit <= 0 || prev.tax <= 0) continue;
+            var off = Math.min(loss, prev.profit);
+            var sl = prev.tax * (off / prev.profit);
+            prev.profit -= off;
+            prev.tax -= sl;
+            refund += sl;
+            loss -= off;
+        }
+        return { refund: refund, carried: loss };
+    }
+    function settleTax(S, r, state) {
+        var share = taxShare(S, r);
+        var year = String(r.key).slice(0, 4);
+        if ((isNum(S.taxCapexDeduction) ? S.taxCapexDeduction : 0) >= 0.999) {
+            var old = jurisdictionTax(S, r);
+            return {
+                cit: old.cit, sps: old.sps, ca: old.ca, total: old.total, refund: 0,
+                dep: S.taxCapexDeduction * (r.capex || 0) * share, immediate: 0, lossUsed: 0,
+                nlLossClose: state.nlLoss, caLossClose: state.caLoss, nlBaseClose: 0, caPoolClose: state.caPool,
+                uplift: 0, citProfit: 0, mode: 'immediate'
+            };
+        }
+        var yf = r.days / 365.25;
+        var nlCapex = (r.capex || 0) * share;
+        var expl = (r.capexExpl || 0) * share * (isNum(S.explImmediate) ? S.explImmediate : 1);
+        var immediate = Math.min(nlCapex, Math.max(0, expl));
+        var capitalized = nlCapex - immediate;
+        var life = S.nlTaxLifeYears > 0 ? S.nlTaxLifeYears : 10;
+        if (capitalized > 0) state.vintages.push({ bal0: capitalized, bal: capitalized, life: life });
+        var dep = 0;
+        state.vintages.forEach(function (v) {
+            if (v.bal <= 0 || v.life <= 0) return;
+            var d = Math.min(v.bal, v.bal0 * yf / v.life);
+            v.bal -= d;
+            dep += d;
+        });
+        var nlGa = (r.ga || 0) * share;
+        var nlAb = (r.abandonment || 0) * share;
+        var nlField = (r.salesNl || 0) - (r.royaltiesNl || 0) - (r.nlOpex || 0) - (r.nlTransport || 0) + (r.hedgeNl || 0) - nlGa;
+        var before = nlField - dep - immediate - nlAb;
+        var depUplift = S.spsDepletionOn === 0 ? 0 : dep;
+        var uplift = (isNum(S.spsUpliftCost) ? S.spsUpliftCost : 0) * ((r.nlOpex || 0) + nlGa + nlAb + depUplift)
+            + (isNum(S.spsUpliftCapex) ? S.spsUpliftCapex : 0) * nlCapex;
+        var band = isNum(S.nlLossBand) ? S.nlLossBand : 1600;
+        var lim = isNum(S.nlLossLimit) ? S.nlLossLimit : 0.5;
+        if (!state.nlByYear[year]) state.nlByYear[year] = { profit: 0, tax: 0 };
+        var lossUsed = 0, refund = 0, citProfit = before;
+        if (before > 0 && state.nlLoss > 0) {
+            var room = band + lim * Math.max(0, before - band);
+            lossUsed = Math.min(state.nlLoss, room, before);
+            state.nlLoss -= lossUsed;
+            citProfit = before - lossUsed;
+        } else if (before < 0) {
+            var absorbed = absorbLoss(-before, year, state.nlByYear, S.nlCarrybackYears);
+            refund += absorbed.refund;
+            if (absorbed.carried > 0) state.nlLoss += absorbed.carried;
+            citProfit = 0;
+        }
+        var nl = nlTaxOnProfit(citProfit, uplift, S);
+        state.nlByYear[year].profit += Math.max(0, citProfit);
+        state.nlByYear[year].tax += nl.total;
+        var poolRate = S.caPoolRate > 0 ? S.caPoolRate : 0.30;
+        var caCapex = (r.capex || 0) - nlCapex;
+        state.caPool += caCapex;
+        var caDed = Math.min(state.caPool, state.caPool * poolRate * yf);
+        state.caPool -= caDed;
+        var caBefore = (r.salesCa || 0) - (r.royaltiesCa || 0) - (r.caOpex || 0) - (r.caTransport || 0) + (r.hedgeCa || 0)
+            - ((r.ga || 0) - nlGa) - caDed - ((r.abandonment || 0) - nlAb);
+        if (!state.caByYear[year]) state.caByYear[year] = { profit: 0, tax: 0 };
+        var caRate = isNum(S.caCashTaxRate) ? S.caCashTaxRate : 0;
+        var caProfit = caBefore;
+        if (caBefore > 0 && state.caLoss > 0) {
+            var used = Math.min(state.caLoss, caBefore);
+            state.caLoss -= used;
+            caProfit = caBefore - used;
+        } else if (caBefore < 0) {
+            var caAbs = absorbLoss(-caBefore, year, state.caByYear, S.caCarrybackYears);
+            refund += caAbs.refund;
+            if (caAbs.carried > 0) state.caLoss += caAbs.carried;
+            caProfit = 0;
+        }
+        var caTax = caRate * Math.max(0, caProfit);
+        state.caByYear[year].profit += Math.max(0, caProfit);
+        state.caByYear[year].tax += caTax;
+        return {
+            cit: nl.cit, sps: nl.sps, ca: caTax, total: nl.total + caTax, refund: refund,
+            dep: dep, immediate: immediate, lossUsed: lossUsed, nlLossClose: state.nlLoss, caLossClose: state.caLoss,
+            nlBaseClose: state.vintages.reduce(function (a, v) { return a + v.bal; }, 0),
+            caPoolClose: state.caPool, uplift: uplift, citProfit: citProfit, mode: 'schedule'
+        };
+    }
+    function extraAbandonmentRelief(S, r, extra, state) {
+        if (!(extra > 0) || (isNum(S.taxCapexDeduction) ? S.taxCapexDeduction : 0) >= 0.999) return 0;
+        var share = taxShare(S, r);
+        var year = String(r.key).slice(0, 4);
+        var nl = absorbLoss(extra * share, year, state.nlByYear, S.nlCarrybackYears);
+        if (nl.carried > 0) state.nlLoss += nl.carried;
+        var ca = absorbLoss(extra * (1 - share), year, state.caByYear, S.caCarrybackYears);
+        if (ca.carried > 0) state.caLoss += ca.carried;
+        return nl.refund + ca.refund;
+    }
+
     // ── Upstream forecast engine ──
     // inputs.series[key][periodKey] holds every time-varying driver; inputs.scalars holds the rest.
     function seriesAt(inputs, key, period) {
@@ -335,6 +479,7 @@
         var abandonPlan = S.abandonmentTotal; // undiscounted remaining, reporting currency thousands
         var abandonSpent = 0;
         var econEndIndex = null;
+        var taxState = initTaxState(S);
 
         periods.forEach(function (p, idx) {
             var r = { key: p.key, label: p.label, quarterly: p.quarterly, days: p.days, start: p.start, end: p.end };
@@ -466,11 +611,15 @@
             priorRevenue = wcLevel;
             r.abandonment = (econLimitHit || (idx > 0 && r.totalBoe <= 0)) ? 0 : Math.min(abandonPlan - abandonSpent, seriesAt(inputs, 'abandonmentSpend', p) * infl);
             r.contingentPayment = config.contingentPayment(inputs, p, rows, r);
-            var tax = jurisdictionTax(S, r);
+            var tax = settleTax(S, r, taxState);
             var legacy = seriesAt(inputs, 'cashTaxRate', p);
             var legacyBase = r.ebitda + r.hedge - (isNum(S.taxCapexDeduction) ? S.taxCapexDeduction : 0) * r.capex;
             r.taxCit = tax.cit; r.taxSps = tax.sps; r.taxCa = tax.ca;
-            r.cashTax = tax.total + r.windfallTax + (legacy > 0 ? Math.max(0, legacyBase) * legacy : 0);
+            r.taxDep = tax.dep; r.taxImmediate = tax.immediate; r.taxLossUsed = tax.lossUsed;
+            r.taxRefund = tax.refund; r.taxMode = tax.mode; r.taxUplift = tax.uplift; r.citProfit = tax.citProfit;
+            r.nlLossClose = tax.nlLossClose; r.caLossClose = tax.caLossClose;
+            r.nlTaxBaseClose = tax.nlBaseClose; r.caPoolClose = tax.caPoolClose;
+            r.cashTax = tax.total - tax.refund + r.windfallTax + (legacy > 0 ? Math.max(0, legacyBase) * legacy : 0);
             r.ufcf = r.ebitda + r.hedge - r.cashTax - r.capex - r.wcChange - r.abandonment - r.contingentPayment;
 
             // economic limit: stop after the first full period with negative field cash flow after capital
@@ -491,7 +640,15 @@
             var tail = rows.slice(Math.max(0, from), Math.max(0, from) + S.abandonmentTailYears);
             if (!tail.length) tail = rows.slice(-1);
             var each = remaining / tail.length;
-            tail.forEach(function (r) { r.abandonment += each; r.ufcf -= each; });
+            tail.forEach(function (r) {
+                var refund = extraAbandonmentRelief(S, r, each, taxState);
+                r.abandonment += each;
+                r.taxRefund = (r.taxRefund || 0) + refund;
+                r.cashTax -= refund;
+                r.ufcf -= each - refund;
+                r.nlLossClose = taxState.nlLoss;
+                r.caLossClose = taxState.caLoss;
+            });
         }
         return {
             rows: rows, cumulative: cum, caps: caps,
@@ -611,6 +768,8 @@
         return {
             ev: ev,
             evEbitda: ratio(ev, peer.ebitda),
+            evFfo: ratio(ev, peer.ffo),
+            evFcf: ratio(ev, peer.fcf),
             evDacf: ratio(ev, peer.dacf),
             priceFfo: ratio(peer.marketCap, peer.ffo),
             evPerFlowing: ratio(ev, peer.productionBoed),
@@ -631,6 +790,7 @@
         discountFactor: discountFactor, presentValue: presentValue, bisect: bisect, grid: grid, tornado: tornado,
         reconcilePeriod: reconcilePeriod, reconcileAll: reconcileAll, normalizePeriod: normalizePeriod, ltm: ltm,
         runForecast: runForecast, dcf: dcf, equityBridge: equityBridge, nav: nav,
+        initTaxState: initTaxState, settleTax: settleTax, jurisdictionTax: jurisdictionTax,
         applyOverrides: applyOverrides, shockSeries: shockSeries, valuationBridge: valuationBridge,
         median: median, peerMultiples: peerMultiples
     };

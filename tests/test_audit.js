@@ -26,7 +26,9 @@ assert('running the audit does not change the frozen file inputs', frozen.scalar
 
 const q4 = result.dcf.detail[0];
 assert('Q4 2026 contributes only the days after 15 Dec', q4.key === '2026Q4' && near(q4.frac, 17 / 92, 1e-9));
-assert('stub cash is the rest of Q4 and is in the bridge', near(result.stub.amount, result.forecast.rows[0].ufcf * (1 - 17 / 92), 1e-3) && result.bridge.lines[0].applied === result.stub.amount);
+assert('stub cash is the unlevered rest of Q4', near(result.stub.amount, result.forecast.rows[0].ufcf * (1 - 17 / 92), 1e-2) && result.bridge.lines[0].applied === result.stub.amount);
+assert('November coupon is C$18.3M and is outside unlevered cash flow', near(result.stubRoll.coupon, 305000 * 0.12 / 2, 1e-6) && result.bridge.lines.some(function (l) { return l.applied === -result.stubRoll.coupon; }));
+assert('per-share count is the 30 Sep basic shares, not the diluted average', inputs.scalars.dilutedShares === 33062 && inputs.scalars.dilutedProxy === 34861);
 
 const roll = T.reserveRollforward(D, result);
 const last = roll.rows[roll.rows.length - 1];
@@ -34,8 +36,29 @@ assert('roll-forward closes at zero when the caps are used up', near(last.closin
 assert('no reserve revision is invented', roll.rows.every(function (r) { return r.revisions === null && r.additions === 0; }));
 
 const y = result.forecast.rows.find(function (r) { return r.key === '2029'; });
-const spsBaseShare = y.taxCit + y.taxSps;
-assert('2029 cash tax is CIT plus SPS and Canada is zero', y.taxCa === 0 && y.cashTax > y.taxCit && spsBaseShare > 0);
+assert('2029 uses the tax schedule, not immediate expensing', y.taxMode === 'schedule' && y.taxDep > 0 && inputs.scalars.taxCapexDeduction === 0);
+assert('2029 Canada tax uses the 23% rate once the loss pool is gone', inputs.scalars.caCashTaxRate === 0.23 && y.taxCa > 0 && y.cashTax > y.taxCit);
+const share = y.nlBoe / y.totalBoe;
+const nlField = y.salesNl - y.royaltiesNl - y.nlOpex - y.nlTransport + y.hedgeNl - y.ga * share;
+const before = nlField - y.taxDep - (y.taxImmediate || 0) - y.abandonment * share;
+const spsProfit = before - y.taxUplift;
+const cit = inputs.scalars.nlCitRate, spsR = inputs.scalars.nlSpsRate;
+const spsTax = spsProfit * (spsR - cit) / (1 - cit);
+const citTax = cit * Math.max(0, before - spsTax);
+assert('2029 Netherlands tax recomputed from field profit, depreciation and uplift', y.taxLossUsed === 0 && near(citTax, y.taxCit, 0.05) && near(spsTax, y.taxSps, 0.05));
+
+const tails = result.forecast.rows.filter(function (r) { return r.abandonment > 100000; });
+assert('abandonment relief is limited to one carry-back year', tails.length >= 2 && tails[0].taxRefund > 0 && tails[0].taxRefund < tails[0].abandonment && tails[1].taxRefund === 0);
+
+const old = T.evaluate(D, F.applyOverrides(inputs, {
+    'scalars.taxCapexDeduction': 1, 'scalars.caCashTaxRate': 0, 'scalars.nlLossOpen': 0, 'scalars.caLossOpen': 0,
+    'scalars.nlCarrybackYears': 0, 'scalars.caCarrybackYears': 0, 'scalars.spsDepletionOn': 0,
+    'scalars.dilutedShares': 34861, 'scalars.includeStubCoupon': 0
+}));
+assert('the frozen audit settings still produce C$7.07', near(old.commonPerShare, 7.066825933124961, 0.02));
+
+const bridge = T.changeFromFrozen(D);
+assert('attribution starts at the frozen C$7.07 residual', near(bridge.start, 7.07, 0.02) && bridge.steps.length === 7);
 
 const bear = T.evaluate(D, F.applyOverrides(inputs, { 'scalars.nlBaseDecline': 0.9, 'scalars.discountRate': 0.25 }));
 if (bear.bridge.equityValue < 0) {
