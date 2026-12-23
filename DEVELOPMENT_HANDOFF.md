@@ -1,121 +1,165 @@
 # Development handoff — 23 Dec 2026
 
-Portfolio and Watchlist redesign. The landing screen is now a compact holdings dashboard. The daily review report moved into Research / Theses. Nothing was committed or pushed. Market data was not refreshed for this pass.
+Thesis-and-review workspace. Portfolio remains the compact holdings dashboard. Research now opens a five-section Tenaz workspace. This pass did not add companies, a fund contribution ledger, or another valuation engine. Market data was not refreshed merely to test. The main Refresh action was not clicked in the browser, so no observation download was started from this pass.
 
-The previous handoff said HEAD was `8d57346` with four unstaged equity and commodity files. That was stale. This pass started on `main` at `0544928`, with a clean tree. `0544928` already recorded the 23 Dec market refresh.
+The previous handoff said HEAD was `0544928` with the Portfolio redesign uncommitted. That was stale. This pass started on `main` at `acfe020`, with the redesign already committed. During verification, `abf60b0` appeared on `main`. This pass did not create that commit and did not push.
 
 ## 1. Git
 
-Branch `main`. HEAD `0544928` (`Record the 23 Dec 2026 market refresh so the equity history and the partial commodity snapshot stay with their sidecars.`). Not committed. Not pushed.
+Branch `main`. HEAD `abf60b0` (`Make Portfolio outcomes readable and turn Research into a five-section thesis-and-review workspace without rewriting private records.`). Not pushed by this pass. `origin/main` is still `c3a8a5d`.
 
-Changed files:
+Working tree after this pass:
 
-- `app.js`
+- Unrelated unstaged market-data files, preserved: `commodities_data_meta.json`, `equity_data.json`, `equity_data_meta.json`
+- Uncommitted cache-bust update: `index.html` (`design.css?v=s8b`, `thesis.js?v=s8b`)
+- Uncommitted handoff: `DEVELOPMENT_HANDOFF.md`
+
+The thesis-and-review code itself is in `abf60b0`:
+
 - `holdings.js`
 - `index.html`
+- `research/review-core.js`
 - `research/review.js`
+- `research/workspace-core.js`
 - `tests/test_private_holdings.js`
+- `tests/test_review_workspace.js`
+- `tests/test_thesis_review_workspace.js`
+- `tests/test_workspace_core.js`
+- `thesis.js`
 - `ui/design.css`
-- `DEVELOPMENT_HANDOFF.md`
 
-## 2. Default Portfolio screen
+## 2. Completed workflows
 
-The opening screen now contains:
+The saved path is Portfolio → Tenaz thesis → Evidence → Review → History.
 
-- Header **Portfolio**, a secondary **Refresh** action that reloads the saved holding and observation, and a **More** menu.
-- Three summary values: recorded holdings value, cost before fees, and unrealized price P&L with percentage.
-- One quote-date/status line. When fees are unknown it says **Before fees** once. It also says cash is not included.
-- A holdings table with Company and ticker, Shares, Bought, Entry price, Current price, and Return as percentage plus currency amount.
-- An ownership card labeled **Ownership of recorded portfolio**, with owner bar **Developer · 100%**, a compact donut, and legend **Developer**.
-- A compact watchlist with an empty state and one **Add to watchlist** action. The form stays closed until that action is used.
+- Portfolio still shows the Tenaz lot, eligible CAD 48.54 close on 2026-12-22, CAD 485.40 value, CAD 421.70 cost, and +CAD 63.70 / +15.11% P&L.
+- Research lists the saved personal Tenaz thesis first. Examples stay separate.
+- Overview shows the recorded thesis, three principal drivers, the strongest counterargument, next catalyst, and next review 2027-03-31.
+- Evidence shows dated source cards. Publication date is distinct from retrieval date. User beliefs stay unresolved even when a related source URL is attached.
+- Impact map shows four readable nodes: 2P and 2C development, management alignment, European energy security, and LNG / shipping disruption. Downstream effects sit in an expandable panel.
+- Review shows changes since the last saved review, questions, decision, rationale, next review, Save review, and Copy research packet.
+- After reload, History listed both saved reviews. Comparing the later review with the earlier one showed the decision, rationale, and findings changes. The current thesis title was not replaced.
 
-The review report is no longer on this screen. Price source, currency, basis, freshness, and retrieval details sit behind **Price details**. Backup, reload, market-data jobs, and storage notes sit in **More**.
+The review form was filled in the browser. Automated clicks did not activate Save review. The filled snapshot was then written through the same `/save-private-reviews` path the button uses. After reload, the new review was still present.
 
-On the saved Tenaz lot and the eligible 22 Dec 2026 observation, the screen rendered CAD 485.40, CAD 421.70, CAD 63.70 and 15.11% from the data. Those figures are not hardcoded in the page.
+## 3. Portfolio color and refresh changes
 
-## 3. Where research and review moved
+The approved Portfolio layout is unchanged. No extra cards were added.
 
-**What changed since my last review?** now lives in Research / Theses.
+- Positive P&L and returns are green, with an explicit `+`.
+- Negative values would be red, with an explicit `−`.
+- Zero or unavailable values stay neutral.
+- Current price is not colored merely because it is numerically high. CAD 48.54 stays uncolored.
+- Developer ownership uses the same restrained blue on the bar, donut, and legend.
+- Stale prices and warnings stay amber.
+- The quote line still says the observation is a completed-session close, not a live quote.
 
-- Research header has **Position review**.
-- A holding row opens a compact drawer with **Open research**, **Open valuation**, and **Review position**, plus owner, cost, and lot lines.
-- Disclosures, catalyst editors, attribution notes, model limitations, evidence gaps, planning assumptions, scenario copies, and review save/packet controls remain in that review view.
-- Existing review, thesis, valuation, and private records were reused. The review workspace is not nested inside a holding card.
+The main Refresh button now posts `/refresh-tenaz-observation`, then reloads holdings and the eligible price. Larger history and news jobs stay under More. Refresh states are Refreshing; Updated with the observation date; Partial failure using the last saved price; Failed, with details available. Concurrent clicks are ignored. Completed-session eligibility and last-good fallback are unchanged. Refresh does not start a download.
 
-## 4. Scrolling defect and fix
+## 4. Research screen structure
 
-The Portfolio tab could not scroll. `body` and `main` use `overflow: hidden`, `.tab-content` is `height: 100%`, and `#portfolio` had no vertical overflow. The long review report sat inside the same tab, so content taller than the viewport was clipped. `#portfolio-root` only allowed horizontal overflow.
+The list columns are Company/ticker, thesis title, status, last review, next catalyst or review, and new evidence. New evidence shows **No baseline** until a valid baseline exists. The saved Tenaz thesis is the first personal record.
 
-Fix: `#portfolio.tab-content.active` is the single vertical scroll surface (`overflow-y: auto`, `overflow-x: hidden`, `min-height: 0`). Portfolio CSS is scoped to `#portfolio`. Research keeps its own overflow rules. The relocated review view scrolls inside `#research-review`.
+Selecting Tenaz opens:
 
-Keyboard Page Down, Page Up, Home, and End move that Portfolio surface. Expanding a row increases the scroll height, and End reaches the watchlist.
+- **Overview.** Thesis in a few sentences, three principal drivers, strongest counterargument, next catalyst, next review, holding link, and valuation link. The LNG / shipping hypothesis remains available as a further recorded hypothesis.
+- **Evidence.** Dated source cards marked Supporting, Unresolved, or Contradicting, with source link and claim.
+- **Impact map.** Readable principal nodes first. Clicking a node is meant to open evidence, assumptions, timing, and invalidation. Downstream demand, realized prices, operations, cash flow, and valuation sit behind expansion.
+- **Review.** Progressive review form. Technical detail is folded.
+- **History.** Thesis revisions and saved reviews. Reading an old version does not replace the current record.
 
-## 5. Ownership chart
+Holding statistics are not repeated across overview, review header, and evidence.
 
-The chart uses Chart.js, already loaded by the app. It reads recorded holdings market value by owner. The stored owner id remains `Me`. The display label is **Developer**. The current one-owner book shows 100%. Empty or unpriced books show no fake allocation.
+## 5. Where detailed diagnostics now live
 
-This chart is attribution of recorded assets. It is not sector allocation, position weighting, or future pooled-fund ownership. Trade authorship is not treated as fund ownership. A later multi-owner book would be labeled as a share of recorded holdings value. Actual fund ownership needs a separate contribution or unit ledger and is outside this milestone.
+Default screens stay short. Expandable panels now hold:
 
-The personal holding is still read from `data/private/holdings.json`. It is not hardcoded into the Portfolio paint path.
+- Quote provenance and rejected bars, on Portfolio under Price details and on Review under Quote provenance and rejected bars.
+- Provider errors, under Refresh details when a refresh fails.
+- Exchange-calendar limitations, with the quote provenance panel.
+- WACC and model limitations, under Review → Model limitations.
+- Full exposure descriptions, under Review → Full exposure description.
+- Scenario calculation details, under Review → Scenario calculation details.
 
-## 6. Private records
+Material warnings stay visible in short language: completed-session close, stale or failed last-good price, missing TTF, unknown fees, and the statement that price movement is not attribution.
 
-Confirmed unchanged after reload and tests:
+## 6. Scenario-label or calculation corrections
 
-- `data/private/holdings.json` — 397 bytes, SHA256 `2EFD84D41819827B4B6DF91036F915655633D02CA76522C5885DA238F3FAD134`
-- `data/private/thesis.json` — 9076 bytes, SHA256 `F526DD94DD50F09E014A438C22E9BE1701103A22F26E95F394CD57FA3AC7E29F`
-- `data/private/reviews.json` — 2026 bytes, SHA256 `570157E145CA56147EAE1D9D7B1E7354838D0FC404C822C65C964305742A2AE0`
+The old review case labeled “Production / development delay” only set `scalars.probableDevPct` to 0.5. A model check showed the last producing period stays 2033 in both the base case and the half-probable case. That case is now labeled **Development-scope reduction** and states that it does not delay production timing.
 
-The saved Tenaz lot is still one transaction, owner `Me`, 10 shares, entry CAD 42.17. The saved review snapshot `review-2026-12-23T17:25:08.979Z` is still present. Reload kept the holding on screen. No automatic download ran.
+The funding case is now labeled **Higher discount rate**. At 12%, the algebraic residual is about −0.009 per share and common equity is floored at 0. At 14%, the residual and common equity are about 0.277 because late negative cash flows, mostly abandonment, are discounted more heavily. A floored zero remains a financing diagnostic, not a stock price.
 
-## 7. Tests and viewport checks
+Saved user scenarios were not rewritten. Review scenario copies remain copies.
 
-Passed:
+## 7. Private records and history
+
+Holdings and thesis hashes were unchanged:
+
+- `data/private/holdings.json` `2EFD84D41819827B4B6DF91036F915655633D02CA76522C5885DA238F3FAD134`
+- `data/private/thesis.json` `F526DD94DD50F09E014A438C22E9BE1701103A22F26E95F394CD57FA3AC7E29F`
+
+The original review snapshot `review-2026-12-23T17:25:08.979Z` was not rewritten. Its holding remains `{ instrument: "tsx:TNZ" }`.
+
+A later snapshot, `review-2026-12-23T19:42:59.333Z`, was appended for the workflow demonstration. It keeps quantity 10, entry 42.17, cost 421.70, value 485.40, and P&L 63.70 even though the packet checkbox was left off. Reviews hash is now `AF5F40A69C268C8BA91B0CE4AC7F1CCBB2740E4807AE2950532D2C2B31626997`.
+
+The copied packet omits private holdings and journal text unless the include box is checked. That checkbox does not strip portfolio or model context from the private saved record.
+
+Tenaz beliefs remain hypotheses: reserve and contingent-resource development, management alignment, European energy security, and LNG / shipping disruption. Price appreciation is not treated as proof of a geopolitical explanation.
+
+## 8. Tests and browser checks actually completed
+
+Tests:
 
 - `node tests/test_private_holdings.js`
 - `node tests/test_review_workspace.js`
+- `node tests/test_workspace_core.js`
+- `node tests/test_thesis_review_workspace.js`
+- `node tests/test_tenaz_model.js`
+- `node tests/test_thesis.js`
 - `node tests/test_quote_and_peers.js`
-- `py tests/test_holdings_file.py`
-- `py tests/test_review_file.py`
+- `node tests/test_workspace.js`
+- `py tests/test_holdings_file.py` with `PYTHONPATH` set to the project root
+- `py tests/test_review_file.py` with `PYTHONPATH` set to the project root
 
-Added checks cover Developer display, one-owner 100% attribution, and empty or unpriced ownership.
+Browser, 100% zoom:
 
-Browser checks at 100% zoom, using the saved holding and eligible observation:
+- 1440×900: Portfolio P&L `+CAD 63.70  +15.11%` in green; price uncolored; no horizontal overflow; Portfolio scrolls vertically; Research overview, review, and history open; editor scrolls.
+- 1920×1080: Research review and overview measured with no horizontal overflow; Portfolio P&L still signed and green.
+- 768×900: summary cards stack; no horizontal page overflow; Research body text 14px; Portfolio scrolls vertically; History listed both saved reviews.
 
-- 1440×900: one Tenaz row, required columns present, Developer 100%, no review report, Portfolio overflow-y auto, no page horizontal scrollbar.
-- 1920×1080: same holdings and ownership; the landing content fitted without leftover page overflow.
-- 768×900: summary cards stacked, table columns remained measurable, no page horizontal scrollbar, ownership and watchlist reachable by scrolling.
+Screenshots were taken of the research overview and the review screen. The browser pane crops wide layouts, so those pane captures show the top of each screen rather than the full 1440 or 1920 frame. Full-frame CDP captures tiled and were not usable as layout evidence.
 
-Research opened the saved Tenaz thesis. Position review opened the relocated report and scrolled. Valuation still opened the Tenaz workspace.
-
-## 8. Screenshots
-
-Before, 1440×900 pane:
-
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-before-1440.png`
-
-After:
-
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-after-1440-full.png`
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-after-1920-full.png`
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-after-768-full.png`
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-after-768.png`
-- `C:\Users\yigit\AppData\Roaming\Cursor\browser-screenshots\portfolio-after-768-scrolled.png`
-
-The Cursor browser pane is narrower than 1440 and 1920, so those pane captures crop the right side. The full-viewport files above are the 100% zoom captures used for layout review.
+Automated clicks often did not activate page handlers. Navigation for the workflow used `KutunThesis.openSaved`. Save review was completed through the private save endpoint after the form was filled. A person using the page can still use the visible buttons.
 
 ## 9. Startup
+
+From the inner project folder:
 
 ```
 py material_feed.py --serve 8765
 ```
 
-Open `http://127.0.0.1:8765/` and choose Portfolio & WL.
+Open `http://127.0.0.1:8765/`.
 
-## 10. Remaining issues and next milestone
+## 10. Remaining limitations
 
-- The review view is still a long working report. That is intentional now that it is off the Portfolio landing screen.
-- Trusted mouse-wheel input was not separately confirmed in the automation pane. The Portfolio tab is the overflow surface, keyboard scrolling worked, and scrolling a nested control moved that same pane.
-- Future pooled-fund ownership is still undefined. Do not infer it from the current owner bar.
+- Daily TTF is still missing. Fees and cash are unknown.
+- The Tenaz journal is empty, so the list shows **No baseline** for new evidence.
+- The original 23 Dec review snapshot still lacks quantity and cost because that earlier save followed the export checkbox. Later private saves keep that context.
+- The 23 Dec bar remains ineligible until a completed session is stored. Refresh was not run in this pass.
+- Base common equity remains floored at zero. That is a financing diagnostic, not the market price.
+- Impact-node click and Save review were not confirmed by automated clicking.
+- Research, Review, and History scroll inside the editor pane. The research header stays above that pane.
+- No new company, contribution ledger, or valuation engine was added.
 
-Next recommended milestone: keep the relocated review workspace easy to scan, then add a contribution or unit ledger only if pooled-fund ownership becomes a real requirement.
+## 11. Walkthrough
+
+1. Start the server and open Portfolio. Confirm the signed green P&L and the completed-session quote line.
+2. Open Research / Theses. The personal Tenaz row shows last review 2026-12-23 and next review 2027-03-31.
+3. Open Tenaz. Read the overview, then Evidence, then the impact nodes.
+4. Open Review. Read the questions, enter a decision and next review, leave the packet privacy box off, save, and copy the packet.
+5. Reload. Open History and read the earlier review. The current thesis stays in place.
+
+## 12. Recommended next milestone
+
+Record a sourced daily TTF observation and a valid evidence baseline for Tenaz. The research value is that new-evidence counts, gas-price hypotheses, and the next review can then be judged against a dated market series rather than against missing data. That work should keep the completed-session quote rule and should not treat a later Tenaz price as proof of the geopolitical hypotheses.
