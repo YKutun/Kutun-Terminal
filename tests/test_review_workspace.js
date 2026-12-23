@@ -90,6 +90,10 @@ const cases = R.scenarioCases();
 assert.strictEqual(cases.length, 4);
 assert.strictEqual(cases[0].ops.length, 1);
 assert.strictEqual(cases[2].ops[0].key || cases[2].ops[0].path, 'scalars.probableDevPct');
+assert.ok(cases[2].label.indexOf('Development-scope') >= 0);
+assert.ok(cases[2].channel.indexOf('does not delay') >= 0);
+assert.ok(cases[3].label.indexOf('Higher discount rate') >= 0);
+assert.ok(cases[3].channel.indexOf('late cash flows are negative') >= 0);
 const linked = R.scenarioHolding(485.4, 10, 10);
 assert.strictEqual(linked.modeledValue, 100);
 assert.strictEqual(linked.marketValue, 485.4);
@@ -97,7 +101,25 @@ assert.strictEqual(linked.marketValue, 485.4);
 const packet = R.packet({ quote: during, includePrivate: false, privateHolding: '10 shares' });
 assert.ok(packet.indexOf('10 shares') < 0);
 assert.ok(packet.indexOf('Private holdings') >= 0);
-const exported = R.publicExport(saved.doc);
-assert.ok(!exported.reviews[0].privateHolding);
+assert.ok(packet.indexOf('Investment question') >= 0);
+const privateSnap = R.appendReview(empty, {
+    id: 'review-private',
+    savedAt: '2026-12-23T19:00:00Z',
+    observation: { value: 48.54, date: '2026-12-22', currency: 'CAD' },
+    holding: { instrument: 'tsx:TNZ', quantity: 10, entry: 42.17 },
+    portfolioContext: { quantity: 10, cost: 421.7, value: 485.4, pnl: 63.7 },
+    decision: 'Hold'
+});
+assert.strictEqual(privateSnap.review.holding.quantity, 10);
+assert.strictEqual(privateSnap.review.portfolioContext.pnl, 63.7);
+const exported = R.publicExport(privateSnap.doc);
+assert.ok(!exported.reviews[0].portfolioContext);
+assert.strictEqual(exported.reviews[0].holding.quantity, undefined);
+assert.strictEqual(privateSnap.doc.reviews[0].holding.quantity, 10);
+const compared = R.compareReviews(
+    { decision: 'Hold', observation: { value: 48.54, date: '2026-12-22', currency: 'CAD' } },
+    { decision: 'Watch', observation: { value: 47.47, date: '2026-12-21', currency: 'CAD' } }
+);
+assert.ok(compared.some(function (row) { return row.field === 'Decision'; }));
 
 console.log('review workspace tests passed');

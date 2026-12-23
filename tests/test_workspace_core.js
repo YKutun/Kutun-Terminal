@@ -27,7 +27,8 @@ const ISO = '2026-12-01T10:00:00.000Z', ISO2 = '2026-12-05T10:00:00.000Z', TODAY
 
 section('sections');
 {
-    assert('nine workspace sections in order', W.SECTIONS.length === 9 && W.SECTIONS[0][0] === 'overview' && W.SECTIONS[8][0] === 'journal');
+    assert('five workspace sections in order', W.SECTIONS.length === 5 && W.SECTIONS[0][0] === 'overview' && W.SECTIONS[4][0] === 'history');
+    assert('list rows carry company, last review, and next catalyst', W.rowFor(T.blankThesis(ISO, 'row'), { lastReview: '2026-12-23' }).lastReview === '2026-12-23');
 }
 
 section('rows, filters and sorting');

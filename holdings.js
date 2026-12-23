@@ -380,6 +380,34 @@
         };
     }
 
+    function outcomeTone(value) {
+        if (!isNum(value) || value === 0) return 'flat';
+        return value > 0 ? 'pos' : 'neg';
+    }
+
+    function signedMoney(n, ccy) {
+        if (!isNum(n)) return '—';
+        var sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+        return sign + (ccy ? ccy + ' ' : '') + Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function signedPct(x) {
+        if (!isNum(x)) return '—';
+        var sign = x > 0 ? '+' : (x < 0 ? '−' : '');
+        return sign + Math.abs(x * 100).toFixed(2) + '%';
+    }
+
+    function refreshOutcome(result, quote) {
+        var date = quote && quote.date ? quote.date : '';
+        if (result && result.ok && date) {
+            return { kind: 'updated', text: 'Updated · observation ' + date + '. This is a completed-session close, not a live quote.', date: date };
+        }
+        if (date) {
+            return { kind: 'partial', text: 'Partial failure. Last saved price from ' + date + ' is still shown.', date: date, detail: (result && result.error) || 'The observation refresh did not finish.' };
+        }
+        return { kind: 'failed', text: 'Failed. No eligible holding price is available.', date: '', detail: (result && result.error) || 'The observation refresh failed and no last-good price is stored.' };
+    }
+
     function quoteStatus(market, today) {
         if (!market || !isNum(market.value)) return 'unavailable';
         if (!market.date) return 'undated';
@@ -397,6 +425,9 @@
         var ownerFilter = 'all';
         var openKey = '';
         var watchOpen = false;
+        var refreshBusy = false;
+        var refreshDetail = '';
+        var refreshKind = '';
         var privateFile = { missing: true, doc: null, errors: [] };
 
         function loadPrivate() {
@@ -449,7 +480,8 @@
         }
         function openReview() {
             if (typeof root.switchTab === 'function') root.switchTab('research');
-            if (root.KutunReviewUI && root.KutunReviewUI.show) root.KutunReviewUI.show();
+            if (root.KutunThesis && root.KutunThesis.openSaved) root.KutunThesis.openSaved('personal-tenaz-2026-12-16', 'review');
+            else if (root.KutunReviewUI && root.KutunReviewUI.show) root.KutunReviewUI.show();
         }
 
         function paint(markets) {
@@ -470,11 +502,46 @@
 
             var head = el('header', 'pf-head');
             head.appendChild(el('h1', 'pf-title', 'Portfolio'));
-            var refreshBtn = el('button', 'thesis-btn', 'Refresh');
+            var refreshBtn = el('button', 'thesis-btn', refreshBusy ? 'Refreshing' : 'Refresh');
             refreshBtn.type = 'button';
+            refreshBtn.disabled = refreshBusy;
             refreshBtn.addEventListener('click', function () {
-                status = '';
-                reload();
+                if (refreshBusy) return;
+                refreshBusy = true;
+                status = 'Refreshing.';
+                refreshKind = 'refreshing';
+                refreshDetail = '';
+                paint(markets);
+                fetch('/refresh-tenaz-observation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+                    .then(function (res) { return res.json().then(function (body) { return { ok: res.ok && body && body.ok, error: (body && body.error) || '' }; }); })
+                    .then(function (result) {
+                        return marketObservation().then(function (nextMarkets) {
+                            var quote = nextMarkets['tsx:TNZ'] || null;
+                            var outcome = refreshOutcome(result, quote);
+                            status = outcome.text;
+                            refreshKind = outcome.kind;
+                            refreshDetail = outcome.detail || '';
+                            refreshBusy = false;
+                            reload();
+                        });
+                    })
+                    .catch(function () {
+                        marketObservation().then(function (nextMarkets) {
+                            var quote = nextMarkets['tsx:TNZ'] || null;
+                            var outcome = refreshOutcome({ ok: false, error: 'The observation refresh request failed.' }, quote);
+                            status = outcome.text;
+                            refreshKind = outcome.kind;
+                            refreshDetail = outcome.detail || '';
+                            refreshBusy = false;
+                            reload();
+                        }).catch(function () {
+                            refreshBusy = false;
+                            refreshKind = 'failed';
+                            status = 'Failed. No eligible holding price is available.';
+                            refreshDetail = 'The observation refresh request failed.';
+                            reload();
+                        });
+                    });
             });
             head.appendChild(refreshBtn);
             var more = doc.createElement('details');
@@ -557,18 +624,22 @@
             }
 
             var alerts = [];
-            if (status) alerts.push(status);
             (checked.errors || []).forEach(function (err) { alerts.push(err); });
             if (privateFile.missing) alerts.push('No private holdings file was found.');
             if (sample && sample.refreshFailed) alerts.push('Price refresh failed. The last saved observation is still shown.');
             if (sample && quoteStatus(sample, new Date().toISOString().slice(0, 10)) === 'stale') alerts.push('The holding price is stale.');
-            if (alerts.length) {
+            if (refreshKind === 'partial' || refreshKind === 'failed') alerts.unshift(status);
+            else if (alerts.length && status) alerts.unshift(status);
+            if (status && (refreshKind === 'refreshing' || refreshKind === 'updated') && !alerts.length) {
+                host.appendChild(el('p', 'pf-status', status));
+            } else if (alerts.length || status) {
                 var alertBox = el('div', 'pf-alert');
-                alertBox.appendChild(el('p', '', alerts[0]));
-                if (alerts.length > 1 || (checked.errors || []).length) {
+                alertBox.appendChild(el('p', '', alerts[0] || status));
+                if (alerts.length > 1 || refreshDetail || (checked.errors || []).length) {
                     var moreErr = doc.createElement('details');
                     moreErr.appendChild(el('summary', '', 'Details'));
                     alerts.forEach(function (line) { moreErr.appendChild(el('p', '', line)); });
+                    if (refreshDetail) moreErr.appendChild(el('p', '', refreshDetail));
                     alertBox.appendChild(moreErr);
                 }
                 host.appendChild(alertBox);
@@ -581,10 +652,10 @@
                 if (isNum(row.marketValue)) { value += row.marketValue; pnl += row.pnl; priced += 1; }
             });
             var summary = el('section', 'pf-summary');
-            [['Recorded holdings', priced ? moneyShort(value, rows[0] && rows[0].currency) : '—'], ['Cost before fees', rows.length ? moneyShort(cost, rows[0] && rows[0].currency) : '—'], ['Unrealized price P&L', priced ? (moneyShort(pnl, rows[0] && rows[0].currency) + '  ' + pctShort(cost ? pnl / cost : null)) : '—']].forEach(function (pair) {
+            [['Recorded holdings', priced ? moneyShort(value, rows[0] && rows[0].currency) : '—', ''], ['Cost before fees', rows.length ? moneyShort(cost, rows[0] && rows[0].currency) : '—', ''], ['Unrealized price P&L', priced ? (signedMoney(pnl, rows[0] && rows[0].currency) + '  ' + signedPct(cost ? pnl / cost : null)) : '—', priced ? outcomeTone(pnl) : 'flat']].forEach(function (pair) {
                 var card = el('div', 'pf-stat');
                 card.appendChild(el('div', 'pf-stat-label', pair[0]));
-                card.appendChild(el('div', 'pf-stat-value', pair[1]));
+                card.appendChild(el('div', 'pf-stat-value' + (pair[2] ? ' pf-' + pair[2] : ''), pair[1]));
                 summary.appendChild(card);
             });
             host.appendChild(summary);
@@ -626,9 +697,9 @@
                 tr.appendChild(el('td', '', row.lots.length > 1 ? (row.lots.length + ' lots') : row.lots[0].purchaseDate));
                 tr.appendChild(el('td', 'num', moneyShort(row.entry, row.currency)));
                 tr.appendChild(el('td', 'num', row.marketPrice == null ? '—' : moneyShort(row.marketPrice, row.currency)));
-                var ret = el('td', 'num');
-                ret.appendChild(el('div', '', pctShort(row.priceChange)));
-                ret.appendChild(el('div', 'pf-sub', row.pnl == null ? '—' : moneyShort(row.pnl, row.currency)));
+                var ret = el('td', 'num pf-' + outcomeTone(row.pnl));
+                ret.appendChild(el('div', '', signedPct(row.priceChange)));
+                ret.appendChild(el('div', 'pf-sub', row.pnl == null ? '—' : signedMoney(row.pnl, row.currency)));
                 tr.appendChild(ret);
                 function toggle() { openKey = openKey === row.key ? '' : row.key; paint(markets); }
                 tr.addEventListener('click', toggle);
@@ -698,7 +769,7 @@
                     }
                     new root.Chart(canvas, {
                         type: 'doughnut',
-                        data: { labels: own.owners.map(function (o) { return o.label; }), datasets: [{ data: own.owners.map(function (o) { return o.value; }), backgroundColor: ['#d8dde3', '#7f8b99', '#c4a15a'], borderWidth: 0 }] },
+                        data: { labels: own.owners.map(function (o) { return o.label; }), datasets: [{ data: own.owners.map(function (o) { return o.value; }), backgroundColor: ['#6d8fbf', '#7f8b99', '#c4a15a'], borderWidth: 0 }] },
                         options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: { enabled: true } }, animation: false, responsive: false }
                     });
                 }
@@ -773,6 +844,7 @@
         priceChange: priceChange, markLot: markLot, mark: markLot, aggregate: aggregate, mount: mount,
         validatePrivate: validatePrivate, fileToLots: fileToLots, legacyToPrivate: legacyToPrivate,
         mergeImport: mergeImport, publicExport: publicExport, costBeforeFees: costBeforeFees, quoteStatus: quoteStatus,
-        ownerDisplayName: ownerDisplayName, ownershipShares: ownershipShares
+        ownerDisplayName: ownerDisplayName, ownershipShares: ownershipShares,
+        outcomeTone: outcomeTone, signedMoney: signedMoney, signedPct: signedPct, refreshOutcome: refreshOutcome
     };
 });

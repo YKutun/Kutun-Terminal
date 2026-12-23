@@ -8,14 +8,10 @@
 
     var SECTIONS = [
         ['overview', 'Overview'],
-        ['impact', 'Impact Map'],
-        ['financials', 'Financials'],
-        ['valuation', 'Valuation'],
-        ['catalysts', 'Catalysts'],
         ['evidence', 'Evidence'],
-        ['risk', 'Risk and Invalidation'],
-        ['history', 'History'],
-        ['journal', 'Decision Journal']
+        ['impact', 'Impact map'],
+        ['review', 'Review'],
+        ['history', 'History']
     ];
     var VALUATION_MODELS = { TNZ: 'Tenaz Energy model' };
     var DECISION_LABELS = { '': 'No decision', buy: 'Buy', pass: 'Pass', watch: 'Watch' };
@@ -41,8 +37,11 @@
         return {
             id: t.id,
             title: t.title && t.title.trim() ? t.title : '(untitled)',
+            company: t.company || ((t.aliases || []).filter(function (a) { return a && a.indexOf(':') < 0; })[0]) || t.ticker || '',
             ticker: t.ticker || '',
             status: t.status || 'draft',
+            lastReview: opts.lastReview || '',
+            nextCatalyst: t.catalysts || '',
             sector: t.industryExposure || '',
             horizon: t.timing || '',
             updated: String(t.updatedAt || '').slice(0, 10),

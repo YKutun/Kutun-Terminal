@@ -836,7 +836,7 @@
         if (!listEl || !editorEl) return;
         var storage = root.localStorage;
         var session = root.sessionStorage;
-        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true, quoteExchange: 'TSX', quoteEntry: null, currentQuote: null, filters: { status: '', sector: '', review: '', sort: 'review' } };
+        var state = { saved: [], open: null, dirty: false, editing: false, blocked: false, message: '', previewText: null, includePrivate: false, detail: 'overview', driverId: '', viewRevisionId: '', viewReviewId: '', lastReviewAt: '', query: '', newsRange: '7d', newsCategory: '', materialOnly: false, newsTickerOnly: true, quoteExchange: 'TSX', quoteEntry: null, currentQuote: null, filters: { status: '', sector: '', review: '', sort: 'review' } };
 
         if (noteEl) {
             noteEl.textContent = 'Personal theses are read from data/private/thesis.json when that file exists. The browser copy is only a migration source. GitHub does not carry the private file. OneDrive or a manual copy is what moves it. This workspace does not supply geopolitical facts, price targets, or investment advice.';
@@ -1060,7 +1060,10 @@
             var today = torontoToday();
             var newCounts = {};
             (state.deskRows || []).forEach(function (r) { if (r.kind !== 'case' && !r.baselineMissing) newCounts[r.id] = r.newCount; });
-            var all = state.saved.map(function (t) { return W.rowFor(t, { today: today, newCounts: newCounts }); });
+            var lastReviewAt = state.lastReviewAt || (root.KutunReviewUI && root.KutunReviewUI.lastReviewAt && root.KutunReviewUI.lastReviewAt()) || '';
+            var all = state.saved.map(function (t) {
+                return W.rowFor(t, { today: today, newCounts: newCounts, lastReview: t.id === 'personal-tenaz-2026-12-16' ? lastReviewAt : '' });
+            });
             if (state.open && state.dirty && !all.some(function (r) { return r.id === state.open.id; })) all.unshift(W.rowFor(state.open, { today: today }));
             var sectorSel = doc.getElementById('thesis-filter-sector');
             if (sectorSel) {
@@ -1088,41 +1091,46 @@
                 return;
             }
             listEl.appendChild(el(doc, 'p', 'thesis-note rs-count', rows.length + ' of ' + all.length + ' shown'));
-            var table = el(doc, 'table', 'rs-table');
-            var thead = el(doc, 'thead');
-            var hr = el(doc, 'tr');
-            ['Name', 'Ticker', 'Status', 'Horizon', 'Updated', 'Next review', 'Latest decision', 'New evidence', 'Valuation'].forEach(function (h) { hr.appendChild(el(doc, 'th', '', h)); });
-            thead.appendChild(hr);
-            table.appendChild(thead);
-            var tbody = el(doc, 'tbody');
-            rows.forEach(function (r) {
-                var tr = el(doc, 'tr', 'thesis-item' + (state.open && state.open.id === r.id ? ' active' : ''));
-                tr.tabIndex = 0;
-                var nameCell = el(doc, 'td', 'rs-name');
-                nameCell.appendChild(el(doc, 'span', '', r.title));
-                if (state.open && state.open.id === r.id && state.dirty) nameCell.appendChild(el(doc, 'span', 'rs-tag warn', 'unsaved'));
-                if (r.example) nameCell.appendChild(el(doc, 'span', 'rs-tag', 'sample'));
-                tr.appendChild(nameCell);
-                tr.appendChild(el(doc, 'td', 'num', r.ticker || '—'));
-                tr.appendChild(el(doc, 'td', '', r.status));
-                tr.appendChild(el(doc, 'td', '', r.horizon || '—'));
-                tr.appendChild(el(doc, 'td', 'num', r.updated || '—'));
-                tr.appendChild(el(doc, 'td', 'num' + (r.overdue ? ' thesis-bad' : r.dueToday ? ' thesis-warn' : ''), r.nextReview || 'Unscheduled'));
-                tr.appendChild(el(doc, 'td', '', r.decision));
-                tr.appendChild(el(doc, 'td', 'num', r.newEvidence == null ? '—' : String(r.newEvidence)));
-                tr.appendChild(el(doc, 'td', '', r.valuation || '—'));
-                function open() {
-                    if (state.open && state.open.id === r.id) return;
-                    if (!guardDirty()) return;
-                    var found = state.saved.find(function (s) { return s.id === r.id; });
-                    if (found) openThesis(found);
-                }
-                tr.addEventListener('click', open);
-                tr.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
-                tbody.appendChild(tr);
-            });
-            table.appendChild(tbody);
-            listEl.appendChild(table);
+            function addTable(title, subset) {
+                if (!subset.length) return;
+                listEl.appendChild(el(doc, 'h2', 'rs-list-title', title));
+                var table = el(doc, 'table', 'rs-table');
+                var thead = el(doc, 'thead');
+                var hr = el(doc, 'tr');
+                ['Company', 'Thesis', 'Status', 'Last review', 'Next catalyst or review', 'New evidence'].forEach(function (h) { hr.appendChild(el(doc, 'th', '', h)); });
+                thead.appendChild(hr);
+                table.appendChild(thead);
+                var tbody = el(doc, 'tbody');
+                subset.forEach(function (r) {
+                    var tr = el(doc, 'tr', 'thesis-item' + (state.open && state.open.id === r.id ? ' active' : ''));
+                    tr.tabIndex = 0;
+                    var companyCell = el(doc, 'td', 'rs-name');
+                    companyCell.appendChild(el(doc, 'span', '', (r.company || r.ticker || 'Company') + (r.ticker ? ' · ' + r.ticker : '')));
+                    tr.appendChild(companyCell);
+                    var nameCell = el(doc, 'td', '');
+                    nameCell.appendChild(el(doc, 'span', '', r.title));
+                    if (state.open && state.open.id === r.id && state.dirty) nameCell.appendChild(el(doc, 'span', 'rs-tag warn', 'unsaved'));
+                    if (r.example) nameCell.appendChild(el(doc, 'span', 'rs-tag', 'sample'));
+                    tr.appendChild(nameCell);
+                    tr.appendChild(el(doc, 'td', '', r.status));
+                    tr.appendChild(el(doc, 'td', 'num', r.lastReview || '—'));
+                    tr.appendChild(el(doc, 'td', 'num' + (r.overdue ? ' thesis-bad' : r.dueToday ? ' thesis-warn' : ''), r.nextReview || r.nextCatalyst || 'Unscheduled'));
+                    tr.appendChild(el(doc, 'td', '', r.newEvidence == null ? 'No baseline' : (r.newEvidence ? (r.newEvidence + ' new') : 'None new')));
+                    function open() {
+                        if (state.open && state.open.id === r.id) return;
+                        if (!guardDirty()) return;
+                        var found = state.saved.find(function (s) { return s.id === r.id; });
+                        if (found) openThesis(found);
+                    }
+                    tr.addEventListener('click', open);
+                    tr.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(); } });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                listEl.appendChild(table);
+            }
+            addTable('Personal research', rows.filter(function (r) { return !r.example; }));
+            addTable('Examples, not personal research', rows.filter(function (r) { return r.example; }));
             if (!rows.length) listEl.appendChild(el(doc, 'p', 'thesis-note', 'No thesis matches these filters.'));
         }
 
@@ -1447,6 +1455,96 @@
             parent.appendChild(addManual);
         }
 
+        function renderImpactNodes(parent, thesis) {
+            var drivers = thesis.drivers || [];
+            var nodes = el(doc, 'div', 'rs-impact');
+            if (!state.driverId && drivers[0]) state.driverId = drivers[0].id;
+            drivers.forEach(function (d) {
+                var btn = el(doc, 'button', 'rs-node' + (state.driverId === d.id ? ' active' : ''));
+                btn.type = 'button';
+                var nodeTitle = ({ reserves: '2P and 2C development', ownership: 'Management alignment', security: 'European energy security', lng: 'LNG / shipping disruption' })[d.id] || d.metric || d.id;
+                btn.appendChild(el(doc, 'strong', '', nodeTitle));
+                btn.appendChild(el(doc, 'span', '', (d.inputState === 'observation' ? 'Observation' : 'Hypothesis') + ' · ' + (d.timing || 'timing unset')));
+                btn.addEventListener('click', function () { state.driverId = d.id; renderEditor(); });
+                btn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); state.driverId = d.id; renderEditor(); } });
+                nodes.appendChild(btn);
+            });
+            parent.appendChild(nodes);
+            var selected = drivers.filter(function (d) { return d.id === state.driverId; })[0] || drivers[0];
+            if (selected) {
+                var card = el(doc, 'div', 'thesis-card rs-node-detail');
+                card.appendChild(el(doc, 'h3', '', ({ reserves: '2P and 2C development', ownership: 'Management alignment', security: 'European energy security', lng: 'LNG / shipping disruption' })[selected.id] || selected.metric || selected.id));
+                card.appendChild(el(doc, 'p', '', 'Evidence: ' + (selected.evidence || 'Not recorded') + (selected.observationDate ? ' · publication or observation ' + selected.observationDate : '')));
+                card.appendChild(el(doc, 'p', '', 'Assumption: ' + (selected.assumption || 'Not recorded')));
+                card.appendChild(el(doc, 'p', '', 'Timing: ' + (selected.timing || 'Not recorded')));
+                card.appendChild(el(doc, 'p', '', 'Invalidation: ' + (selected.invalidation || 'Not recorded')));
+                parent.appendChild(card);
+            }
+            var expand = el(doc, 'details', 'rs-fold');
+            expand.appendChild(el(doc, 'summary', '', 'Downstream effects'));
+            [
+                ['Demand', 'European gas demand can rise or fall independently of a security headline. Demand destruction and storage work the other way.'],
+                ['Realized prices', 'TTF reaches Tenaz only on unhedged volumes. The hedge book is not shocked a second time.'],
+                ['Operations', 'Development of 2P and 2C still has to be drilled, funded, and taxed. Volume is not value.'],
+                ['Cash flow', 'Higher unhedged realized prices raise field cash flow, then cash tax and the financing bridge. Abandonment is a later outflow.'],
+                ['Valuation', 'The model value is assumption-dependent. A higher discount rate can raise modeled value when late cash flows are negative.']
+            ].forEach(function (row) {
+                var item = el(doc, 'div', 'thesis-card');
+                item.appendChild(el(doc, 'strong', '', row[0]));
+                item.appendChild(el(doc, 'p', '', row[1]));
+                expand.appendChild(item);
+            });
+            parent.appendChild(expand);
+        }
+
+        function renderSavedReviews(parent) {
+            parent.appendChild(el(doc, 'h3', '', 'Saved reviews'));
+            fetch('data/private/reviews.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (docu) {
+                var reviews = (docu && docu.reviews) || [];
+                if (!reviews.length) {
+                    parent.appendChild(el(doc, 'p', 'thesis-note', 'No review snapshot is saved.'));
+                    return;
+                }
+                var current = reviews[reviews.length - 1];
+                reviews.slice().reverse().forEach(function (row) {
+                    var card = el(doc, 'div', 'thesis-card');
+                    card.appendChild(el(doc, 'p', '', String(row.savedAt || row.id).slice(0, 10) + ' · review · ' + (row.decision || 'No decision')));
+                    card.appendChild(el(doc, 'p', 'thesis-note', 'Observation ' + ((row.observation && row.observation.currency) || '') + ' ' + ((row.observation && row.observation.value) || '') + ' on ' + ((row.observation && row.observation.date) || '') + '. Reading this review does not replace the current thesis.'));
+                    var open = el(doc, 'button', 'thesis-btn', 'Read review');
+                    open.type = 'button';
+                    open.addEventListener('click', function () {
+                        state.viewReviewId = row.id;
+                        renderEditor();
+                    });
+                    card.appendChild(open);
+                    parent.appendChild(card);
+                });
+                if (state.viewReviewId) {
+                    var prior = reviews.filter(function (row) { return row.id === state.viewReviewId; })[0];
+                    parent.appendChild(el(doc, 'p', 'thesis-banner', 'Reading a saved review. The current thesis and later reviews were not replaced.'));
+                    if (prior) {
+                        parent.appendChild(el(doc, 'p', '', 'Decision: ' + (prior.decision || 'none')));
+                        parent.appendChild(el(doc, 'p', '', 'Rationale: ' + (prior.rationale || prior.findings || 'Not recorded')));
+                        parent.appendChild(el(doc, 'p', '', 'Next review: ' + (prior.nextReviewDate || 'Not recorded')));
+                        if (root.KutunReview && current && prior.id !== current.id) {
+                            parent.appendChild(el(doc, 'h3', '', 'Current versus this saved review'));
+                            var diffs = root.KutunReview.compareReviews(current, prior);
+                            if (!diffs.length) parent.appendChild(el(doc, 'p', 'thesis-note', 'No displayed review field differs from the latest saved review.'));
+                            diffs.forEach(function (ch) {
+                                parent.appendChild(el(doc, 'p', '', ch.field + ': “' + (ch.before || 'empty') + '” → “' + (ch.after || 'empty') + '”'));
+                            });
+                        }
+                    }
+                    var back = el(doc, 'button', 'thesis-btn', 'Back to current history');
+                    back.type = 'button';
+                    back.addEventListener('click', function () { state.viewReviewId = ''; renderEditor(); });
+                    parent.appendChild(back);
+                }
+            }).catch(function () {
+                parent.appendChild(el(doc, 'p', 'thesis-note', 'Saved reviews could not be read.'));
+            });
+        }
+
         function renderHistory(parent, thesis) {
             if (state.viewRevisionId) {
                 var prior = readRevision(thesis, state.viewRevisionId);
@@ -1673,9 +1771,10 @@
             statusLine.id = 'thesis-save-status';
             editorEl.appendChild(statusLine);
             if (t.readOnly) editorEl.appendChild(el(doc, 'p', 'thesis-banner', 'READ-ONLY EXAMPLE — built from Tenaz filings to show a filled workspace. It is not saved, holds no position and cannot be edited.'));
-            var sections = root.KutunWorkspace ? root.KutunWorkspace.SECTIONS : [['overview', 'Overview'], ['impact', 'Impact Map'], ['history', 'History'], ['evidence', 'Evidence']];
+            var sections = root.KutunWorkspace ? root.KutunWorkspace.SECTIONS : [['overview', 'Overview'], ['evidence', 'Evidence'], ['impact', 'Impact map'], ['review', 'Review'], ['history', 'History']];
             if (state.detail === 'drivers') state.detail = 'impact';
-            if (state.detail === 'news') state.detail = 'evidence';
+            if (state.detail === 'news' || state.detail === 'risk') state.detail = 'evidence';
+            if (state.detail === 'journal' || state.detail === 'catalysts' || state.detail === 'financials' || state.detail === 'valuation') state.detail = 'overview';
             var nav = el(doc, 'div', 'thesis-actions rs-sections');
             nav.setAttribute('role', 'tablist');
             sections.forEach(function (s) { nav.appendChild(sectionButton(s[0] === 'journal' && t.readOnly ? s[1] + ' (none)' : s[1], s[0])); });
@@ -1689,24 +1788,27 @@
             editorEl.appendChild(market);
             var body = el(doc, 'div', 'rs-section-body');
             editorEl.appendChild(body);
-            function para(label, value) {
+            function paraInto(parent, label, value) {
                 var p = el(doc, 'p', 'thesis-summary');
                 p.appendChild(el(doc, 'strong', '', label + ': '));
                 p.appendChild(doc.createTextNode(value || 'Not recorded'));
-                body.appendChild(p);
+                parent.appendChild(p);
             }
+            function para(label, value) { paraInto(body, label, value); }
             function claims(title, list) {
                 body.appendChild(el(doc, 'h3', '', title));
                 var any = false;
                 (list || []).forEach(function (c) {
                     if (!c || !c.text) return;
                     any = true;
-                    var card = el(doc, 'div', 'thesis-card');
-                    card.appendChild(el(doc, 'span', 'rs-tag' + (c.kind === 'sourced' ? ' ok' : ' warn'), c.kind === 'sourced' ? 'Sourced' : 'Assumption'));
+                    var card = el(doc, 'div', 'thesis-card rs-source');
+                    var stance = title.indexOf('Contradict') === 0 ? 'Contradicting' : (title.indexOf('Unresolved') === 0 ? 'Unresolved' : 'Supporting');
+                    card.appendChild(el(doc, 'span', 'rs-tag' + (c.kind === 'sourced' ? ' ok' : ' warn'), stance));
                     card.appendChild(el(doc, 'p', '', c.text));
+                    card.appendChild(el(doc, 'p', 'thesis-note', 'Publication ' + (c.sourceDate || 'undated') + ' · Retrieval ' + String(c.retrievedAt || t.updatedAt || 'on file').slice(0, 10)));
                     if (c.sourceUrl) {
                         var link = el(doc, 'a');
-                        fillLink(link, c.sourceUrl, (c.sourceDate ? c.sourceDate + ' · ' : '') + 'Source');
+                        fillLink(link, c.sourceUrl, 'Source');
                         card.appendChild(link);
                     }
                     if (c.note) card.appendChild(el(doc, 'p', 'thesis-note', c.note));
@@ -1726,54 +1828,57 @@
             }
             var d = state.detail;
             if (d === 'impact') {
-                body.appendChild(el(doc, 'p', 'thesis-note', 'Pricing drivers for this thesis. For the full causal network, open the World Monitor Impact map.'));
-                renderDriverFlow(body, t, false);
-                var im = el(doc, 'button', 'thesis-btn', 'Open World Monitor Impact map');
-                im.type = 'button';
-                im.addEventListener('click', function () {
-                    if (typeof root.switchTab === 'function') root.switchTab('world');
-                    if (root.KutunImpactMap) root.KutunImpactMap.setMode('impact');
-                });
-                body.appendChild(im);
-            } else if (d === 'financials' || d === 'valuation') {
-                if (model) {
-                    body.appendChild(el(doc, 'p', 'thesis-summary', 'Linked model: ' + model + '. ' + (d === 'financials' ? 'Historical statements 2021 to Q3 2026 with reconciliation checks, and the forecast.' : 'DCF, reserve NAV, comparables, scenarios and sensitivities.')));
-                    if (root.KutunValuationSummary) root.KutunValuationSummary(body, t.ticker, d);
-                    openValuation(d === 'financials' ? 'historical' : 'summary');
-                } else {
-                    body.appendChild(el(doc, 'p', 'thesis-note', 'No financial model is linked to ' + (t.ticker || 'this thesis') + '. Valuation & Credit currently models Tenaz Energy (TNZ). Market context above uses sourced quotes only.'));
-                }
-            } else if (d === 'catalysts') {
-                para('Catalysts', t.catalysts);
-                para('Horizon', t.timing);
-                para('Next review', t.nextReviewDate);
+                body.appendChild(el(doc, 'p', 'rs-lead', 'Principal nodes first. Expand a node for evidence, assumptions, timing, and invalidation.'));
+                renderImpactNodes(body, t);
             } else if (d === 'evidence') {
-                claims('Evidence', t.evidence);
-                claims('Counterevidence', t.counterevidence);
-                body.appendChild(el(doc, 'h3', '', 'Related news'));
-                renderNews(body, t);
-            } else if (d === 'risk') {
-                para('Invalidation', t.invalidateConditions);
-                para('Support conditions', t.supportConditions);
-                para('Adversely affected', t.adverselyAffected);
-                para('Market expectations (your view)', t.marketExpectations);
-                claims('Counterevidence', t.counterevidence);
+                claims('Supporting or sourced', (t.evidence || []).filter(function (c) { return c && c.kind === 'sourced' && String(c.text || '').indexOf('User belief') !== 0; }));
+                claims('Unresolved beliefs', (t.evidence || []).filter(function (c) { return c && (c.kind !== 'sourced' || String(c.text || '').indexOf('User belief') === 0); }));
+                claims('Contradicting or offsetting', t.counterevidence);
+                var newsFold = el(doc, 'details', 'rs-fold');
+                newsFold.appendChild(el(doc, 'summary', '', 'Related news'));
+                renderNews(newsFold, t);
+                body.appendChild(newsFold);
+            } else if (d === 'review') {
+                var reviewHost = el(doc, 'div', 'rs-review-host');
+                reviewHost.id = 'thesis-review-host';
+                body.appendChild(reviewHost);
+                if (root.KutunReviewUI && root.KutunReviewUI.mountInto) root.KutunReviewUI.mountInto(reviewHost);
             } else if (d === 'history') {
                 renderHistory(body, t);
-            } else if (d === 'journal') {
-                if (t.readOnly) body.appendChild(el(doc, 'p', 'thesis-note', 'The read-only example has no decision journal.'));
-                else renderJournal(body, t);
+                renderSavedReviews(body);
             } else {
-                para('What changed', t.development);
-                para('Status', t.status + (t.ticker ? ' · ' + t.ticker : ''));
-                para('Sector', t.industryExposure);
-                para('Horizon', t.timing);
+                body.appendChild(el(doc, 'p', 'rs-lead', t.development || 'No thesis statement is recorded.'));
+                body.appendChild(el(doc, 'h3', '', 'Principal drivers'));
+                (t.drivers || []).slice(0, 3).forEach(function (driver) {
+                    var card = el(doc, 'div', 'thesis-card');
+                    card.appendChild(el(doc, 'strong', '', driver.metric || driver.id));
+                    card.appendChild(el(doc, 'p', '', driver.evidence || 'Not recorded'));
+                    body.appendChild(card);
+                });
+                if ((t.drivers || []).length > 3) {
+                    var extra = el(doc, 'details', 'rs-fold');
+                    extra.appendChild(el(doc, 'summary', '', 'Further recorded hypothesis'));
+                    (t.drivers || []).slice(3).forEach(function (driver) {
+                        extra.appendChild(el(doc, 'p', '', (driver.metric || driver.id) + ': ' + (driver.evidence || 'Not recorded')));
+                    });
+                    body.appendChild(extra);
+                }
+                para('Strongest counterargument', (t.counterevidence && t.counterevidence[0] && t.counterevidence[0].text) || t.invalidateConditions);
+                para('Next catalyst', t.catalysts);
                 para('Next review', t.nextReviewDate);
-                para('Invalidation', t.invalidateConditions);
-                (t.links || []).forEach(function (l, i) { if (l && l.effect) para(orderLabel(i), l.effect + (l.mechanism ? ' — ' + l.mechanism : '')); });
-                para('Latest decision', latest ? (latest.observationDate + ' — ' + decisionLabel(latest.decision) + (latest.changed ? ': ' + latest.changed : '')) : 'None');
-                para('Revisions', String((t.revisions || []).length));
-                if (model) para('Valuation', model + ' is available in Valuation & Credit.');
+                var links = el(doc, 'div', 'thesis-actions');
+                var hold = el(doc, 'button', 'thesis-btn', 'Open holding');
+                hold.type = 'button';
+                hold.addEventListener('click', function () { if (typeof root.switchTab === 'function') root.switchTab('portfolio'); });
+                links.appendChild(hold);
+                body.appendChild(links);
+                if (model) openValuation('summary');
+                var more = el(doc, 'details', 'rs-fold');
+                more.appendChild(el(doc, 'summary', '', 'Beliefs, invalidation, and market context'));
+                paraInto(more, 'Status', t.status);
+                paraInto(more, 'Invalidation', t.invalidateConditions);
+                paraInto(more, 'Latest decision', latest ? (latest.observationDate + ' — ' + decisionLabel(latest.decision)) : 'None');
+                body.appendChild(more);
             }
             if (t.holding && (t.holding.label || t.holding.shares)) editorEl.appendChild(el(doc, 'p', 'thesis-note', 'A private holding is recorded on this thesis.'));
             if (t.readOnly) return;
@@ -2211,6 +2316,14 @@
             renderList();
             renderEditor();
         }
+        if (root.fetch) {
+            root.fetch('data/private/reviews.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).then(function (docu) {
+                var rows = (docu && docu.reviews) || [];
+                var last = rows.length ? rows[rows.length - 1] : null;
+                state.lastReviewAt = last ? String(last.savedAt || '').slice(0, 10) : '';
+                renderList();
+            }).catch(function () { /* list stays without a last-review date */ });
+        }
         if (root.fetch && root.KutunQuote) {
             Promise.all([
                 root.fetch('model/tnz-market.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }),
@@ -2266,7 +2379,11 @@
         }).catch(function () { /* the desk still lists theses */ });
         loadNewsCache();
         loadQuoteCache(function () { if (state.open) renderEditor(); });
-        root.KutunThesis.openSaved = function (id) {
+        root.KutunThesis.noteLastReview = function (day) {
+            state.lastReviewAt = day || state.lastReviewAt;
+            renderList();
+        };
+        root.KutunThesis.openSaved = function (id, section) {
             var found = state.saved.filter(function (t) { return t.id === id; })[0];
             if (!found) {
                 var loaded = readStored(storage);
@@ -2279,6 +2396,7 @@
             state.open = clone(found);
             state.dirty = false;
             state.editing = false;
+            if (section) state.detail = section;
             try { if (session) session.setItem(OPEN_KEY, id); } catch (e) { /* hint only */ }
             renderList();
             renderEditor();
