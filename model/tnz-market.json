@@ -8,42 +8,96 @@
   "exchangeCode": "TOR",
   "timezone": "America/Toronto",
   "sessionCloseLocal": "16:00",
-  "retrievedAt": "2026-12-16T19:56:25Z",
+  "retrievedAt": "2026-12-23T17:25:26Z",
   "pricePrecision": "daily bar, date only, not a timestamped print",
+  "calendarNote": "Weekends are closed. Encoded: 2026-12-24 closes at 13:00, 2026-12-25 and 2026-12-28 and 2027-01-01 are closed. Other TSX holidays are not in this list.",
+  "corroborated": {
+    "date": "2026-12-22",
+    "rawClose": 48.54,
+    "adjustedClose": 48.54,
+    "currency": "CAD",
+    "complete": true,
+    "source": "stockanalysis.com history, S&P Global Market Intelligence, close CAD 48.54 on 2026-12-22. Yahoo TNZ.TO omitted that session. The 21 Dec close of 47.47 matches Yahoo.",
+    "url": "https://stockanalysis.com/quote/tsx/TNZ/history/",
+    "basis": "raw close, secondary page"
+  },
   "adjustment": {
     "rawField": "Close with auto_adjust false",
     "adjustedField": "Close with auto_adjust true",
     "dividendsInRetrievedYear": [],
     "splitsInRetrievedYear": [],
     "rawEqualsAdjusted": true,
-    "note": "No dividend or split was returned in the one-year window, so the raw close and the adjusted close are the same number. That is an observation about this window, not a claim about older history outside it."
+    "note": "Position value uses the raw close. The adjusted series is stored separately and is not the holding price."
   },
   "incomplete": {
-    "date": "2026-12-16",
-    "rawClose": 44.41,
-    "reason": "Retrieved at 2026-12-16T19:56:25Z, which is 14:56 in America/Toronto, before the 16:00 close. The bar is not a completed session. An earlier retrieval the same day printed 44.05; this retrieval printed 44.41. The move is why an incomplete bar is not eligible."
+    "date": "2026-12-23",
+    "rawClose": 48.51,
+    "reason": "The bar is not a completed session at retrieval time in America/Toronto."
   },
-  "beta": {
-    "benchmark": "^GSPTSE",
-    "benchmarkName": "S&P/TSX Composite",
-    "sample": "completed sessions from 2025-12-16 through 2026-12-15",
-    "weekly": {
-      "n": 52,
-      "beta": -0.338,
-      "standardError": 0.597,
-      "rSquared": 0.006,
-      "window": "2025-12-24 to 2026-12-15"
+  "benchmarks": {
+    "tsx": {
+      "symbol": "^GSPTSE",
+      "currency": "CAD",
+      "date": "2026-12-21",
+      "rawClose": 34956.6016,
+      "status": "completed session"
     },
-    "daily": {
-      "n": 250,
-      "beta": 0.136,
-      "standardError": 0.249,
-      "rSquared": 0.001
-    },
-    "usable": false,
-    "note": "The standard error is larger than the slope and R-squared is about zero. One year of returns, after the Netherlands transaction changed the asset mix, does not identify a beta. The regression is disclosed and is not used in the WACC range."
+    "energy": {
+      "symbol": "XEG.TO",
+      "currency": "CAD",
+      "date": "2026-12-21",
+      "rawClose": 27.14,
+      "status": "completed session"
+    }
+  },
+  "news": {
+    "ok": false,
+    "error": "Failed to perform, curl: (18) end of response with 665 bytes missing. See https://curl.se/libcurl/c/libcurl-errors.html first for more details.",
+    "items": []
   },
   "sessions": [
+    {
+      "date": "2026-12-02",
+      "rawClose": 46.1,
+      "adjustedClose": 46.1,
+      "complete": true
+    },
+    {
+      "date": "2026-12-03",
+      "rawClose": 45.32,
+      "adjustedClose": 45.32,
+      "complete": true
+    },
+    {
+      "date": "2026-12-04",
+      "rawClose": 44.84,
+      "adjustedClose": 44.84,
+      "complete": true
+    },
+    {
+      "date": "2026-12-07",
+      "rawClose": 44.69,
+      "adjustedClose": 44.69,
+      "complete": true
+    },
+    {
+      "date": "2026-12-08",
+      "rawClose": 45.29,
+      "adjustedClose": 45.29,
+      "complete": true
+    },
+    {
+      "date": "2026-12-09",
+      "rawClose": 46.88,
+      "adjustedClose": 46.88,
+      "complete": true
+    },
+    {
+      "date": "2026-12-10",
+      "rawClose": 45.5,
+      "adjustedClose": 45.5,
+      "complete": true
+    },
     {
       "date": "2026-12-11",
       "rawClose": 42.45,
@@ -64,12 +118,122 @@
     },
     {
       "date": "2026-12-16",
-      "rawClose": 44.41,
-      "adjustedClose": 44.41,
+      "rawClose": 44.53,
+      "adjustedClose": 44.53,
+      "complete": true
+    },
+    {
+      "date": "2026-12-17",
+      "rawClose": 45.6,
+      "adjustedClose": 45.6,
+      "complete": true
+    },
+    {
+      "date": "2026-12-18",
+      "rawClose": 45.8,
+      "adjustedClose": 45.8,
+      "complete": true
+    },
+    {
+      "date": "2026-12-21",
+      "rawClose": 47.47,
+      "adjustedClose": 47.47,
+      "complete": true
+    },
+    {
+      "date": "2026-12-23",
+      "rawClose": 48.51,
+      "adjustedClose": 48.51,
       "complete": false
     }
   ],
   "sharesVendor": 33062000,
+  "refresh": {
+    "ok": true,
+    "at": "2026-12-23T17:25:26Z"
+  },
+  "adjustedHistory": [
+    {
+      "date": "2026-12-02",
+      "adjustedClose": 46.1
+    },
+    {
+      "date": "2026-12-03",
+      "adjustedClose": 45.32
+    },
+    {
+      "date": "2026-12-04",
+      "adjustedClose": 44.84
+    },
+    {
+      "date": "2026-12-07",
+      "adjustedClose": 44.69
+    },
+    {
+      "date": "2026-12-08",
+      "adjustedClose": 45.29
+    },
+    {
+      "date": "2026-12-09",
+      "adjustedClose": 46.88
+    },
+    {
+      "date": "2026-12-10",
+      "adjustedClose": 45.5
+    },
+    {
+      "date": "2026-12-11",
+      "adjustedClose": 42.45
+    },
+    {
+      "date": "2026-12-14",
+      "adjustedClose": 42.28
+    },
+    {
+      "date": "2026-12-15",
+      "adjustedClose": 42.11
+    },
+    {
+      "date": "2026-12-16",
+      "adjustedClose": 44.53
+    },
+    {
+      "date": "2026-12-17",
+      "adjustedClose": 45.6
+    },
+    {
+      "date": "2026-12-18",
+      "adjustedClose": 45.8
+    },
+    {
+      "date": "2026-12-21",
+      "adjustedClose": 47.47
+    },
+    {
+      "date": "2026-12-23",
+      "adjustedClose": 48.51
+    }
+  ],
+  "beta": {
+    "benchmark": "^GSPTSE",
+    "benchmarkName": "S&P/TSX Composite",
+    "sample": "completed sessions from 2025-12-16 through 2026-12-15",
+    "weekly": {
+      "n": 52,
+      "beta": -0.338,
+      "standardError": 0.597,
+      "rSquared": 0.006,
+      "window": "2025-12-24 to 2026-12-15"
+    },
+    "daily": {
+      "n": 250,
+      "beta": 0.136,
+      "standardError": 0.249,
+      "rSquared": 0.001
+    },
+    "usable": false,
+    "note": "The standard error is larger than the slope and R-squared is about zero. One year of returns, after the Netherlands transaction changed the asset mix, does not identify a beta. The regression is disclosed and is not used in the WACC range."
+  },
   "filedFallback": {
     "value": 42.11,
     "date": "2026-12-15",

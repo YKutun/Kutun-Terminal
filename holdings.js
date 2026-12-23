@@ -392,9 +392,9 @@
                 fetch('model/tnz-market.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }),
                 fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; })
             ]).then(function (pair) {
-                var chosen = root.KutunQuote ? root.KutunQuote.select(pair[0], filed(pair[1]), new Date().toISOString().slice(0, 10)) : null;
+                var chosen = root.KutunQuote ? root.KutunQuote.select(pair[0], filed(pair[1]), null, new Date().toISOString()) : null;
                 if (!chosen || !chosen.ok) return {};
-                return { 'tsx:TNZ': { value: chosen.value, date: chosen.date, source: chosen.source, currency: chosen.currency, live: false, status: chosen.status } };
+                return { 'tsx:TNZ': { value: chosen.value, date: chosen.date, source: chosen.source, currency: chosen.currency, live: false, status: chosen.status, timezone: chosen.timezone, retrievedAt: chosen.retrievedAt, basis: chosen.basis, rejectedIncomplete: chosen.rejectedIncomplete, refreshFailed: chosen.refreshFailed, calendarNote: chosen.calendarNote, yahooGap: chosen.yahooGap } };
             });
         }
 
@@ -519,7 +519,8 @@
                 table.appendChild(tr);
                 var note = doc.createElement('tr');
                 var freshness = quoteStatus(markets[row.instrumentId], new Date().toISOString().slice(0, 10));
-                var noteCell = el('td', 'thesis-note', (row.marketSource || 'No quote source') + '. Currency ' + row.currency + '. Quote status: ' + freshness + '. Price change is before fees and is not a total return. Intrinsic value is not used as the price.');
+                var obs = markets[row.instrumentId] || {};
+                var noteCell = el('td', 'thesis-note', (row.marketSource || 'No quote source') + '. Currency ' + row.currency + '. Basis ' + (obs.basis || 'raw close') + '. Timezone ' + (obs.timezone || 'America/Toronto') + '. Retrieved ' + (obs.retrievedAt || 'unknown') + '. Quote status: ' + freshness + '. Price change is before fees and is not a total return. Intrinsic value is not used as the price.' + (obs.rejectedIncomplete ? ' Rejected incomplete bar ' + obs.rejectedIncomplete.date + '.' : '') + (obs.refreshFailed ? ' Refresh failed; last-good observation kept.' : '') + (obs.yahooGap ? ' ' + obs.yahooGap : ''));
                 noteCell.colSpan = 13;
                 note.appendChild(noteCell);
                 table.appendChild(note);

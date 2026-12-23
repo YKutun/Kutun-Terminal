@@ -397,6 +397,25 @@ def serve(port: int) -> None:
                 result = thesis_file.write_if_empty(thesis_file.RELATIVE, doc) if path == "/import-private-thesis" else thesis_file.write_validated(thesis_file.RELATIVE, doc)
                 self._json(200 if result["ok"] else 409, result)
                 return
+            if path == "/save-private-reviews":
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 2000000:
+                    self._json(400, {"ok": False, "error": "review body is empty or too large"})
+                    return
+                try:
+                    doc = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._json(400, {"ok": False, "error": "review body is not JSON"})
+                    return
+                import review_file
+                result = review_file.write_validated(review_file.RELATIVE, doc)
+                self._json(200 if result["ok"] else 409, result)
+                return
+            if path == "/refresh-tenaz-observation":
+                import refresh_tenaz_observation
+                code = refresh_tenaz_observation.main()
+                self._json(200 if code == 0 else 500, {"ok": code == 0, "error": "" if code == 0 else "refresh failed; last-good observation kept"})
+                return
             self.send_error(404, "unknown refresh")
 
     httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)

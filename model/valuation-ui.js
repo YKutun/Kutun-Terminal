@@ -1247,7 +1247,7 @@
         pane.appendChild(el('p', 'val-note', 'Cash tax is Netherlands corporate tax at 25.8% (Belastingdienst 2026, profit above EUR 200,000) plus state profit share at 50% (Mijnbouwwet article 69), with a 10% cost uplift and a 40% capital uplift. The Article 69 credit makes the combined charge 50% of the SPS base, and CIT still applies to profit the uplift removes from that base. Q3 2026 current tax was entirely Netherlands and SPS was nil that quarter. Canada cash tax defaults to zero because pools are not in the source set. Abandonment after shutdown gets no tax refund: loss carry-back is not modelled. Capex is deducted in the year it is spent, which is simpler than tax depreciation.'));
         pane.appendChild(el('h3', '', 'Missing or unverified'));
         var ul2 = el('ul');
-        ['TNZ close: C$42.11 on 15 Dec 2026 from TMX Money, corroborated by two other quote pages. Not a direct exchange feed. Alpha Vantage TSX is still unverified.',
+        [st.selectedQuote && st.selectedQuote.ok ? ('TNZ close: C$' + st.selectedQuote.value + ' on ' + st.selectedQuote.date + '. ' + st.selectedQuote.source + ' Basis ' + st.selectedQuote.basis + '. Retrieved ' + st.selectedQuote.retrievedAt + '.') : 'TNZ close: no eligible completed observation.',
             'TTF: a 15 Dec 2026 ICE Endex screen republished by Elexys is the "TTF forwards" scenario. It is not an exchange settlement file. The Base path remains the hedge-anchored hypothesis. Years after 2032 are extrapolation.',
             'Peer data: no peer figures are stored; listings must be confirmed before use.',
             'Year-end 2026 reserves: not yet published; the model uses the 2025 year-end report.',
@@ -1419,7 +1419,7 @@
                 st.marketDoc = pair[0];
                 st.peerDoc = pair[1];
                 var filed = data && data.market && data.market.price;
-                st.selectedQuote = root.KutunQuote ? root.KutunQuote.select(pair[0], filed, new Date().toISOString().slice(0, 10)) : null;
+                st.selectedQuote = root.KutunQuote ? root.KutunQuote.select(pair[0], filed, null, new Date().toISOString()) : null;
                 render();
             });
             loadQuote();
@@ -1447,7 +1447,16 @@
     }
 
     root.KutunValuationSummary = researchSummary;
-    root.KutunValuationUI = { mount: mount, _state: function () { return st; }, _run: function (id, ops) { return scenarioRun(id, ops); }, SECTIONS: SECTIONS };
+    function copyScenario(label, ops, note) {
+        if (!st) return '';
+        var id = 'review-' + Date.now().toString(36);
+        st.scenarios[id] = { id: id, label: label, builtIn: false, ops: clone(ops || []), basedOn: 'base', createdAt: new Date().toISOString(), note: note || 'Assumption set, not a forecast.' };
+        st.edits[id] = {};
+        st.order.push(id);
+        persist();
+        return id;
+    }
+    root.KutunValuationUI = { mount: mount, _state: function () { return st; }, _run: function (id, ops) { return scenarioRun(id, ops); }, copyScenario: copyScenario, SECTIONS: SECTIONS };
     if (typeof document !== 'undefined') {
         document.addEventListener('DOMContentLoaded', function () { mount(document); });
     }

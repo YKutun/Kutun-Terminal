@@ -1612,7 +1612,7 @@
             card.appendChild(el(doc, 'p', status === 'available' ? 'thesis-ok' : 'thesis-warn', 'Quote status: ' + status + (entry && entry.error ? '. ' + entry.error : (entry ? '' : '. No quote has been retrieved for this listing.'))));
             if (entry && entry.observation) card.appendChild(el(doc, 'p', '', quoteLine(entry.observation)));
             else if (state.currentQuote) card.appendChild(el(doc, 'p', '', quoteLine(state.currentQuote)));
-            else if (state.eligibleQuote && state.eligibleQuote.ok) card.appendChild(el(doc, 'p', '', 'Eligible close ' + state.eligibleQuote.currency + ' ' + state.eligibleQuote.value + ' on ' + state.eligibleQuote.date + '. ' + state.eligibleQuote.status + '. ' + (state.eligibleQuote.source || '')));
+            else if (state.eligibleQuote && state.eligibleQuote.ok) card.appendChild(el(doc, 'p', '', 'Eligible raw close ' + state.eligibleQuote.currency + ' ' + state.eligibleQuote.value + ' on ' + state.eligibleQuote.date + '. ' + state.eligibleQuote.status + '. Timezone ' + (state.eligibleQuote.timezone || '') + '. Retrieved ' + (state.eligibleQuote.retrievedAt || '') + '. ' + (state.eligibleQuote.source || '') + (state.eligibleQuote.rejectedIncomplete ? ' Rejected incomplete bar ' + state.eligibleQuote.rejectedIncomplete.date + '.' : '')));
             else card.appendChild(el(doc, 'p', 'thesis-note', 'No provider observation is stored. equity_data.json is not used as a current quote.'));
             card.appendChild(el(doc, 'p', 'thesis-note', 'Configured listings: TNZ on the Toronto Stock Exchange (provider symbol TNZ.TRT) and IBM in the United States. An OTC symbol is not requested. The daily series is an unadjusted close and a trading date. Set ALPHAVANTAGE_API_KEY and restart the server for an automated refresh.'));
             var manual = el(doc, 'details');
@@ -1683,7 +1683,7 @@
             var market = el(doc, 'details', 'rs-market');
             market.open = !!state.marketOpen;
             market.addEventListener('toggle', function () { state.marketOpen = market.open; });
-            var quoteNote = state.currentQuote ? ('latest observation ' + (state.currentQuote.observedDate || state.currentQuote.date || 'dated')) : 'no current quote stored';
+            var quoteNote = state.currentQuote ? ('latest observation ' + (state.currentQuote.observedDate || state.currentQuote.date || 'dated')) : (state.eligibleQuote && state.eligibleQuote.ok ? ('eligible raw close ' + state.eligibleQuote.currency + ' ' + state.eligibleQuote.value + ' on ' + state.eligibleQuote.date) : 'no current quote stored');
             market.appendChild(el(doc, 'summary', '', 'Market context and quotes (' + quoteNote + ')'));
             renderMarketContext(market, t);
             editorEl.appendChild(market);
@@ -2217,7 +2217,7 @@
                 root.fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; })
             ]).then(function (pair) {
                 var filed = pair[1] && pair[1].market && pair[1].market.price;
-                state.eligibleQuote = root.KutunQuote.select(pair[0], filed, new Date().toISOString().slice(0, 10));
+                state.eligibleQuote = root.KutunQuote.select(pair[0], filed, null, new Date().toISOString());
                 if (state.open) renderEditor();
             });
         }

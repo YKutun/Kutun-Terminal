@@ -21,7 +21,7 @@
         }
         return {
             ffo: { metric: 'EV/FFO LTM', currency: 'CAD', peers: ffo, count: ffo.length, median: ffo.length ? ffo[0].multiple : null, excluded: 'Harbour, Ithaca, Serica, and Kistos do not report LTM FFO.' },
-            ebitdax: { metric: 'EV / derived LTM EBITDAX', currency: 'USD', peers: ebitdax, count: ebitdax.length, median: ebitdax.length ? ebitdax[0].multiple : null, excluded: 'This multiple is not applied to Tenaz FFO. Ithaca, Serica, and Kistos are not eligible. Vermilion does not report EBITDAX.' }
+            ebitdax: { metric: 'EV / derived LTM EBITDAX', currency: 'USD', peers: ebitdax, count: ebitdax.length, median: ebitdax.length ? ebitdax[0].multiple : null, excluded: 'Harbour EBITDAX inferred from a rounded 0.6x leverage ratio is an approximate cross-check, not exact reported LTM earnings. This multiple is not applied to Tenaz FFO. Ithaca, Serica, and Kistos are not eligible. Vermilion does not report EBITDAX.' }
         };
     }
 
