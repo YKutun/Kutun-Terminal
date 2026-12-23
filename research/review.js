@@ -240,7 +240,8 @@
                 open.type = 'button';
                 open.addEventListener('click', function () {
                     state.viewingId = row.id;
-                    state.message = 'Reading saved review from ' + String(row.savedAt || '').slice(0, 10) + '. Decision: ' + (row.decision || 'none') + '. Observation ' + row.observation.currency + ' ' + row.observation.value + ' on ' + row.observation.date + '. The current thesis was not replaced.';
+                    var demo = root.KutunCoverage && root.KutunCoverage.isDemonstrationReview(row);
+                    state.message = (demo ? 'Demonstration review flagged for user review. Not treated as a genuine investment decision. ' : '') + 'Reading saved review from ' + String(row.savedAt || '').slice(0, 10) + '. Decision: ' + (row.decision || 'none') + '. Observation ' + row.observation.currency + ' ' + row.observation.value + ' on ' + row.observation.date + '. The current thesis was not replaced.';
                     paint();
                 });
                 host.appendChild(open);

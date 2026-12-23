@@ -80,11 +80,12 @@ nav { gap: 16px; padding: 0 14px; height: 46px; }
     border: 1px solid var(--line-2);
     border-radius: var(--radius);
     padding: 10px;
-    display: flex;
+    display: none;
     flex-direction: column;
     gap: 8px;
     box-shadow: 0 12px 30px rgba(0,0,0,0.6);
 }
+.k-menu[open] > .k-menu-body { display: flex; }
 .k-menu-right .k-menu-body { left: auto; right: 0; }
 .k-menu-body .world-btn, .k-menu-body .thesis-btn { text-align: left; }
 
@@ -445,6 +446,16 @@ nav { gap: 16px; padding: 0 14px; height: 46px; }
 #portfolio .pf-watch-form .thesis-field { width: auto; min-width: 10rem; }
 #portfolio .pf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 #portfolio .thesis-btn, #portfolio .thesis-field { font-family: var(--sans); }
+#research.coverage-open .rs-head,
+#research.coverage-open #review-desk,
+#research.coverage-open .thesis-shell,
+#research.coverage-open #research-review { display: none; }
+#coverage-root { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 32px; max-width: 1080px; }
+#coverage-root[hidden] { display: none; }
+.cv-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 8px; color: var(--ink); cursor: pointer; }
+.cv-card strong { color: #fff; }
+.cv-matrix td { font-size: var(--fs-sm); line-height: 1.45; }
+.cv-preview { margin-top: 8px; }
 #research.review-open .rs-head,
 #research.review-open #review-desk,
 #research.review-open .thesis-shell { display: none; }

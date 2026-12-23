@@ -2652,7 +2652,14 @@ function switchTab(tabId) {
 
     document.body.classList.toggle('world-monitor-active', tabId === 'world');
     var researchPane = document.getElementById('research');
-    if (researchPane) researchPane.classList.remove('review-open');
+    if (researchPane) {
+        researchPane.classList.remove('review-open');
+        if (tabId !== 'research') {
+            researchPane.classList.remove('coverage-open');
+            var coverageRoot = document.getElementById('coverage-root');
+            if (coverageRoot) coverageRoot.hidden = true;
+        }
+    }
     if (tabId === 'portfolio') {
         var portfolioPane = document.getElementById('portfolio');
         if (portfolioPane) portfolioPane.focus();

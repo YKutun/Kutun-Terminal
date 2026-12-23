@@ -10,4 +10,6 @@ Fees `null` means unknown, not zero. The schema name is `kutun_holdings_v1`.
 
 `data/private/reviews.json` stores daily review snapshots, planning assumptions, attribution notes, and catalyst-date revisions. A saved review id is not rewritten by a later refresh. The schema name is `kutun_reviews_v1`.
 
+`data/private/coverage.json` stores research coverage candidates, claim status, and optional hypothetical allocation previews. Those records are not holdings and not trades. The schema name is `kutun_coverage_v1`.
+
 `data/private/thesis.json` is the same kind of private file for the personal thesis and its revisions. The schema name is `kutun_thesis_v1`. The application reads it when Research opens. If the file is missing and this browser still has a thesis, Research offers a one-time import and does not overwrite a file that already has records. A later save from the thesis screen writes the file again. GitHub does not carry it. Copy the file, or use the same OneDrive folder, to open it on another computer. Keep a backup. Public copy actions omit holdings and journal text unless a private include option is checked.

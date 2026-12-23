@@ -1104,6 +1104,8 @@
                 subset.forEach(function (r) {
                     var tr = el(doc, 'tr', 'thesis-item' + (state.open && state.open.id === r.id ? ' active' : ''));
                     tr.tabIndex = 0;
+                    tr.setAttribute('role', 'button');
+                    tr.setAttribute('aria-label', 'Open saved thesis ' + (r.company || r.title || r.id));
                     var companyCell = el(doc, 'td', 'rs-name');
                     companyCell.appendChild(el(doc, 'span', '', (r.company || r.ticker || 'Company') + (r.ticker ? ' · ' + r.ticker : '')));
                     tr.appendChild(companyCell);
@@ -1509,6 +1511,9 @@
                 reviews.slice().reverse().forEach(function (row) {
                     var card = el(doc, 'div', 'thesis-card');
                     card.appendChild(el(doc, 'p', '', String(row.savedAt || row.id).slice(0, 10) + ' · review · ' + (row.decision || 'No decision')));
+                    if (root.KutunCoverage && root.KutunCoverage.isDemonstrationReview(row)) {
+                        card.appendChild(el(doc, 'p', 'thesis-warn', 'Demonstration review from the previous verification pass. Flagged for user review. It is not treated as a genuine investment decision, and it was not deleted.'));
+                    }
                     card.appendChild(el(doc, 'p', 'thesis-note', 'Observation ' + ((row.observation && row.observation.currency) || '') + ' ' + ((row.observation && row.observation.value) || '') + ' on ' + ((row.observation && row.observation.date) || '') + '. Reading this review does not replace the current thesis.'));
                     var open = el(doc, 'button', 'thesis-btn', 'Read review');
                     open.type = 'button';
