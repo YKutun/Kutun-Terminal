@@ -742,9 +742,10 @@
         #portfolio-root {
             display: block;
             height: auto;
-            max-width: 1100px;
-            padding: 16px;
-            overflow-x: auto;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 0 32px;
+            overflow: visible;
         }
         #portfolio-root .thesis-card { display: block; width: 100%; margin: 8px 0; }
         .hold-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin: 8px 0 16px; }
@@ -819,7 +820,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=s4e" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=s7b" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -1091,7 +1092,6 @@
         <div id="portfolio-root">
             <p class="thesis-note">Loading holdings…</p>
         </div>
-        <div id="review-root"></div>
     </div>
 
     <!-- ════════════════════════════════════════
@@ -1123,6 +1123,7 @@
                 <option value="evidence">Sort: new evidence</option>
             </select>
             <span class="rs-spacer"></span>
+            <button type="button" class="thesis-btn" id="research-review-open">Position review</button>
             <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
             <button type="button" class="thesis-btn" id="thesis-tenaz-example">Tenaz example (read-only)</button>
             <details class="k-menu k-menu-right" id="thesis-more">
@@ -1154,6 +1155,9 @@
                 <p class="thesis-note">Select a thesis or create one. Nothing here is loaded as real research.</p>
             </div>
         </div>
+        <section id="research-review" hidden>
+            <div id="review-root"></div>
+        </section>
     </div>
 
     <!-- ════════════════════════════════════════
@@ -1230,9 +1234,9 @@
 </main>
 
 <!-- ── App Logic ── -->
-<script src="app.js?v=workspace"></script>
+<script src="app.js?v=s7"></script>
 <script src="material.js?v=review1"></script>
-<script src="holdings.js?v=s6"></script>
+<script src="holdings.js?v=s7"></script>
 <script src="research/workspace-core.js?v=s4e"></script>
 <script src="research/review-core.js?v=s6"></script>
 <script src="model/quote-rule.js?v=s6"></script>
@@ -1256,6 +1260,6 @@
 <script src="model/case-screen.js?v=s5b"></script>
 <script src="model/peer-screen.js?v=s6"></script>
 <script src="model/valuation-ui.js?v=s6"></script>
-<script src="research/review.js?v=s6b"></script>
+<script src="research/review.js?v=s7"></script>
 </body>
 </html>

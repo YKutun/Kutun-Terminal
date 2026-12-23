@@ -62,6 +62,10 @@
 
         function paint() {
             while (host.firstChild) host.removeChild(host.firstChild);
+            var back = el('button', 'thesis-btn', 'Back to theses');
+            back.type = 'button';
+            back.addEventListener('click', hideReview);
+            host.appendChild(back);
             host.appendChild(el('h2', '', 'What changed since my last review?'));
             if (state.message) host.appendChild(el('p', 'thesis-ok', state.message));
             var quote = state.quote;
@@ -71,7 +75,8 @@
             host.appendChild(el('h3', '', 'Holding and dated price'));
             if (!math) host.appendChild(el('p', '', 'The holding or the eligible observation is unavailable.'));
             else {
-                host.appendChild(el('p', '', lot.quantity + ' ' + lot.exchange + ':' + lot.ticker + ' · owner ' + lot.owner + ' · account ' + (lot.account || 'not entered') + ' · bought ' + lot.purchase_date + ' at ' + money(lot.entry_price) + '. Fees ' + (lot.fees == null ? 'unknown' : money(lot.fees)) + '.'));
+                var ownerLabel = root.KutunHoldings && root.KutunHoldings.ownerDisplayName ? root.KutunHoldings.ownerDisplayName(lot.owner) : lot.owner;
+                host.appendChild(el('p', '', lot.quantity + ' ' + lot.exchange + ':' + lot.ticker + ' · owner ' + ownerLabel + ' · account ' + (lot.account || 'not entered') + ' · bought ' + lot.purchase_date + ' at ' + money(lot.entry_price) + '. Fees ' + (lot.fees == null ? 'unknown' : money(lot.fees)) + '.'));
                 host.appendChild(el('p', '', 'Eligible raw close ' + money(quote.value) + ' on ' + quote.date + '. Market value ' + money(math.value) + '. Price change ' + money(math.pnl) + ' (' + pct(math.pct) + ') before fees.'));
                 host.appendChild(el('p', 'thesis-note', quote.source + ' Basis: ' + quote.basis + '. Exchange ' + (quote.exchange || '') + ', timezone ' + quote.timezone + ', retrieved ' + quote.retrievedAt + '. Status: ' + quote.status + '. Clock ' + quote.sessionClock + '.'));
                 if (quote.rejectedIncomplete) host.appendChild(el('p', 'thesis-note', 'Not used: ' + quote.rejectedIncomplete.date + ' print ' + quote.rejectedIncomplete.rawClose + '. ' + quote.rejectedIncomplete.reason));
@@ -103,6 +108,7 @@
                     .catch(function () { state.message = 'Refresh request failed. Last-good observation kept.'; paint(); });
             });
             button('Open thesis', function () {
+                hideReview();
                 try { sessionStorage.setItem('kutun.theses.openId', 'personal-tenaz-2026-12-16'); } catch (e) {}
                 if (root.KutunThesis && root.KutunThesis.openSaved) root.KutunThesis.openSaved('personal-tenaz-2026-12-16');
                 if (typeof root.switchTab === 'function') root.switchTab('research');
@@ -370,8 +376,21 @@
             host.appendChild(el('p', 'thesis-note', 'Preferences stay unset until entered. No allocation percentage is generated from an invented preference.'));
         }
 
+        function showReview() {
+            if (typeof root.switchTab === 'function') root.switchTab('research');
+            var research = document.getElementById('research');
+            if (research) research.classList.add('review-open');
+            load();
+        }
+        function hideReview() {
+            var research = document.getElementById('research');
+            if (research) research.classList.remove('review-open');
+        }
+        var openBtn = document.getElementById('research-review-open');
+        if (openBtn) openBtn.addEventListener('click', showReview);
+
         load();
-        root.KutunReviewUI = { reload: load };
+        root.KutunReviewUI = { reload: load, show: showReview, hide: hideReview };
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

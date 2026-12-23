@@ -2651,6 +2651,12 @@ function switchTab(tabId) {
     }
 
     document.body.classList.toggle('world-monitor-active', tabId === 'world');
+    var researchPane = document.getElementById('research');
+    if (researchPane) researchPane.classList.remove('review-open');
+    if (tabId === 'portfolio') {
+        var portfolioPane = document.getElementById('portfolio');
+        if (portfolioPane) portfolioPane.focus();
+    }
     if (tabId !== 'world') {
         const statusPanel = document.getElementById('data-status-panel');
         if (statusPanel) statusPanel.classList.remove('ds-open');
