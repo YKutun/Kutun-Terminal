@@ -473,7 +473,7 @@
         var ownerFilter = 'all', watchOpen = false, status = '';
         var privateFile = { missing: true, doc: null, errors: [] };
         var watchFile = { rows: [], error: '' };
-        var markets = {}, equities = {};
+        var markets = {}, equities = {}, benchmarks = {}, fx = {}, ledger = null, scenarios = null, view = 'overview', chart = null;
 
         function el(tag, cls, text) {
             var n = doc.createElement(tag);
@@ -510,9 +510,19 @@
                 var tnz = root.KutunQuote ? root.KutunQuote.select(f[2].doc || null, filed && isNum(filed.value) ? filed : null, null, new Date().toISOString()) : null;
                 markets = tnz && tnz.ok ? { 'tsx:TNZ': tnz } : {};
             }).then(function () {
-                var others = privateFile.rows.some(function (r) { return !(r.ticker === 'TNZ' && r.exchange === 'TSX'); });
-                if (!others && !watchFile.rows.length) return null;
-                return read('equity_data.json').then(function (e) { equities = e.doc || {}; });
+                return Promise.all([
+                    read('equity_data.json'),
+                    read('benchmark_data.json'),
+                    read('fx_data.json'),
+                    read('data/private/ledger.json'),
+                    read('portfolio/scenarios.json')
+                ]).then(function (extra) {
+                    equities = extra[0].doc || {};
+                    benchmarks = extra[1].doc || {};
+                    fx = extra[2].doc || {};
+                    ledger = extra[3].doc && extra[3].doc.schema === 'kutun_ledger_v1' ? extra[3].doc : null;
+                    scenarios = extra[4].doc && extra[4].doc.schema === 'kutun_portfolio_scenarios_v1' ? extra[4].doc : null;
+                });
             }).then(paint);
         }
         // The list used to live in this browser only. It is copied into the private file once; the browser copy stays.
@@ -554,6 +564,7 @@
             lotsAll.forEach(function (lot) { if (owners.indexOf(lot.ownerId) < 0) owners.push(lot.ownerId); });
             var colors = ownerColors(owners);
             var rows = aggregate(lotsAll.filter(function (lot) { return ownerFilter === 'all' || lot.ownerId === ownerFilter; }), marketOf);
+            if (chart) { chart.destroy(); chart = null; }
             while (host.firstChild) host.removeChild(host.firstChild);
 
             var head = el('header', 'pf-head');
@@ -569,6 +580,17 @@
                 head.appendChild(select);
             }
             host.appendChild(head);
+
+            var tabs = el('div', 'pf-tabs');
+            [['overview', 'Overview'], ['performance', 'Performance'], ['risk', 'Risk']].forEach(function (pair) {
+                var b = el('button', 'pf-tab' + (view === pair[0] ? ' on' : ''), pair[1]);
+                b.type = 'button';
+                b.addEventListener('click', function () { view = pair[0]; paint(); });
+                tabs.appendChild(b);
+            });
+            host.appendChild(tabs);
+            if (view === 'performance') { host.appendChild(performanceView(rows)); return; }
+            if (view === 'risk') { host.appendChild(riskView(rows)); return; }
 
             var alerts = privateFile.errors.slice();
             var today = new Date().toISOString().slice(0, 10);
@@ -586,25 +608,43 @@
                 if (isNum(row.marketValue)) { t.value += row.marketValue; t.pnl += row.pnl; t.pricedCost += row.cost; t.priced += 1; }
             });
             var ccys = Object.keys(totals);
-            var summary = el('section', 'pf-summary');
-            [['Market value', function (t, c) { return [t.priced ? money(t.value, c) : '—', 'flat']; }],
-                ['Cost before fees', function (t, c) { return [money(t.cost, c), 'flat']; }],
-                ['Unrealized price return', function (t, c) { return t.priced ? [signedMoney(t.pnl, c) + '  ' + signedPct(t.pricedCost ? t.pnl / t.pricedCost : null), outcomeTone(t.pnl)] : ['—', 'flat']; }]
+            var summary = el('section', 'pf-summary pf-summary-wide');
+            var marketParts = rows.map(function (r) { return cadAmount(r.marketValue, r.currency, r.marketDate); });
+            var costParts = rows.map(function (r) { return cadAmount(r.cost, r.currency, (r.lots[0] && r.lots[0].purchaseDate) || r.marketDate); });
+            var marketCad = rows.length && marketParts.every(function (v) { return v != null; }) ? marketParts.reduce(function (s, v) { return s + v; }, 0) : null;
+            var costCad = rows.length && costParts.every(function (v) { return v != null; }) ? costParts.reduce(function (s, v) { return s + v; }, 0) : null;
+            var cash = ledger && ledger.cash ? cadAmount(ledger.cash.amount, ledger.cash.currency || 'CAD', ledger.cash.asOf || dates[dates.length - 1]) : null;
+            var flows = ledger && Array.isArray(ledger.flows) ? ledger.flows : [];
+            var contrib = root.KutunPortfolio ? root.KutunPortfolio.contributions(cadFlows(flows)) : { ok: false, reason: 'No deposits or withdrawals are recorded.' };
+            var start = rows.map(function (r) { return r.lots[0] && r.lots[0].purchaseDate; }).filter(Boolean).sort()[0];
+            var end = dates[dates.length - 1];
+            var bench = benchmarks['S&P/TSX Composite'];
+            var benchRet = bench && start && end && root.KutunPortfolio ? root.KutunPortfolio.benchmarkReturn(bench, start, end) : { ok: false };
+            var posRet = marketCad != null && costCad ? marketCad / costCad - 1 : null;
+            [
+                ['Market value', marketCad == null ? (rows.length ? 'No price' : 'Not recorded') : money(marketCad, 'CAD'), 'flat'],
+                ['Cash', cash == null ? 'Not recorded' : money(cash, 'CAD'), 'flat'],
+                ['Account value', marketCad != null && cash != null ? money(marketCad + cash, 'CAD') : 'Not recorded', 'flat'],
+                ['Net contributions', contrib.ok ? money(contrib.value, 'CAD') : 'Not recorded', 'flat'],
+                ['Investment P&L', marketCad != null && costCad != null ? signedMoney(marketCad - costCad, 'CAD') : 'Not recorded', marketCad != null && costCad != null ? outcomeTone(marketCad - costCad) : 'flat'],
+                ['Portfolio return', posRet == null ? 'Not recorded' : signedPct(posRet), posRet == null ? 'flat' : outcomeTone(posRet)],
+                ['Benchmark return', benchRet.ok ? signedPct(benchRet.value) : 'Not recorded', benchRet.ok ? outcomeTone(benchRet.value) : 'flat'],
+                ['Relative performance', benchRet.ok && posRet != null ? signedPct(posRet - benchRet.value) : 'Not recorded', benchRet.ok && posRet != null ? outcomeTone(posRet - benchRet.value) : 'flat']
             ].forEach(function (s) {
                 var card = el('div', 'pf-stat');
                 card.appendChild(el('div', 'pf-stat-label', s[0]));
-                if (!ccys.length) card.appendChild(el('div', 'pf-stat-value pf-flat', '—'));
-                ccys.forEach(function (c) { var v = s[1](totals[c], c); card.appendChild(el('div', 'pf-stat-value pf-' + v[1], v[0])); });
+                card.appendChild(el('div', 'pf-stat-value pf-' + s[2], s[1]));
                 summary.appendChild(card);
             });
             host.appendChild(summary);
+            host.appendChild(el('p', 'pf-sub', (dates.length ? 'Latest eligible price date ' + dates[dates.length - 1] + '. ' : '') + 'Cash, contributions and account value stay blank until they are recorded. Fees on the Tenaz purchase are unknown, not zero.'));
 
             var wrap = el('div', 'pf-table-wrap'), table = el('table', 'hold-table pf-table'), hr = el('tr');
-            [['Company'], ['Owner'], ['Shares', 1], ['Entry date'], ['Entry price', 1], ['Current price', 1], ['Market value', 1], ['Return', 1], ['']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
+            [['Company'], ['Owner'], ['Shares', 1], ['Average cost', 1], ['Price', 1], ['Market value', 1], ['Unrealized P&L', 1], ['Weight', 1], ['Contribution', 1], ['']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
             table.appendChild(hr);
             if (!rows.length) {
                 var tr0 = el('tr'), td0 = el('td', 'pf-sub', privateFile.missing ? 'No holdings file was found at data/private/holdings.json.' : 'No holding is stored.');
-                td0.colSpan = 9;
+                td0.colSpan = 10;
                 tr0.appendChild(td0);
                 table.appendChild(tr0);
             }
@@ -620,20 +660,21 @@
                 dot.style.background = colors[row.ownerId];
                 owner.appendChild(dot);
                 owner.appendChild(doc.createTextNode(ownerDisplayName(row.ownerId)));
+                if (row.account) owner.appendChild(el('div', 'pf-ticker', row.account));
                 tr.appendChild(owner);
                 tr.appendChild(el('td', 'num', String(row.quantity)));
-                var when = el('td', '', row.lots.length > 1 ? row.lots.length + ' lots' : row.lots[0].purchaseDate);
-                if (row.lots.length > 1) when.title = row.lots.map(function (l) { return l.purchaseDate + ': ' + l.quantity + ' at ' + money(l.executionPrice, l.currency); }).join('\n');
-                tr.appendChild(when);
                 tr.appendChild(el('td', 'num', money(row.entry, row.currency)));
-                var px = el('td', 'num', row.marketPrice == null ? '—' : money(row.marketPrice, row.currency));
+                var px = el('td', 'num', row.marketPrice == null ? 'No price' : money(row.marketPrice, row.currency));
                 if (row.marketPrice != null) px.title = 'Close of ' + row.marketDate + '. ' + row.marketSource;
                 tr.appendChild(px);
-                tr.appendChild(el('td', 'num', money(row.marketValue, row.currency)));
+                tr.appendChild(el('td', 'num', row.marketValue == null ? 'No price' : money(row.marketValue, row.currency)));
                 var ret = el('td', 'num pf-' + outcomeTone(row.pnl));
-                ret.appendChild(el('div', '', signedPct(row.priceChange)));
-                ret.appendChild(el('div', 'pf-ret', signedMoney(row.pnl, row.currency)));
+                ret.appendChild(el('div', '', row.pnl == null ? 'No price' : signedMoney(row.pnl, row.currency)));
+                ret.appendChild(el('div', 'pf-ret', row.priceChange == null ? '' : signedPct(row.priceChange)));
                 tr.appendChild(ret);
+                var book = rows.reduce(function (s, r) { return s + (isNum(r.marketValue) ? r.marketValue : 0); }, 0);
+                tr.appendChild(el('td', 'num', row.marketValue == null || !book ? '—' : (row.marketValue / book * 100).toFixed(1) + '%'));
+                tr.appendChild(el('td', 'num pf-' + outcomeTone(row.priceChange), row.priceChange == null || !book || row.marketValue == null ? '—' : signedPct(row.priceChange * row.marketValue / book)));
                 var act = el('td', 'num');
                 act.appendChild(button('Notes', function () { openNotes(row); }));
                 tr.appendChild(act);
@@ -644,11 +685,13 @@
             wrap.appendChild(table);
             host.appendChild(wrap);
 
-            var cols = el('div', 'pf-cols');
-            cols.appendChild(ownership(rows, colors, ccys));
             var watched = watchlist();
-            if (watched) cols.appendChild(watched);
-            host.appendChild(cols);
+            if (owners.length > 1 || watched) {
+                var cols = el('div', 'pf-cols');
+                if (owners.length > 1) cols.appendChild(ownership(rows, colors, ccys));
+                if (watched) cols.appendChild(watched);
+                host.appendChild(cols);
+            }
         }
 
         function ownership(rows, colors, ccys) {
@@ -681,6 +724,177 @@
                 options: { cutout: '68%', plugins: { legend: { display: false } }, animation: false, responsive: false }
             });
             return card;
+        }
+
+        function cadAmount(amount, currency, date) {
+            if (!isNum(amount)) return null;
+            if (!root.KutunPortfolio) return String(currency || '').toUpperCase() === 'CAD' ? amount : null;
+            var hit = root.KutunPortfolio.toCad(amount, currency, date || '', fx);
+            return hit.ok ? hit.value : null;
+        }
+
+        function cadFlows(flows) {
+            return (flows || []).map(function (f) {
+                var cad = isNum(f.amountCad) ? f.amountCad : cadAmount(f.amount, f.currency || 'CAD', f.date);
+                return { type: f.type, amountCad: cad, date: f.date };
+            });
+        }
+
+        function priceMap(row) {
+            var symbol = providerSymbol(row.ticker, row.listing);
+            var hist = equities[symbol] && equities[symbol].historical_prices;
+            return hist || null;
+        }
+
+        function recordedCurve() {
+            if (!ledger || !Array.isArray(ledger.valuations)) return null;
+            var rows = ledger.valuations.filter(function (v) { return v && /^\d{4}-\d{2}-\d{2}$/.test(v.date) && isNum(v.accountValueCad); })
+                .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+            if (rows.length < 2) return null;
+            return { ok: true, account: true, labels: rows.map(function (v) { return v.date; }), values: rows.map(function (v) { return v.accountValueCad; }), start: rows[0].date };
+        }
+
+        function positionSeries(rows) {
+            if (rows.length !== 1) return { ok: false, reason: 'Current holdings are not backfilled. An account curve needs recorded valuations in data/private/ledger.json.' };
+            var row = rows[0];
+            var hist = priceMap(row);
+            if (!hist) return { ok: false, reason: 'No price history is saved for this holding.' };
+            var start = row.lots.map(function (l) { return l.purchaseDate; }).sort()[0];
+            var labels = Object.keys(hist).filter(function (d) { return d >= start && isNum(hist[d]); }).sort();
+            var values = [];
+            labels.forEach(function (d) {
+                var cad = cadAmount(hist[d] * row.quantity, row.currency, d);
+                if (cad != null) values.push(cad);
+            });
+            if (values.length !== labels.length) return { ok: false, reason: 'A CAD rate is missing for one or more dates in this window.' };
+            if (labels.length < 2) return { ok: false, reason: 'Not enough prices since the purchase date.' };
+            return { ok: true, account: false, labels: labels, values: values, start: start, quantity: row.quantity };
+        }
+
+        function accountReturns(series) {
+            var P = root.KutunPortfolio;
+            var none = { ok: false, reason: 'Not recorded' };
+            if (!P || !ledger || !series || !series.account) return { twr: none, mwr: none };
+            if (!Array.isArray(ledger.flows)) return { twr: { ok: false, reason: 'Cash flows are not recorded.' }, mwr: { ok: false, reason: 'Cash flows are not recorded.' } };
+            var flowsOn = {};
+            cadFlows(ledger.flows).forEach(function (f) {
+                if ((f.type === 'deposit' || f.type === 'withdrawal') && isNum(f.amountCad)) {
+                    flowsOn[f.date] = (flowsOn[f.date] || 0) + (f.type === 'deposit' ? f.amountCad : -f.amountCad);
+                }
+            });
+            var twr = P.timeWeighted(series.labels, series.values, flowsOn);
+            var mwrFlows = [];
+            cadFlows(ledger.flows).forEach(function (f) {
+                if (!isNum(f.amountCad) || !f.date) return;
+                if (f.type === 'deposit') mwrFlows.push({ date: f.date, amount: -f.amountCad });
+                if (f.type === 'withdrawal') mwrFlows.push({ date: f.date, amount: f.amountCad });
+            });
+            mwrFlows.push({ date: series.labels[series.labels.length - 1], amount: series.values[series.values.length - 1] });
+            return { twr: twr, mwr: P.moneyWeighted(mwrFlows) };
+        }
+
+        function performanceView(rows) {
+            var box = el('section', 'pf-panel');
+            var P = root.KutunPortfolio;
+            var series = recordedCurve() || positionSeries(rows);
+            var rets = accountReturns(series.ok ? series : null);
+            if (!series.ok) {
+                box.appendChild(el('p', 'pf-alert', series.reason));
+                box.appendChild(el('p', 'pf-sub', 'Account time-weighted and money-weighted returns need dated valuations and cash flows in data/private/ledger.json.'));
+                return box;
+            }
+            var dd = P.drawdown(series.values);
+            var vol = P.volatility(series.values);
+            var bench = benchmarks['S&P/TSX Composite'];
+            var br = bench ? P.benchmarkReturn(bench, series.labels[0], series.labels[series.labels.length - 1]) : { ok: false, reason: 'Benchmark file not loaded.' };
+            var costCad = rows.length === 1 ? cadAmount(rows[0].cost, rows[0].currency, rows[0].lots[0] && rows[0].lots[0].purchaseDate) : null;
+            var pos = costCad ? series.values[series.values.length - 1] / costCad - 1 : null;
+            var grid = el('div', 'pf-summary pf-summary-wide');
+            [
+                ['Portfolio return', series.account ? 'See account returns' : (pos == null ? 'Not recorded' : signedPct(pos))],
+                ['Benchmark return', br.ok ? signedPct(br.value) : br.reason],
+                ['Drawdown', dd.ok ? signedPct(dd.maxDrawdown) : dd.reason],
+                ['Recovery', dd.ok ? (dd.maxDrawdown === 0 ? 'No drawdown' : dd.recovered ? dd.recoverySteps + ' sessions' : 'Not recovered') : '—'],
+                ['Volatility', vol.ok ? signedPct(vol.value) : vol.reason],
+                ['Account TWR', rets.twr.ok ? signedPct(rets.twr.value) : rets.twr.reason],
+                ['Account MWR', rets.mwr.ok ? signedPct(rets.mwr.value) : rets.mwr.reason]
+            ].forEach(function (pair) {
+                var card = el('div', 'pf-stat');
+                card.appendChild(el('div', 'pf-stat-label', pair[0]));
+                card.appendChild(el('div', 'pf-stat-value pf-flat', pair[1]));
+                grid.appendChild(card);
+            });
+            box.appendChild(grid);
+            box.appendChild(el('p', 'pf-sub', series.account
+                ? 'Recorded account values from data/private/ledger.json.'
+                : 'Market value of the current shares since ' + series.start + '. This is not an account equity curve. Cash flows are not recorded.'));
+            var wrap = el('div', 'pf-chart'), canvas = el('canvas');
+            wrap.appendChild(canvas);
+            box.appendChild(wrap);
+            if (root.Chart) {
+                chart = new root.Chart(canvas, {
+                    type: 'line',
+                    data: { labels: series.labels, datasets: [{ data: series.values, borderColor: '#6d8fbf', pointRadius: 0, tension: 0.15 }] },
+                    options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#8f8f8f', maxTicksLimit: 6 } }, y: { ticks: { color: '#8f8f8f' } } } }
+                });
+            }
+            var details = el('details', 'pf-details');
+            details.appendChild(el('summary', '', 'Method'));
+            details.appendChild(el('p', '', 'Portfolio return uses the recorded average cost and the latest saved close. The benchmark is the S&P/TSX Composite, from the last close on or before the start date to the last close on or before the end date. Drawdown uses the series on this chart. Volatility needs 20 daily returns. Time-weighted and money-weighted account returns need deposits, withdrawals and dated account values in data/private/ledger.json. Current holdings are not projected backward.'));
+            box.appendChild(details);
+            return box;
+        }
+
+        function riskView(rows) {
+            var box = el('section', 'pf-panel');
+            var P = root.KutunPortfolio;
+            var priced = rows.filter(function (r) { return isNum(r.marketValue); });
+            var total = priced.reduce(function (s, r) { return s + r.marketValue; }, 0);
+            var largest = priced.slice().sort(function (a, b) { return b.marketValue - a.marketValue; })[0];
+            var series = recordedCurve() || positionSeries(rows);
+            var dd = series.ok ? P.drawdown(series.values) : { ok: false, reason: series.reason };
+            var vol = series.ok ? P.volatility(series.values) : { ok: false, reason: series.reason };
+            var sectors = {};
+            priced.forEach(function (r) {
+                var meta = equities[providerSymbol(r.ticker, r.listing)];
+                var sector = meta && meta.metadata && meta.metadata.sector ? meta.metadata.sector : 'Sector not recorded';
+                sectors[sector] = (sectors[sector] || 0) + r.marketValue;
+            });
+            var currencies = {};
+            priced.forEach(function (r) { currencies[r.currency] = (currencies[r.currency] || 0) + r.marketValue; });
+            function line(label, value) {
+                var row = el('div', 'pf-risk-row');
+                row.appendChild(el('span', '', label));
+                row.appendChild(el('b', '', value));
+                box.appendChild(row);
+            }
+            line('Largest position', largest && total ? largest.name + ' · ' + (largest.marketValue / total * 100).toFixed(1) + '%' : 'No priced holding');
+            line('Positions', String(priced.length));
+            Object.keys(sectors).forEach(function (s) { line('Sector · ' + s, total ? (sectors[s] / total * 100).toFixed(1) + '%' : '—'); });
+            Object.keys(currencies).forEach(function (c) { line('Currency · ' + c, total ? (currencies[c] / total * 100).toFixed(1) + '%' : '—'); });
+            var cashCad = ledger && ledger.cash ? cadAmount(ledger.cash.amount, ledger.cash.currency || 'CAD', ledger.cash.asOf) : null;
+            line('Cash allocation', cashCad == null || !total ? 'Not recorded' : (cashCad / (cashCad + total) * 100).toFixed(1) + '%');
+            line('Drawdown', dd.ok ? signedPct(dd.maxDrawdown) : dd.reason);
+            line('Volatility', vol.ok ? signedPct(vol.value) : vol.reason);
+            if (rows.length < 2) line('Correlation', 'Needs at least two holdings.');
+            else {
+                var ranked = priced.slice().sort(function (a, b) { return b.marketValue - a.marketValue; });
+                var left = priceMap(ranked[0]), right = priceMap(ranked[1]);
+                var corr = left && right ? P.correlation(P.seriesFromMap(left), P.seriesFromMap(right)) : { ok: false, reason: 'A price history is missing.' };
+                line('Correlation · ' + ranked[0].ticker + ' / ' + ranked[1].ticker, corr.ok ? corr.value.toFixed(2) : corr.reason);
+            }
+            var list = scenarios && scenarios.scenarios || [];
+            list.forEach(function (sc) {
+                var weights = {};
+                priced.forEach(function (r) { weights[r.ticker] = total ? r.marketValue / total : 0; });
+                var hit = P.scenarioImpact(weights, sc, scenarios.exposures || {});
+                line(sc.label, hit.ok ? signedPct(hit.value) : hit.reason);
+            });
+            var details = el('details', 'pf-details');
+            details.appendChild(el('summary', '', 'Method'));
+            details.appendChild(el('p', '', 'Scenario shocks are hypothetical and live in portfolio/scenarios.json. A stock is not assumed to move one-for-one with oil, gas or the TSX. The saved Tenaz beta is marked not usable, so those exposures are not modelled.'));
+            box.appendChild(details);
+            return box;
         }
 
         function watchlist() {

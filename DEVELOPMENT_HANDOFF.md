@@ -1,5 +1,29 @@
 # Development handoff, 27 Dec 2026
 
+## Portfolio performance and risk, 27 Dec 2026
+
+Verified starting point: branch `main`, HEAD `1d4711e`, clean working tree. The world-map and UI cleanup from the previous phase is already in that commit. This pass is committed at the user's request.
+
+Portfolio now has Overview, Performance and Risk. The private file still holds 10 Tenaz Energy shares, owner Me, account Personal, purchased 2026-12-14 at CAD 42.17, fees unknown. Latest eligible close is 2026-12-24 at CAD 47.99. Market value CAD 479.90, unrealized P&L +CAD 58.20, portfolio return +13.80%. The S&P/TSX Composite over the purchase window is +3.10%. Cash, contributions, account value, time-weighted return and money-weighted return stay not recorded because `data/private/ledger.json` does not exist. Fees are not treated as zero.
+
+The Performance chart is the market value of the current 10 shares since 2026-12-14. It is labelled as not an account equity curve. Drawdown on that short series is −1.13% and has not recovered. Volatility needs 20 daily returns; this window has 8. Correlation needs two holdings. Scenario shocks are in `portfolio/scenarios.json`; exposures are empty, so each impact is "Exposure not modelled". The stored Tenaz beta is not used.
+
+Clicking the Tenaz row opens Valuation. A reload kept the holding. Headless Edge at 1440x900 checked all three Portfolio subtabs. Tests: `tests/test_portfolio_core.js`, `tests/test_private_holdings.js`, `tests/test_holdings_file.py`, and `tests/test_workspace.js`. Private holdings hash was unchanged. No ledger file was created.
+
+Storage left for review, not deleted: `cache/` 50,181,273 bytes; `evidence/commodities_data_pre_refresh_20260916.json` 2,396,365 bytes, still the default baseline for `stage2c_review.py`; `macro_engine.py` 7,385 bytes, unused by the daily refresh; `finance_tracker.py` 2,443 bytes; `repair_equity_data.py` 12,133 bytes; `STAGE1B_STATUS.md` 35,843 bytes; `aapl_balance_sheet.csv` 5,395 bytes and `aapl_income_stmt.csv` 3,012 bytes; `financial_data.csv` 57,048 bytes; backup `_backup_simplification_20261227_203141` 6,096,997 bytes outside the inner folder.
+
+Start, after stopping the old 8765 server if it is still PID 22552:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py refresh_daily.py
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/`.
+
+---
+
 ## World map and interface cleanup, 27 Dec 2026
 
 Verified starting point: branch `main`, HEAD `9a80e2a`, clean working tree. Nothing in this pass was committed or pushed.

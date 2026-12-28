@@ -8,6 +8,24 @@ To add a trade, add one object to the `holdings` array, with a new `id`. Do not 
 
 Fees `null` means unknown, not zero. The schema name is `kutun_holdings_v1`.
 
+`data/private/ledger.json` is optional. Create it only when cash, deposits, withdrawals, dividends, fees or dated account values are actually known. Do not invent a balance. The schema name is `kutun_ledger_v1`.
+
+```json
+{
+  "schema": "kutun_ledger_v1",
+  "cash": { "amount": 0, "currency": "CAD", "asOf": "2026-12-24" },
+  "flows": [
+    { "id": "dep-1", "date": "2026-12-14", "type": "deposit", "amount": 421.70, "currency": "CAD", "amountCad": 421.70 }
+  ],
+  "valuations": [
+    { "date": "2026-12-14", "accountValueCad": 421.70 },
+    { "date": "2026-12-24", "accountValueCad": 479.90 }
+  ]
+}
+```
+
+`type` is `deposit`, `withdrawal`, `dividend`, `fee`, `buy` or `sell`. `amountCad` may be omitted when `currency` is `CAD`. A missing file leaves cash, contributions, account value and account returns as not recorded. Buys and sells in this ledger are cash movements; the share record stays in `holdings.json`. Account time-weighted and money-weighted returns use `valuations` together with deposits and withdrawals. Current holdings are not projected backward to fill a missing valuation.
+
 `data/private/reviews.json` stores daily review snapshots, planning assumptions, attribution notes, and catalyst-date revisions. A saved review id is not rewritten by a later refresh. The schema name is `kutun_reviews_v1`.
 
 `data/private/coverage.json` stores research coverage candidates, claim status, and optional hypothetical allocation previews. Those records are not holdings and not trades. The schema name is `kutun_coverage_v1`.

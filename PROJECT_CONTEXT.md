@@ -13,12 +13,12 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 ## CURRENT STATE, 27 Dec 2026 (authoritative; overrides anything older below)
 
 - **Five tabs:** Overview, Macro & Geopolitics (opens on World map; also News, Historical events, Impact map, Timeline), FX & Commodities, Valuation, Portfolio. The map shows the refreshed news snapshot. The Equity Terminal and Digital Assets pages are gone. Company notes and coverage open from Portfolio. Pages load on first use. Everyday save, import and download forms are not on these screens.
-- **Start:** `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`.
+- **Start:** `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`. Restart the 8:29 PM process on 8765 before using that port; it is still the old server.
 - **Refresh:** `py refresh_daily.py` is the only regular data command. Do not run `macro_engine.py`; it rewrites `macro_events.json`. `refresh_market_data.py` no longer exists.
 - **Valuation:** Overview, Financials, Assumptions, Valuation Models, Sources. Store `kutun.valuation.v1` and model economics are unchanged.
-- **Private records:** `data/private/` (holdings, thesis, coverage, reviews, and watchlist once a name is added). Gitignored.
+- **Portfolio:** Overview, Performance and Risk. Holdings stay in `data/private/holdings.json`. Optional cash, flows and dated account values go in `data/private/ledger.json`. Missing cash is shown as not recorded. Current holdings are not projected backward into an account equity curve.
+- **Private records:** `data/private/` (holdings, thesis, coverage, reviews, optional ledger, and watchlist once a name is added). Gitignored.
 - **Event windows:** baseline is the last close before the first session that could react; 1, 5, 21 and 63 sessions.
-- **Suspended:** Portfolio Management Phase.
 - Details, measurements and open items: `DEVELOPMENT_HANDOFF.md`.
 
 ## EARLIER STATE (history — superseded where it differs; Stage 4 research workspace and Tenaz valuation)

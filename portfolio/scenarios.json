@@ -1,0 +1,11 @@
+{
+  "schema": "kutun_portfolio_scenarios_v1",
+  "note": "Hypothetical shocks. A portfolio impact is calculated only when exposures names a sensitivity for every holding. Tenaz beta versus the TSX is stored but marked not usable, so equity, oil, gas and FX stay unmapped.",
+  "scenarios": [
+    { "id": "equity-down", "label": "Equities -10%", "factor": "equity", "shock": -0.10 },
+    { "id": "oil-down", "label": "Oil -10%", "factor": "oil", "shock": -0.10 },
+    { "id": "gas-down", "label": "European gas -10%", "factor": "gas", "shock": -0.10 },
+    { "id": "cad-up", "label": "CAD +5% versus USD", "factor": "fx", "shock": 0.05 }
+  ],
+  "exposures": {}
+}

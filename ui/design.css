@@ -404,7 +404,15 @@ nav { gap: 16px; padding: 0 14px; height: 46px; }
     font-family: var(--sans);
 }
 #portfolio:focus { outline: none; }
-#portfolio-root { width: min(1080px, 100%); max-width: 1080px; margin: 0 auto; position: relative; align-self: stretch; }
+#portfolio-root { width: min(1180px, 100%); max-width: 1180px; margin: 0 auto; position: relative; align-self: stretch; }
+#portfolio .pf-tabs { display: flex; gap: 4px; margin: 0 0 16px; }
+#portfolio .pf-tab { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--ink-3); font: inherit; padding: 6px 10px; cursor: pointer; }
+#portfolio .pf-tab.on { color: #fff; border-bottom-color: var(--focus); }
+#portfolio .pf-summary-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#portfolio .pf-panel { margin-top: 4px; }
+#portfolio .pf-chart { position: relative; height: 240px; margin: 8px 0 16px; }
+#portfolio .pf-risk-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid #1d2024; color: var(--ink); }
+#portfolio .pf-risk-row b { font-family: var(--mono); font-weight: 500; color: #fff; }
 #portfolio .pf-head { display: flex; align-items: center; gap: 10px; margin: 0 0 22px; }
 #portfolio .pf-title { font-family: var(--sans); font-size: 28px; font-weight: 600; color: #fff; letter-spacing: -0.02em; margin: 0 auto 0 0; }
 #portfolio .pf-more > summary { list-style: none; }
@@ -473,7 +481,7 @@ nav { gap: 16px; padding: 0 14px; height: 46px; }
 #review-root h3 { font-family: var(--sans); font-size: 16px; color: #fff; margin: 18px 0 8px; }
 @media (max-width: 800px) {
     #portfolio.tab-content.active { padding: 16px 12px 32px; }
-    #portfolio .pf-summary { grid-template-columns: 1fr; }
+    #portfolio .pf-summary, #portfolio .pf-summary-wide { grid-template-columns: 1fr; }
     #portfolio .pf-stat-value { font-size: 20px; }
     #portfolio .pf-chart-row { align-items: flex-start; }
     #research .rs-head #thesis-search { width: 100%; max-width: none; }
