@@ -39,7 +39,7 @@
 .world-filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .world-body {
     display: grid;
-    grid-template-columns: minmax(160px, 220px) minmax(320px, 1fr) minmax(200px, 280px);
+    grid-template-columns: minmax(240px, 300px) minmax(320px, 1fr) minmax(240px, 340px);
     grid-template-rows: minmax(320px, 1fr) minmax(280px, 0.9fr);
     gap: 8px;
     min-height: 0;

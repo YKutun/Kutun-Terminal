@@ -1,5 +1,41 @@
 # Development handoff, 27 Dec 2026
 
+## World map and interface cleanup, 27 Dec 2026
+
+Verified starting point: branch `main`, HEAD `9a80e2a`, clean working tree. Nothing in this pass was committed or pushed.
+
+Macro & Geopolitics opens on World map. The map shows the same `live_news.json` snapshot as the news lists. `py refresh_daily.py` writes a `location` on each story through `news_places.py`. A marker is a Natural Earth country centroid, used only when the headline names one event location. Ambiguous, mentioned-only and unlocated stories stay in the left list. The fictional demo is not shown. The North American AI research case is still in `world/ai-infra-case.json` and opens from Research case. News, Historical events, Impact map and Timeline remain in the secondary navigation.
+
+The map is a refreshed snapshot, labelled with the last successful news refresh. It is not a live stream. A failed refresh keeps the saved file; the map then says the last refresh failed.
+
+Everyday Save, Add, Remove, import and download controls were removed from Portfolio, Valuation scenario creation, Valuation backup, Company notes backup, and Timeline. Scenario selection, valuation weights, time filters and map navigation remain. Saved scenarios and weights were not reset. `data/private/watchlist.json` was not present. A temporary watchlist file was loaded in the browser and then removed.
+
+Portfolio HTTP 404: the process listening on port 8765 is PID 22552, `python.exe material_feed.py --serve 8765`, started 27 Dec 2026 at 8:29 PM. That process still answers POST `/save-private-watchlist` with 404. The current `material_feed.py` has that route. The watchlist form is gone, so the page no longer posts. To restart only that server: in its window press Ctrl+C, or `Stop-Process -Id 22552` after confirming the command line, then `py material_feed.py --serve 8765`.
+
+Storage left for review, not deleted:
+
+| Item | Size | Status |
+|---|---|---|
+| `cache/` | about 49 MB | Regenerable. Includes filings, screenshots, last-good copies and a local Python library. Gitignored. |
+| `evidence/commodities_data_pre_refresh_20260916.json` | 2.4 MB | Needed by `stage2c_review.py` as the default baseline. |
+| `macro_engine.py`, `finance_tracker.py`, `repair_equity_data.py`, `STAGE1B_STATUS.md` | small | Historical. Not used by the daily refresh. Do not run `macro_engine.py`. |
+| `aapl_*.csv`, `financial_data.csv` | under 0.1 MB | Old finance_tracker output. Not read by the current pages. |
+| `_backup_simplification_20261227_203141` | 6.1 MB | Pre-phase backup outside the inner folder. Keep. |
+
+Checked in headless Edge at 1440x900: Macro opens on the map; a real marker click opened Ukraine with publisher, time and source link; 7-day filter changed the counts; ambiguous and mentioned stories stayed in the list; a forced failed status kept the snapshot label; Portfolio and Valuation loaded; a temporary watchlist entry displayed. Location rules are in `tests/test_news_places.py`. Not checked: a visible desktop browser, and a click on every country.
+
+Start:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py refresh_daily.py
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/`. Restart the old 8765 process first if it is still the 8:29 PM server.
+
+---
+
 Simplification, reliability and usability phase. The Portfolio Management Phase is suspended; no portfolio analytics were added. The previous handoff (23 Dec, coverage and Nutrien screening) is kept below.
 
 ## 1. Git

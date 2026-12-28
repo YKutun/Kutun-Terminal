@@ -509,7 +509,6 @@
                 var filed = f[3].doc && f[3].doc.market && f[3].doc.market.price;
                 var tnz = root.KutunQuote ? root.KutunQuote.select(f[2].doc || null, filed && isNum(filed.value) ? filed : null, null, new Date().toISOString()) : null;
                 markets = tnz && tnz.ok ? { 'tsx:TNZ': tnz } : {};
-                return moveBrowserWatchlist();
             }).then(function () {
                 var others = privateFile.rows.some(function (r) { return !(r.ticker === 'TNZ' && r.exchange === 'TSX'); });
                 if (!others && !watchFile.rows.length) return null;
@@ -606,12 +605,6 @@
             if (!rows.length) {
                 var tr0 = el('tr'), td0 = el('td', 'pf-sub', privateFile.missing ? 'No holdings file was found at data/private/holdings.json.' : 'No holding is stored.');
                 td0.colSpan = 9;
-                var legacy = readBook(storage);
-                if (legacy.ok && legacy.book.lots.length && !privateFile.errors.length) td0.appendChild(button('Import holdings saved in this browser', function () {
-                    var proposal = mergeImport(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, legacy.book);
-                    if (!proposal.ok) { status = proposal.error; paint(); return; }
-                    post('/import-private-holdings', proposal.doc).then(function (r) { status = r.ok ? '' : r.error; load(); });
-                }));
                 tr0.appendChild(td0);
                 table.appendChild(tr0);
             }
@@ -653,7 +646,8 @@
 
             var cols = el('div', 'pf-cols');
             cols.appendChild(ownership(rows, colors, ccys));
-            cols.appendChild(watchlist());
+            var watched = watchlist();
+            if (watched) cols.appendChild(watched);
             host.appendChild(cols);
         }
 
@@ -691,31 +685,10 @@
 
         function watchlist() {
             var card = el('section', 'pf-watch');
+            if (!watchFile.rows.length) return null;
             var top = el('div', 'pf-watch-head');
             top.appendChild(el('h2', '', 'Watchlist'));
-            if (!watchFile.error) top.appendChild(button(watchOpen ? 'Cancel' : 'Add', function () { watchOpen = !watchOpen; paint(); }));
             card.appendChild(top);
-            if (watchOpen) {
-                var form = el('form', 'pf-watch-form');
-                var field = function (ph, label) { var i = el('input', 'thesis-field'); i.placeholder = ph; i.setAttribute('aria-label', label); form.appendChild(i); return i; };
-                var ticker = field('Ticker', 'Watchlist ticker');
-                var ex = el('select', 'k-select');
-                ex.setAttribute('aria-label', 'Watchlist exchange');
-                ['TSX', 'TSXV', 'NYSE', 'NASDAQ', 'CSE', 'LSE'].forEach(function (x) { var o = el('option', '', x); o.value = x; ex.appendChild(o); });
-                form.appendChild(ex);
-                var name = field('Company', 'Watchlist company');
-                var save = el('button', 'thesis-btn primary', 'Save');
-                save.type = 'submit';
-                form.appendChild(save);
-                form.addEventListener('submit', function (ev) {
-                    ev.preventDefault();
-                    var next = mergeWatch(watchFile.rows, [{ ticker: ticker.value, exchange: ex.value, company: name.value.trim() }]);
-                    if (next.length === watchFile.rows.length) { status = 'Enter a ticker that is valid and not already listed.'; paint(); return; }
-                    saveWatch(next);
-                });
-                card.appendChild(form);
-            }
-            if (!watchFile.rows.length) { card.appendChild(el('p', 'pf-sub', 'Watched names get a daily close and company announcements from the daily refresh.')); return card; }
             var t = el('table', 'k-table');
             watchFile.rows.forEach(function (w) {
                 var tr = el('tr'), m = savedClose(equities, w.ticker, w.exchange);
@@ -726,9 +699,6 @@
                 tr.appendChild(el('td', 'num', m ? money(m.value, m.currency) : 'No price yet'));
                 tr.appendChild(el('td', 'num ' + (m && m.change ? outcomeTone(m.change) : ''), m ? signedPct(m.change) : ''));
                 tr.appendChild(el('td', 'muted', m ? m.date : ''));
-                var x = el('td', 'num');
-                x.appendChild(button('Remove', function () { saveWatch(watchFile.rows.filter(function (r) { return r !== w; })); }));
-                tr.appendChild(x);
                 t.appendChild(tr);
             });
             card.appendChild(t);

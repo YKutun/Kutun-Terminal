@@ -594,7 +594,6 @@
         ].filter(Boolean).forEach(function (t) { ul.appendChild(el('li', '', t)); });
         right.appendChild(ul);
         fold(right, 'notes', 'Personal investment notes', personalNotes);
-        fold(right, 'price', 'Use a different price observation', priceForm, !p);
         cols.appendChild(left);
         cols.appendChild(right);
         pane.appendChild(cols);
@@ -680,7 +679,6 @@
         var sc = st.scenarios[st.active], byKey = function (k) { return catByKey[k]; };
         pane.appendChild(el('h2', '', 'Scenarios'));
         pane.appendChild(scenarioTable(true));
-        saveCopy(pane);
         pane.appendChild(el('h2', '', 'Main drivers: ' + sc.label));
         pane.appendChild(el('p', 'val-note', 'Edits apply to this scenario only and are saved in this browser.' + (sc.ops.length ? ' Built-in changes: ' + sc.ops.slice(0, 6).map(function (o) { return o.label || o.type; }).join('; ') + (sc.ops.length > 6 ? '; and more' : '') + '.' : '')));
         legend(pane);
@@ -1272,7 +1270,6 @@
         fold(pane, 'src-gaps', 'Restatements, coverage, tax and missing data', sourceNotes);
         fold(pane, 'src-frozen', 'Change from the frozen C$7.07 case', frozenBridge);
         fold(pane, 'src-review', 'Research review packet', researchReview);
-        fold(pane, 'src-backup', 'Back up saved scenarios', backupTools);
     }
     function sourceNotes(pane) {
         pane.appendChild(el('h3', '', 'Restatements and discrepancies'));

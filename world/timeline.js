@@ -34,7 +34,7 @@
             var loaded = Core.readBook(storage);
             while (host.firstChild) host.removeChild(host.firstChild);
             host.appendChild(el(doc, 'h2', '', 'Future events'));
-            host.appendChild(el(doc, 'p', 'thesis-note', 'Time runs left to right. The date control changes only your expected timing and keeps the previous window as a revision. Official dates and sources stay. A missing market-consensus date stays "not established". This is not a forecast of a return.'));
+            host.appendChild(el(doc, 'p', 'thesis-note', 'Time runs left to right. Official dates and sources stay. A missing market-consensus date stays "not established". This is not a forecast of a return.'));
             var bar = el(doc, 'div', 'thesis-actions');
             var search = doc.createElement('input');
             search.className = 'thesis-field';
@@ -53,19 +53,8 @@
             });
             horizon.value = String(horizonMonths);
             horizon.addEventListener('change', function () { horizonMonths = parseInt(horizon.value, 10); paint(); });
-            var add = el(doc, 'button', 'thesis-btn primary', 'Add Tenaz research catalysts');
-            add.type = 'button';
-            add.addEventListener('click', function () {
-                var again = Core.readBook(storage);
-                if (!again.ok) return;
-                var step = Core.addEvents(again.book, catalog);
-                var written = Core.writeBook(storage, step.book);
-                host.setAttribute('data-status', written.ok ? ('Added ' + step.added + '. Repeating does not duplicate.') : written.error);
-                paint();
-            });
             bar.appendChild(search);
             bar.appendChild(horizon);
-            bar.appendChild(add);
             host.appendChild(bar);
 
             var events = (loaded.ok ? loaded.book.events : []).filter(function (ev) {
@@ -114,40 +103,8 @@
             (current.links || []).forEach(function (link) {
                 detail.appendChild(el(doc, 'p', '', link.mechanism + ' Metric: ' + link.metric + '. Lag: ' + link.lag + '. Invalidation: ' + link.invalidation + '. ' + link.modeled + '.'));
             });
-            if (current.type !== 'observed') {
-                var date = doc.createElement('input');
-                date.type = 'date';
-                date.value = current.expectedStart || '';
-                date.setAttribute('aria-label', 'Expected date');
-                var save = el(doc, 'button', 'thesis-btn', 'Save expected date');
-                save.type = 'button';
-                save.addEventListener('click', function () {
-                    var again = Core.readBook(storage);
-                    var idx = again.book.events.findIndex(function (ev) { return ev.id === current.id; });
-                    var moved = Core.moveForecast(again.book.events[idx], date.value, date.value, 'Expected timing updated from the timeline.', new Date().toISOString());
-                    if (!moved.ok) return;
-                    again.book.events[idx] = moved.event;
-                    Core.writeBook(storage, again.book);
-                    paint();
-                });
-                detail.appendChild(date);
-                detail.appendChild(save);
-            }
             if (current.modelOps && current.modelOps.length) {
                 detail.appendChild(el(doc, 'p', 'thesis-note', 'Proposed model change, not applied to Base: ' + current.modelOps.map(function (op) { return op.label; }).join(' ')));
-                var copy = el(doc, 'button', 'thesis-btn', 'Save as a new scenario copy');
-                copy.type = 'button';
-                copy.addEventListener('click', function () {
-                    var raw = storage.getItem('kutun.valuation.v1');
-                    if (!raw) { detail.appendChild(el(doc, 'p', 'thesis-bad', 'No valuation store to copy. Base was not changed.')); return; }
-                    var docu;
-                    try { docu = JSON.parse(raw); } catch (e) { return; }
-                    var result = Core.scenarioCopy(docu, { id: current.scenarioId, label: current.title, ops: current.modelOps, note: 'Timeline preview. Base was not edited.' });
-                    if (!result.ok) return;
-                    storage.setItem('kutun.valuation.v1', JSON.stringify(result.doc));
-                    detail.appendChild(el(doc, 'p', 'thesis-ok', result.already ? 'That scenario copy already exists. Base was not edited.' : 'Scenario copy saved. Base was not edited. Reload Valuation to see it.'));
-                });
-                detail.appendChild(copy);
             }
             var impact = el(doc, 'button', 'thesis-btn', 'Open impact map');
             impact.type = 'button';

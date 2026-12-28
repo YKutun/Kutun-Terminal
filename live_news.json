@@ -1,7 +1,7 @@
 {
  "schema": "kutun_news_v1",
- "fetchedAt": "2026-12-28T02:23:51Z",
- "lastSuccess": "2026-12-28T02:23:51Z",
+ "fetchedAt": "2026-12-28T03:13:59Z",
+ "lastSuccess": "2026-12-28T03:13:59Z",
  "windowDays": 7,
  "status": "ok",
  "method": "Headline rules only. High 8+, Medium 4-7, Low under 4. Each item lists the rules that fired.",
@@ -16,7 +16,7 @@
    "expired": 19,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 1,
    "status": "ok"
   },
@@ -30,7 +30,7 @@
    "expired": 12,
    "offTopic": 1,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -44,7 +44,7 @@
    "expired": 47,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 1,
    "status": "ok"
   },
@@ -58,7 +58,7 @@
    "expired": 0,
    "offTopic": 0,
    "futureDated": 10,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -72,7 +72,7 @@
    "expired": 38,
    "offTopic": 4,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 14,
    "status": "ok"
   },
@@ -86,7 +86,7 @@
    "expired": 1,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -100,7 +100,7 @@
    "expired": 49,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -114,7 +114,7 @@
    "expired": 20,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 1,
    "status": "ok"
   },
@@ -128,7 +128,7 @@
    "expired": 0,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -142,7 +142,7 @@
    "expired": 8,
    "offTopic": 1,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 1,
    "status": "ok"
   },
@@ -156,7 +156,7 @@
    "expired": 19,
    "offTopic": 6,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 5,
    "status": "ok"
   },
@@ -170,7 +170,7 @@
    "expired": 47,
    "offTopic": 3,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -182,10 +182,10 @@
    "error": "",
    "received": 24,
    "expired": 0,
-   "offTopic": 17,
+   "offTopic": 16,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
-   "itemCount": 7,
+   "lastSuccess": "2026-12-28T03:13:59Z",
+   "itemCount": 9,
    "status": "ok"
   },
   {
@@ -198,7 +198,7 @@
    "expired": 16,
    "offTopic": 27,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 7,
    "status": "ok"
   },
@@ -212,7 +212,7 @@
    "expired": 0,
    "offTopic": 37,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 8,
    "status": "ok"
   },
@@ -226,7 +226,7 @@
    "expired": 6,
    "offTopic": 4,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 10,
    "status": "ok"
   },
@@ -238,10 +238,10 @@
    "error": "",
    "received": 25,
    "expired": 0,
-   "offTopic": 18,
+   "offTopic": 19,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
-   "itemCount": 8,
+   "lastSuccess": "2026-12-28T03:13:59Z",
+   "itemCount": 9,
    "status": "ok"
   },
   {
@@ -254,7 +254,7 @@
    "expired": 26,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -268,7 +268,7 @@
    "expired": 22,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 6,
    "status": "ok"
   },
@@ -282,8 +282,8 @@
    "expired": 1,
    "offTopic": 17,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
-   "itemCount": 12,
+   "lastSuccess": "2026-12-28T03:13:59Z",
+   "itemCount": 13,
    "status": "ok"
   },
   {
@@ -296,7 +296,7 @@
    "expired": 0,
    "offTopic": 31,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 22,
    "status": "ok"
   },
@@ -310,7 +310,7 @@
    "expired": 16,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -324,12 +324,90 @@
    "expired": 0,
    "offTopic": 4,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T02:23:51Z",
+   "lastSuccess": "2026-12-28T03:13:59Z",
    "itemCount": 11,
    "status": "ok"
   }
  ],
  "items": [
+  {
+   "headline": "The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-28T02:29:02Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html",
+   "id": "3c7ecbbeb993",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 5,
+      "reason": "Policy rate decision"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "U.S."
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "China’s economy is entering 2027 burdened by consumers who won’t spend",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-28T02:04:35Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/economy/2026/12/28/chinas-economy-is-entering-2027-burdened-by-consumers-who-wont-spend?traffic_source=rss",
+   "id": "378d6f04919d",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "China",
+    "id": "CHN",
+    "lon": 103.8654,
+    "lat": 36.6094,
+    "precision": "country",
+    "places": [
+     "China"
+    ],
+    "mentions": [],
+    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
   {
    "headline": "Netanyahu-Led Unrest Poses Early Test for Israel’s New Government",
    "publisher": "The New York Times",
@@ -352,7 +430,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Israel",
+    "id": "ISR",
+    "lon": 35.0039,
+    "lat": 31.4849,
+    "precision": "country",
+    "places": [
+     "Israel"
+    ],
+    "mentions": [],
+    "reason": "Event location from Israel. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Three blasts destroy buildings in Lebanon’s Beirut suburbs",
@@ -376,7 +468,22 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Lebanon",
+     "Beirut"
+    ],
+    "mentions": [],
+    "reason": "Event location from Lebanon, Beirut. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "How Trump’s fuel embargo is devastating healthcare in Cuba",
@@ -400,7 +507,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Iran war live: Explosions hit Beirut’s Hay Madi amid Hezbollah protests",
@@ -424,7 +545,24 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Hay Madi",
+     "Beirut"
+    ],
+    "mentions": [
+     "Iran"
+    ],
+    "reason": "Event location from Hay Madi, Beirut. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
@@ -433,8 +571,8 @@
    "official": true,
    "published_at": "2026-12-27T23:50:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
-   "id": "5c234d08821d",
+   "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+   "id": "f06b19d609f9",
    "categories": [
     "Central banks"
    ],
@@ -460,9 +598,61 @@
      "official": true,
      "published_at": "2026-12-27T23:50:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf"
+     "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf"
     }
-   ]
+   ],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Zelensky hails strike on Russia using only Ukrainian ballistic and cruise missiles",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-27T23:05:52Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cx2447z85m8do?at_medium=RSS&at_campaign=rss",
+   "id": "b6a0d45a729f",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Russia",
+    "id": "RUS",
+    "lon": 99.2165,
+    "lat": 61.6926,
+    "precision": "country",
+    "places": [
+     "Russia"
+    ],
+    "mentions": [
+     "Ukraine"
+    ],
+    "reason": "Event location from Russia. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Trump says he will let export-control bill become law without his signature",
@@ -486,12 +676,24 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Trump says he will not sign bill that puts tight limits on AI chip exports",
    "publisher": "BBC News",
-   "providerId": "bbc-business",
+   "providerId": "bbc-world",
    "official": false,
    "published_at": "2026-12-27T22:57:46Z",
    "time_precision": "time",
@@ -510,7 +712,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
@@ -534,7 +748,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "Cuba"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Gaza doctor Hussam Abu Safia enters third year in Israeli detention",
@@ -558,7 +788,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Palestine",
+    "id": "PSX",
+    "lon": 35.2733,
+    "lat": 31.9411,
+    "precision": "country",
+    "places": [
+     "Gaza"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Event location from Gaza. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Will Serbia’s New Government Take On Russia?",
@@ -582,7 +828,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Republic of Serbia",
+    "id": "SRB",
+    "lon": 20.8197,
+    "lat": 44.233,
+    "precision": "country",
+    "places": [
+     "Serbia"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Serbia. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Houthis launch 14 ballistic missiles, drones towards Yemen’s Taiz",
@@ -606,7 +868,22 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Yemen",
+    "id": "YEM",
+    "lon": 47.535,
+    "lat": 15.9132,
+    "precision": "country",
+    "places": [
+     "Yemen",
+     "Taiz"
+    ],
+    "mentions": [],
+    "reason": "Event location from Yemen, Taiz. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Israel launches wave of strikes on eastern Lebanon, after killing Hezbollah military commander",
@@ -630,7 +907,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Lebanon"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Event location from Lebanon. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Israel escalates military action in Lebanon with airstrikes aimed at Hezbollah",
@@ -654,7 +947,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Lebanon"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Event location from Lebanon. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Ukraine Calls Strike Using Homegrown Ballistic Missiles a Milestone",
@@ -678,7 +987,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Wartime budget leaves Iranian workers facing runaway inflation",
@@ -707,7 +1030,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Iranian"
+    ],
+    "mentions": [
+     "Iran"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Funeral held for Hezbollah commander killed in Israeli strike",
@@ -731,7 +1070,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Israeli"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Estonian FM Tsahkna: ‘Putin is boiling Europe like a frog’",
@@ -755,7 +1110,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Estonian"
+    ],
+    "mentions": [
+     "Estonia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "'This is a show of defiance': Crowds gather for Hezbollah commander's funeral procession",
@@ -779,7 +1150,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Gaza’s displaced children share their wishes for 2027",
@@ -803,7 +1186,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Palestine",
+    "id": "PSX",
+    "lon": 35.2733,
+    "lat": 31.9411,
+    "precision": "country",
+    "places": [
+     "Gaza"
+    ],
+    "mentions": [],
+    "reason": "Event location from Gaza. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "There were dark clouds over Australia’s economy this year. Will the sun finally break through in 2027?",
@@ -827,7 +1224,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Australia",
+    "id": "AUS",
+    "lon": 134.3761,
+    "lat": -25.5608,
+    "precision": "country",
+    "places": [
+     "Australia"
+    ],
+    "mentions": [],
+    "reason": "Event location from Australia. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Iran's nuclear activities are 'stronger than before,' atomic energy chief says",
@@ -856,7 +1267,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Iran",
+    "id": "IRN",
+    "lon": 54.2855,
+    "lat": 32.5189,
+    "precision": "country",
+    "places": [
+     "Iran"
+    ],
+    "mentions": [],
+    "reason": "Event location from Iran. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "In Yemen, an Ancient Port City Girds for War",
@@ -880,7 +1305,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Yemen",
+    "id": "YEM",
+    "lon": 47.535,
+    "lat": 15.9132,
+    "precision": "country",
+    "places": [
+     "Yemen"
+    ],
+    "mentions": [],
+    "reason": "Event location from Yemen. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Burnham vows to speed up efforts to hand frozen Russian assets to Kyiv",
@@ -904,7 +1343,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Kyiv"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Kyiv. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
@@ -928,7 +1383,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Saudi Arabia",
+    "id": "SAU",
+    "lon": 44.5164,
+    "lat": 24.1233,
+    "precision": "country",
+    "places": [
+     "Riyadh"
+    ],
+    "mentions": [],
+    "reason": "Event location from Riyadh. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Five reasons to be cheerful about a UK economy defying the pessimists | Heather Stewart",
@@ -952,7 +1421,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "UK"
+    ],
+    "mentions": [
+     "United Kingdom"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Economic hardship bites as Nigeria’s president ‘T-Pain’ seeks re-election",
@@ -976,7 +1461,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Nigeria",
+    "id": "NGA",
+    "lon": 7.9951,
+    "lat": 9.5483,
+    "precision": "country",
+    "places": [
+     "Nigeria"
+    ],
+    "mentions": [],
+    "reason": "Event location from Nigeria. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "China completes U.S. trade barrier probes, holds back findings",
@@ -1000,7 +1499,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "U.S."
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "How Ukraine Is Fighting Russia Around the World",
@@ -1024,7 +1541,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Ukraine",
+     "Russia"
+    ],
+    "mentions": [
+     "Ukraine",
+     "Russia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Blasts in Serbia Send Message to Russia’s Onetime Friends: No One Is Safe",
@@ -1048,7 +1583,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Republic of Serbia",
+    "id": "SRB",
+    "lon": 20.8197,
+    "lat": 44.233,
+    "precision": "country",
+    "places": [
+     "Serbia"
+    ],
+    "mentions": [],
+    "reason": "Event location from Serbia. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Clashes Erupt at Major Pro-Netanyahu Rally Against Israel’s New Government",
@@ -1072,7 +1621,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Israel",
+    "id": "ISR",
+    "lon": 35.0039,
+    "lat": 31.4849,
+    "precision": "country",
+    "places": [
+     "Israel"
+    ],
+    "mentions": [],
+    "reason": "Event location from Israel. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Pro-Netanyahu protesters clash with Israeli police, set fires",
@@ -1110,7 +1673,23 @@
      "time_precision": "time",
      "link": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss"
     }
-   ]
+   ],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Israeli"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Deadlock, denial and disowning war: how international law was undermined in 2026",
@@ -1134,7 +1713,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Hezbollah says top commander killed in Israeli strike near Beirut",
@@ -1158,7 +1749,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Beirut"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Event location from Beirut. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Party people - Nigerians find ways to enjoy 'Detty December' despite economic woes",
@@ -1182,7 +1789,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Nigerians"
+    ],
+    "mentions": [
+     "Nigeria"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Inside The U.S. Oil Play Unlocking Iraq’s 12 Million Bpd Megafield Reset",
@@ -1206,7 +1829,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Iraq",
+    "id": "IRQ",
+    "lon": 43.7569,
+    "lat": 33.0368,
+    "precision": "country",
+    "places": [
+     "Iraq"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Iraq. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Israel Targets Senior Hezbollah Leader in Lebanon",
@@ -1230,7 +1869,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Lebanon"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Event location from Lebanon. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Two Killed in Houthi Attack on Saudi Capital, Authorities Say",
@@ -1254,7 +1909,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Saudi Arabia",
+    "id": "SAU",
+    "lon": 44.5164,
+    "lat": 24.1233,
+    "precision": "country",
+    "places": [
+     "Saudi Capital"
+    ],
+    "mentions": [],
+    "reason": "Event location from Saudi Capital. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Russia pounds Kyiv with missiles shortly after first Christmas ceasefire ends",
@@ -1278,7 +1947,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Kyiv"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Kyiv. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Turkey put Hamas chief under protection over Israel assassination fears, Palestinian official tells BBC",
@@ -1302,7 +1987,27 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Palestinian",
+     "Israel",
+     "Turkey"
+    ],
+    "mentions": [
+     "Palestine",
+     "Israel",
+     "Turkey"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Iran-allied Militia Warns Residents Near U.S. Embassy in Iraq to Evacuate",
@@ -1326,7 +2031,24 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Iraq",
+    "id": "IRQ",
+    "lon": 43.7569,
+    "lat": 33.0368,
+    "precision": "country",
+    "places": [
+     "Iraq"
+    ],
+    "mentions": [
+     "Iran",
+     "United States of America"
+    ],
+    "reason": "Event location from Iraq. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Russia Hammers Kyiv After Christmas Cease-Fire Ends",
@@ -1350,7 +2072,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Kyiv"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Kyiv. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
@@ -1374,7 +2112,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Finland",
+     "Russia"
+    ],
+    "mentions": [
+     "Finland",
+     "Russia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Houthi drone strike reportedly kills seven at school in Yemeni city of Taiz",
@@ -1398,7 +2154,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Yemen",
+    "id": "YEM",
+    "lon": 47.535,
+    "lat": 15.9132,
+    "precision": "country",
+    "places": [
+     "Taiz"
+    ],
+    "mentions": [],
+    "reason": "Event location from Taiz. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "7 Commodities That Could Choke the Clean Energy Boom",
@@ -1422,7 +2192,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Japan Will Pay 50 Percent More for U.S. Troop Presence",
@@ -1446,7 +2228,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Japan",
+     "U.S."
+    ],
+    "mentions": [
+     "Japan",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Christians Have Lived in Gaza for About 2,000 Years. They Wonder How Much Longer.",
@@ -1470,7 +2270,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Palestine",
+    "id": "PSX",
+    "lon": 35.2733,
+    "lat": 31.9411,
+    "precision": "country",
+    "places": [
+     "Gaza"
+    ],
+    "mentions": [],
+    "reason": "Event location from Gaza. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "In Russia, the Human Cost of Putin’s War Is Borne Far From Moscow",
@@ -1494,7 +2308,22 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Russia",
+    "id": "RUS",
+    "lon": 99.2165,
+    "lat": 61.6926,
+    "precision": "country",
+    "places": [
+     "Russia",
+     "Moscow"
+    ],
+    "mentions": [],
+    "reason": "Event location from Russia, Moscow. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "What to Know About the Anti-Government Protests in Israel",
@@ -1518,7 +2347,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Israel",
+    "id": "ISR",
+    "lon": 35.0039,
+    "lat": 31.4849,
+    "precision": "country",
+    "places": [
+     "Israel"
+    ],
+    "mentions": [],
+    "reason": "Event location from Israel. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "From AI crash to El Niño: five threats to the global economy in 2027",
@@ -1542,7 +2385,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
@@ -1566,7 +2421,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "In Today’s Wars, Prohibition on Striking Civilians Targets is Eroding",
@@ -1590,7 +2457,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
@@ -1614,7 +2493,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Nigeria"
+    ],
+    "mentions": [
+     "Nigeria"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Finland says object it shot down earlier this week was likely a Russian cruise missile",
@@ -1652,7 +2547,25 @@
      "time_precision": "time",
      "link": "https://www.nytimes.com/2026/12/25/world/europe/finland-russia-stubb-missile.html"
     }
-   ]
+   ],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Finland",
+     "Russian"
+    ],
+    "mentions": [
+     "Finland",
+     "Russia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "China warns of global economic chaos over US chip law",
@@ -1676,7 +2589,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "US"
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Liquidity Indicators in the JGB Markets (November)",
@@ -1685,8 +2616,8 @@
    "official": true,
    "published_at": "2026-12-25T07:00:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/paym/bond/ryudo.pdf",
-   "id": "ffaeff7ed154",
+   "link": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+   "id": "5888bc85c357",
    "categories": [
     "Financial stability"
    ],
@@ -1716,9 +2647,21 @@
      "official": true,
      "published_at": "2026-12-25T07:00:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf"
+     "link": "https://www.boj.or.jp/en/paym/bond/ryudo.pdf"
     }
-   ]
+   ],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Israeli PM Eisenkot speaks with top Democrats Jeffries, Schumer to reset ties",
@@ -1742,7 +2685,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Israeli"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "China Uses Spies, Front Companies and Smugglers in Its Hunt for Taiwan’s Chips",
@@ -1766,7 +2725,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Taiwan",
+    "id": "TWN",
+    "lon": 120.9748,
+    "lat": 23.741,
+    "precision": "country",
+    "places": [
+     "Taiwan"
+    ],
+    "mentions": [
+     "China"
+    ],
+    "reason": "Event location from Taiwan. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Copper faces a $332 billion mining investment gap even as prices slide",
@@ -1790,7 +2765,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Christmas Truce in Ukraine Mostly Holds, So Far",
@@ -1814,7 +2801,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Suicide Bombing Kills at Least 21 at Funeral in Pakistan",
@@ -1838,7 +2839,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Pakistan",
+    "id": "PAK",
+    "lon": 69.414,
+    "lat": 29.9735,
+    "precision": "country",
+    "places": [
+     "Pakistan"
+    ],
+    "mentions": [],
+    "reason": "Event location from Pakistan. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "The Theater Was Bombed, but Ukraine’s Christmas Show Will Go On",
@@ -1862,7 +2877,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Santa rally lifts Wall Street after London stock market hits two-week closing high – as it happened",
@@ -1886,7 +2915,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United Kingdom",
+    "id": "GBR",
+    "lon": -2.658,
+    "lat": 53.8834,
+    "precision": "country",
+    "places": [
+     "London"
+    ],
+    "mentions": [],
+    "reason": "Event location from London. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Tobacco giant Imperial Brands set to leave UK stock market in £30bn takeover",
@@ -1910,7 +2953,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "UK"
+    ],
+    "mentions": [
+     "United Kingdom"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
@@ -1934,7 +2993,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "US and China agree to extend trade truce by six months",
@@ -1972,7 +3043,25 @@
      "time_precision": "time",
      "link": "https://www.nytimes.com/2026/12/23/business/economy/us-china-trade-truce-extended.html"
     }
-   ]
+   ],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "US"
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "The Chilean Mining Town Swallowed Up by Its Own Success",
@@ -1996,7 +3085,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Chilean"
+    ],
+    "mentions": [
+     "Chile"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Isabel Schnabel: Interview with Frankfurter Allgemeine Zeitung",
@@ -2024,7 +3129,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "The controversial Rosebank oil field in Britain highlights a global energy tension",
@@ -2048,7 +3165,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United Kingdom",
+    "id": "GBR",
+    "lon": -2.658,
+    "lat": 53.8834,
+    "precision": "country",
+    "places": [
+     "Britain"
+    ],
+    "mentions": [],
+    "reason": "Event location from Britain. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Denmark’s ‘aggressive’ green targets not holding back economy, says minister",
@@ -2072,7 +3203,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Denmark",
+    "id": "DNK",
+    "lon": 9.3108,
+    "lat": 56.2196,
+    "precision": "country",
+    "places": [
+     "Denmark"
+    ],
+    "mentions": [],
+    "reason": "Event location from Denmark. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "UK faces biggest drop in real wages since Liz Truss premiership, economists warn",
@@ -2096,7 +3241,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United Kingdom",
+    "id": "GBR",
+    "lon": -2.658,
+    "lat": 53.8834,
+    "precision": "country",
+    "places": [
+     "UK"
+    ],
+    "mentions": [],
+    "reason": "Event location from UK. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Speech by Governor UEDA at the Meeting of Councillors of Keidanren (AI and Japan's Economy)",
@@ -2105,8 +3264,8 @@
    "official": true,
    "published_at": "2026-12-24T03:47:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm",
-   "id": "c51ffa77a189",
+   "link": "http://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm",
+   "id": "b0ba272e5b1a",
    "categories": [
     "Central banks",
     "Macro data"
@@ -2137,9 +3296,23 @@
      "official": true,
      "published_at": "2026-12-24T03:47:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm"
+     "link": "https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm"
     }
-   ]
+   ],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Japan",
+    "id": "JPN",
+    "lon": 136.8819,
+    "lat": 36.0191,
+    "precision": "country",
+    "places": [
+     "Japan"
+    ],
+    "mentions": [],
+    "reason": "Event location from Japan. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
@@ -2163,7 +3336,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "$320 Billion LNG Investment Boom Revives Oversupply Fears",
@@ -2191,7 +3376,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "LNG Glut Pushed Back as Qatar’s Export Disruptions Drag Into 2027",
@@ -2224,7 +3421,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Qatar",
+    "id": "QAT",
+    "lon": 51.1835,
+    "lat": 25.3219,
+    "precision": "country",
+    "places": [
+     "Qatar"
+    ],
+    "mentions": [],
+    "reason": "Event location from Qatar. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "China Eyes Rare Earth Export Ban as U.S. Chip War Escalates",
@@ -2253,7 +3464,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "U.S."
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "China Makes New Inroads Into Central Asia’s Energy and Mining Sectors",
@@ -2277,7 +3506,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "China",
+    "id": "CHN",
+    "lon": 103.8654,
+    "lat": 36.6094,
+    "precision": "country",
+    "places": [
+     "China"
+    ],
+    "mentions": [],
+    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge",
@@ -2306,7 +3549,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Russia",
+    "id": "RUS",
+    "lon": 99.2165,
+    "lat": 61.6926,
+    "precision": "country",
+    "places": [
+     "Russia"
+    ],
+    "mentions": [],
+    "reason": "Event location from Russia. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "U.S. Oil Rig Count Continues to Creep Up",
@@ -2330,7 +3587,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United States of America",
+    "id": "USA",
+    "lon": -99.0602,
+    "lat": 39.5016,
+    "precision": "country",
+    "places": [
+     "U.S."
+    ],
+    "mentions": [],
+    "reason": "Event location from U.S.. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "China reportedly considering rare earth export ban after US curbs on AI chips",
@@ -2359,7 +3630,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "US"
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
@@ -2388,7 +3677,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Personal Income and Outlays, November 2026",
@@ -2416,7 +3717,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "GDP, (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
@@ -2444,7 +3757,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "States launch home energy rebates after hiatus — some consumers can get $14,000 or more",
@@ -2468,7 +3793,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks",
@@ -2496,7 +3833,28 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "ambiguous",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Afghanistan",
+     "West Bank",
+     "Ukraine",
+     "Haiti"
+    ],
+    "mentions": [
+     "Afghanistan",
+     "Palestine",
+     "Ukraine"
+    ],
+    "reason": "More than one event location: Afghanistan, Palestine, Ukraine."
+   }
   },
   {
    "headline": "Trump says 'no immediate plan' for new military action against Iran",
@@ -2520,7 +3878,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Iran"
+    ],
+    "mentions": [
+     "Iran"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Chip Export Bills Could Reorder Trade and Risk Retaliation",
@@ -2544,7 +3918,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Why TV prices are beating inflation",
@@ -2568,7 +3954,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
@@ -2577,8 +3975,8 @@
    "official": true,
    "published_at": "2026-12-22T23:50:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
-   "id": "1db5c4d0e276",
+   "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+   "id": "0559d76422fe",
    "categories": [
     "Central banks"
    ],
@@ -2604,9 +4002,21 @@
      "official": true,
      "published_at": "2026-12-22T23:50:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
+     "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
     }
-   ]
+   ],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "The Guardian view on Javier Milei’s recession: the familiar failures of free-market fundamentalism | Editorial",
@@ -2630,7 +4040,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Oil price jumps over 3% after latest Middle East tanker attacks – as it happened",
@@ -2654,7 +4076,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Britain may veto Argentina joining trade deal over ‘economic warfare’ against Falklands",
@@ -2683,7 +4117,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Argentina",
+     "Britain"
+    ],
+    "mentions": [
+     "Argentina",
+     "United Kingdom"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Trump says Democrats gave Iran a 'Hope Certificate' after Senate defense bill vote",
@@ -2707,7 +4159,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Iran"
+    ],
+    "mentions": [
+     "Iran"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "China and EU criticise US move to restrict AI chip exports",
@@ -2731,7 +4199,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "US"
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Childhood goes underground in Ukraine as fifth Christmas of full-scale war nears",
@@ -2759,7 +4245,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "UK borrows less than expected in November as debt interest rates fall",
@@ -2783,7 +4283,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United Kingdom",
+    "id": "GBR",
+    "lon": -2.658,
+    "lat": 53.8834,
+    "precision": "country",
+    "places": [
+     "UK"
+    ],
+    "mentions": [],
+    "reason": "Event location from UK. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Bank of England statement: Persia International Bank Plc",
@@ -2811,7 +4325,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "England"
+    ],
+    "mentions": [
+     "United Kingdom"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Japanese Government Bonds Held by the Bank of Japan",
@@ -2820,8 +4350,8 @@
    "official": true,
    "published_at": "2026-12-22T08:00:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
-   "id": "c42693404472",
+   "link": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+   "id": "cc7ea3631d6b",
    "categories": [
     "Central banks"
    ],
@@ -2851,9 +4381,26 @@
      "official": true,
      "published_at": "2026-12-22T08:00:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx"
+     "link": "https://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx"
     }
-   ]
+   ],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Japanese",
+     "Japan"
+    ],
+    "mentions": [
+     "Japan"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Indicators for Core CPI",
@@ -2862,8 +4409,8 @@
    "official": true,
    "published_at": "2026-12-22T05:00:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/research/research_data/cpi/index.htm",
-   "id": "955a75fcd634",
+   "link": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+   "id": "cca12182e804",
    "categories": [
     "Macro data"
    ],
@@ -2893,9 +4440,21 @@
      "official": true,
      "published_at": "2026-12-22T05:00:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm"
+     "link": "https://www.boj.or.jp/en/research/research_data/cpi/index.htm"
     }
-   ]
+   ],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "US passes bill to ban prediction market bets on death and war",
@@ -2919,7 +4478,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United States of America",
+    "id": "USA",
+    "lon": -99.0602,
+    "lat": 39.5016,
+    "precision": "country",
+    "places": [
+     "US"
+    ],
+    "mentions": [],
+    "reason": "Event location from US. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
@@ -2943,7 +4516,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "China",
+    "id": "CHN",
+    "lon": 103.8654,
+    "lat": 36.6094,
+    "precision": "country",
+    "places": [
+     "China"
+    ],
+    "mentions": [
+     "Japan"
+    ],
+    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Bank of Japan Accounts (December 20)",
@@ -2952,8 +4541,8 @@
    "official": true,
    "published_at": "2026-12-22T01:00:00Z",
    "time_precision": "time",
-   "link": "https://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
-   "id": "82a69ba3c821",
+   "link": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
+   "id": "669b38a37a94",
    "categories": [
     "Central banks"
    ],
@@ -2983,9 +4572,25 @@
      "official": true,
      "published_at": "2026-12-22T01:00:00Z",
      "time_precision": "time",
-     "link": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm"
+     "link": "https://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm"
     }
-   ]
+   ],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Japan"
+    ],
+    "mentions": [
+     "Japan"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Republic of Korea gives CHF 61,500 to WTO Global Trust Fund and Chairs Programme",
@@ -3013,7 +4618,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "South Korea",
+    "id": "KOR",
+    "lon": 127.8213,
+    "lat": 36.4276,
+    "precision": "country",
+    "places": [
+     "Republic of Korea"
+    ],
+    "mentions": [],
+    "reason": "Event location from Republic of Korea. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
@@ -3041,7 +4660,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "Rubio confirms U.S. is not close to resolving Iran war as attacks in Hormuz continue",
@@ -3070,7 +4701,26 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Hormuz",
+     "Iran",
+     "U.S."
+    ],
+    "mentions": [
+     "Iran",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Anglo American shares fall amid Chilean copper mine pollution crisis; Imperial Brands rejects fourth takeover approach – business live",
@@ -3094,7 +4744,25 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "American",
+     "Chilean"
+    ],
+    "mentions": [
+     "United States of America",
+     "Chile"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "EU natural gas storage levels are the lowest since 2012",
@@ -3126,7 +4794,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   },
   {
    "headline": "World News in Brief: Deadly attacks on Zaporizhzhia, drone strikes in Darfur, concern over MERS deaths in China",
@@ -3154,7 +4834,27 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "ambiguous",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Zaporizhzhia",
+     "Darfur",
+     "China"
+    ],
+    "mentions": [
+     "Ukraine",
+     "Sudan",
+     "China"
+    ],
+    "reason": "More than one event location: Ukraine, Sudan, China."
+   }
   },
   {
    "headline": "‘Real’ risk of security vacuum as UN peacekeepers prepare to leave Lebanon",
@@ -3182,7 +4882,23 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Lebanon"
+    ],
+    "mentions": [
+     "Lebanon"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
   },
   {
    "headline": "Security Council LIVE: Drones, displacement and a widening war in Sudan",
@@ -3210,7 +4926,21 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Sudan",
+    "id": "SDN",
+    "lon": 29.8626,
+    "lat": 15.9906,
+    "precision": "country",
+    "places": [
+     "Sudan"
+    ],
+    "mentions": [],
+    "reason": "Event location from Sudan. Marker is the country centroid from Natural Earth, not a street address."
+   }
   },
   {
    "headline": "ECB updates macroprudential policy strategy for banking sector focusing on build-up of releasable capital buffers",
@@ -3238,7 +4968,19 @@
      }
     ]
    },
-   "alsoReported": []
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
   }
  ]
 }

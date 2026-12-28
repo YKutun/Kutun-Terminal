@@ -41,6 +41,7 @@
 
     function paint() {
         var rootEl = docRef.getElementById('world');
+        if (!rootEl.classList.contains('mode-research')) return;
         rootEl.classList.toggle('explorer-open', state.explorerOpen);
         var badge = docRef.querySelector('#world .world-header .world-badge');
         if (badge) badge.textContent = active.DEMO_LABEL || '';
@@ -58,17 +59,7 @@
     function renderList() {
         var list = docRef.getElementById('world-scenario-list');
         clear(list);
-        var packs = el('div', 'world-sections');
-        var researchBtn = el('button', 'world-btn' + (active.kind === 'research' ? ' on' : ''), 'Research case');
-        var demoBtn = el('button', 'world-btn' + (active.kind === 'research' ? '' : ' on'), 'Fictional demo');
-        researchBtn.type = 'button';
-        demoBtn.type = 'button';
-        researchBtn.addEventListener('click', function () { setPack('research'); });
-        demoBtn.addEventListener('click', function () { setPack('demo'); });
-        packs.appendChild(researchBtn);
-        packs.appendChild(demoBtn);
-        list.appendChild(packs);
-        if (!researchCase) list.appendChild(el('p', 'world-note', 'Research case file is not loaded. The fictional demo remains available.'));
+        if (!researchCase) list.appendChild(el('p', 'world-note', 'The research case file is not loaded. The news map is unchanged.'));
         active.SCENARIOS.forEach(function (sc) {
             var btn = el('button', 'world-item' + (sc.id === state.scenarioId ? ' active' : ''));
             btn.type = 'button';
@@ -814,9 +805,19 @@
             docRef.getElementById('data-status-panel').classList.toggle('ds-open');
         });
         var exportBtn = docRef.getElementById('world-export-case');
-        if (exportBtn) exportBtn.addEventListener('click', exportPacket);
+        if (exportBtn && !exportBtn.hidden) exportBtn.addEventListener('click', exportPacket);
         var copyBtn = docRef.getElementById('world-copy-llm');
-        if (copyBtn) copyBtn.addEventListener('click', copyPacket);
+        if (copyBtn && !copyBtn.hidden) copyBtn.addEventListener('click', copyPacket);
+        var researchBtn = docRef.getElementById('world-open-research');
+        if (researchBtn) researchBtn.addEventListener('click', function () {
+            var shell = docRef.getElementById('world');
+            var on = !shell.classList.contains('mode-research');
+            shell.classList.toggle('mode-research', on);
+            researchBtn.classList.toggle('on', on);
+            researchBtn.textContent = on ? 'News map' : 'Research case';
+            if (on && researchCase) { setPack('research'); onTabShown(); }
+            else if (!on && root.KutunNewsMap) root.KutunNewsMap.onTabShown();
+        });
         root.addEventListener('kutun-open-case', function (ev) {
             var detail = ev.detail || {};
             if (!researchCase || (detail.caseId && detail.caseId !== researchCase.id)) return;
@@ -839,12 +840,9 @@
             var check = root.KutunResearch && root.KutunResearch.validateCase(data);
             if (!check || !check.ok) throw new Error(check ? check.errors[0] : 'validator missing');
             researchCase = data;
-            setPack('research');
         }).catch(function () {
             researchCase = null;
-            paint();
         });
-        paint();
     }
 
     function onTabShown() {

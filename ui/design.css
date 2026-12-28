@@ -541,6 +541,11 @@ a.nw-title:hover { color: var(--focus); text-decoration: underline; }
 
 /* Macro & Geopolitics */
 #macro.tab-content.active { padding: 8px 10px; }
+#world:not(.mode-research) #world-case-fold,
+#world:not(.mode-research) #world-explorer { display: none; }
+#world.mode-research #world-news-bar { display: none; }
+.nm-off { margin-top: 8px; }
+.nm-off .nw-item { grid-template-columns: 52px minmax(0, 1fr); }
 .macro-view { flex: 1; min-height: 0; display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .macro-view[hidden] { display: none; }
 .ev-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); }

@@ -257,6 +257,8 @@ def cluster(rows: list[dict]) -> list[dict]:
         story["categories"] = classify(lead["headline"])[0]
         story["importance"] = score(lead["headline"], lead["official"], len(others))
         story["alsoReported"] = [strip(r) for r in group[1:]]
+        import news_places
+        news_places.attach(story)
         out.append(story)
     out.sort(key=lambda s: s["published_at"], reverse=True)
     return out

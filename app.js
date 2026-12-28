@@ -2499,7 +2499,7 @@ function calculateImpactMetrics(targetDateStr) {
 // ============================================================
 // 7. NAVIGATION AND LAZY LOADING
 // ============================================================
-const ASSET_VERSION = 'p1';
+const ASSET_VERSION = 'p2';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 
 // Code and data for each page. Read once, the first time the page (or a page that needs it) opens.
@@ -2518,9 +2518,9 @@ const PAGE_ASSETS = {
         needs: ['research'],
         styles: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.css', 'world/monitor.css'],
         scripts: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.js', CDN + 'cytoscape@3.30.2/dist/cytoscape.min.js', CDN + 'dagre@0.8.5/dist/dagre.min.js', CDN + 'cytoscape-dagre@2.5.0/cytoscape-dagre.js',
-            'world/model.js', 'world/research.js', 'world/monitor.js', 'world/timeline-core.js', 'world/analogues.js', 'world/timeline.js', 'world/impact-graph.js', 'world/impact-map.js'],
+            'world/model.js', 'world/research.js', 'world/monitor.js', 'world/news-map.js', 'world/timeline-core.js', 'world/analogues.js', 'world/timeline.js', 'world/impact-graph.js', 'world/impact-map.js'],
         mount: () => {
-            KutunWorld.mount(document); KutunTimeline.mount(document); KutunImpactMap.mount(document);
+            KutunWorld.mount(document); KutunNewsMap.mount(document); KutunTimeline.mount(document); KutunImpactMap.mount(document);
             ['geo', 'impact', 'timeline'].forEach(v => document.getElementById(`world-mode-${v}`).addEventListener('click', () => markMacroView(v)));
         }
     }
@@ -2595,16 +2595,23 @@ function switchTab(tabId) {
         if (research) research.classList.remove('review-open', 'coverage-open');
         if (coverage) coverage.hidden = true;
     }
+    if (id === 'macro' && (macroView === 'geo' || macroView === 'impact' || macroView === 'timeline')) {
+        markMacroView(macroView);
+        return switchTab('world');
+    }
     if (id === 'macro') markMacroView(macroView);
     if (id === 'fx') { ensureReferenceData(); updateMasterChart(); }
     return loadPage(id).then(() => {
-        if (id === 'world' && KutunWorld.onTabShown) KutunWorld.onTabShown();
+        if (id === 'world') {
+            if (document.getElementById('world').classList.contains('mode-research') && KutunWorld.onTabShown) KutunWorld.onTabShown();
+            else if (typeof KutunNewsMap !== 'undefined') KutunNewsMap.onTabShown();
+        }
         if (id === 'portfolio') document.getElementById('portfolio').focus();
     }).catch(err => { console.error(err); showLoadError(id, err); });
 }
 
 // Secondary navigation inside Macro & Geopolitics.
-let macroView = 'news';     // 'news' | 'events'; the map, impact and timeline views belong to the world page
+let macroView = 'geo';     // Macro opens on the world map. News, events, impact and timeline stay available.
 function markMacroView(view) {
     ['news', 'events', 'geo', 'impact', 'timeline'].forEach(v => {
         const b = document.getElementById(`macro-nav-${v}`);
@@ -2622,6 +2629,7 @@ function showMacroView(view) {
         macroView = view;
         return switchTab('macro');
     }
+    macroView = view;
     markMacroView(view);
     return switchTab('world').then(() => {
         const button = document.getElementById(`world-mode-${view}`);

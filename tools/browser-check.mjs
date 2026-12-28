@@ -74,6 +74,11 @@ for (const step of steps) {
         if (!ok) failures++;
         console.log((ok ? 'PASS ' : 'FAIL ') + (step.label || step.expect) + (ok ? '' : ' -> ' + JSON.stringify(v)));
     }
+    if (step.clickxy) {
+        const [x, y] = step.clickxy;
+        for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+        console.log('clicked ' + x + ',' + y);
+    }
     if (step.click) {
         const box = await evaluate('(function(){var e=document.querySelector(' + JSON.stringify(step.click) + ');if(!e)return null;e.scrollIntoView({block:"center"});var r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];})()');
         if (!Array.isArray(box)) { failures++; console.log('FAIL click target missing ' + step.click); }

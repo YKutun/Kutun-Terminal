@@ -1079,13 +1079,9 @@
                 var empty = el(doc, 'div', 'rs-empty');
                 empty.appendChild(el(doc, 'h2', '', 'No theses yet'));
                 empty.appendChild(el(doc, 'p', '', 'A thesis records what changed, how it reaches a company, what would prove you wrong, and when to look again. Start blank, or open the Tenaz example to see a filled workspace. The example is read-only and creates no position.'));
-                var a = el(doc, 'button', 'thesis-btn primary', 'New thesis');
-                a.type = 'button';
-                a.addEventListener('click', function () { doc.getElementById('thesis-new').click(); });
                 var b = el(doc, 'button', 'thesis-btn', 'Open Tenaz example (read-only)');
                 b.type = 'button';
                 b.addEventListener('click', openTenazExample);
-                empty.appendChild(a);
                 empty.appendChild(b);
                 empty.appendChild(el(doc, 'p', 'thesis-note', 'Theses stay in this browser. Backup and restore are under More.'));
                 listEl.appendChild(empty);
@@ -2212,7 +2208,8 @@
             if (!node) return;
             node.addEventListener('change', function () { state.filters[pair[1]] = node.value; renderList(); });
         });
-        doc.getElementById('thesis-new').addEventListener('click', function () {
+        var newBtn = doc.getElementById('thesis-new');
+        if (newBtn && !newBtn.hidden) newBtn.addEventListener('click', function () {
             openNew(blankThesis(nowIso(), createId()));
         });
         doc.getElementById('thesis-example').addEventListener('click', function () {

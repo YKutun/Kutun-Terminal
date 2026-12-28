@@ -602,7 +602,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=p1" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=p2" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -619,9 +619,9 @@
     <div id="data-status-panel"></div>
 </nav>
 <div id="macro-subnav" class="k-subnav" hidden>
-    <button type="button" class="on" id="macro-nav-news" onclick="showMacroView('news')">News</button>
+    <button type="button" id="macro-nav-news" onclick="showMacroView('news')">News</button>
     <button type="button" id="macro-nav-events" onclick="showMacroView('events')">Historical events</button>
-    <button type="button" id="macro-nav-geo" onclick="showMacroView('geo')">World map</button>
+    <button type="button" class="on" id="macro-nav-geo" onclick="showMacroView('geo')">World map</button>
     <button type="button" id="macro-nav-impact" onclick="showMacroView('impact')">Impact map</button>
     <button type="button" id="macro-nav-timeline" onclick="showMacroView('timeline')">Timeline</button>
 </div>
@@ -805,13 +805,13 @@
             </select>
             <span class="rs-spacer"></span>
             <button type="button" class="thesis-btn" id="research-review-open">Position review</button>
-            <button type="button" class="thesis-btn primary" id="thesis-new">New thesis</button>
+            <button type="button" class="thesis-btn primary" id="thesis-new" hidden>New thesis</button>
             <details class="k-menu k-menu-right" id="thesis-more">
                 <summary class="thesis-btn">More</summary>
                 <div class="k-menu-body">
                     <button type="button" class="thesis-btn" id="thesis-tenaz-example">Tenaz example (read-only)</button>
-                    <button type="button" class="thesis-btn" id="thesis-example">Blank sample preview</button>
-                    <button type="button" class="thesis-btn" id="thesis-backup">Backup / restore</button>
+                    <button type="button" class="thesis-btn" id="thesis-example" hidden>Blank sample preview</button>
+                    <button type="button" class="thesis-btn" id="thesis-backup" hidden>Backup / restore</button>
                     <div id="thesis-backup-panel" hidden>
                         <button type="button" class="thesis-btn" id="thesis-export" data-explicit-download="backup">Save a JSON backup</button>
                         <label class="thesis-label" for="thesis-import-file">Import backup</label>
@@ -819,7 +819,7 @@
                         <div id="thesis-import-preview"></div>
                     </div>
                     <button type="button" class="thesis-btn" id="thesis-open-case">Open the AI infrastructure research case</button>
-                    <p class="thesis-note">That case is dated research in Macro & Geopolitics, World map. It is not a personal thesis.</p>
+                    <p class="thesis-note">That case is dated research. Open it from World map with Research case. It is not the default map.</p>
                     <h3 class="thesis-label">Storage</h3>
                     <p class="thesis-note" id="thesis-storage-note"></p>
                     <h3 class="thesis-label">News feed diagnostics</h3>
@@ -847,9 +847,9 @@
     <div id="world" class="tab-content">
         <div class="world-shell">
             <header class="world-header">
-                <span class="world-title">World Monitor</span>
-                <span class="world-badge">Demo data — not current research</span>
-                <div class="k-seg" role="tablist" aria-label="World Monitor view">
+                <span class="world-title">World map</span>
+                <span class="world-badge" hidden>Demo data — not current research</span>
+                <div class="k-seg" role="tablist" aria-label="World Monitor view" hidden>
                     <button type="button" class="world-btn on" id="world-mode-geo" role="tab" aria-selected="true">Geographic view</button>
                     <button type="button" class="world-btn" id="world-mode-impact" role="tab" aria-selected="false">Impact map</button>
                     <button type="button" class="world-btn" id="world-mode-timeline" role="tab" aria-selected="false">Timeline</button>
@@ -858,17 +858,19 @@
                     <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
                     <button type="button" class="world-btn" id="world-proj-flat">Flat map</button>
                 </div>
-                <button type="button" class="world-btn on geo-only" id="world-open-explorer">Scenario explorer</button>
+                <div class="k-seg geo-only" id="world-news-bar" aria-label="News window"></div>
+                <button type="button" class="world-btn geo-only" id="world-open-research">Research case</button>
+                <button type="button" class="world-btn on geo-only" id="world-open-explorer" hidden>Scenario explorer</button>
                 <button type="button" class="world-btn geo-only" id="world-collapse-right">Hide inspector</button>
                 <details class="k-menu" id="world-more">
                     <summary class="world-btn">More</summary>
                     <div class="k-menu-body">
                         <button type="button" class="world-btn" id="world-data-status">Data status</button>
-                        <button type="button" class="world-btn" id="world-collapse-left">Hide scenario list</button>
-                        <button type="button" class="world-btn" id="world-export-case" data-explicit-download="markdown">Download Markdown</button>
-                        <button type="button" class="world-btn" id="world-copy-llm">Copy for LLM</button>
-                        <label class="world-note" for="world-include-private"><input type="checkbox" id="world-include-private"> Include private notes and decisions</label>
-                        <fieldset class="world-filters">
+                        <button type="button" class="world-btn" id="world-collapse-left">Hide story list</button>
+                        <button type="button" class="world-btn" id="world-export-case" data-explicit-download="markdown" hidden>Download Markdown</button>
+                        <button type="button" class="world-btn" id="world-copy-llm" hidden>Copy for LLM</button>
+                        <label class="world-note" for="world-include-private" hidden><input type="checkbox" id="world-include-private"> Include private notes and decisions</label>
+                        <fieldset class="world-filters" hidden>
                             <legend class="world-note">Map layers</legend>
                             <label class="world-note"><input type="checkbox" id="layer-demand" checked> Demand</label>
                             <label class="world-note"><input type="checkbox" id="layer-power" checked> Power</label>
@@ -882,16 +884,15 @@
             </header>
             <div class="world-body">
                 <aside class="world-pane" id="world-list">
-                    <h2>Scenarios</h2>
-                    <p class="world-note">North America is the demonstration region. Other countries are not monitored. Grey does not mean safe.</p>
+                    <h2>Stories not on the map</h2>
+                    <p class="world-note">A marker is a country named as the event location. Ambiguous and unlocated stories stay in this list.</p>
                     <div id="world-scenario-list"></div>
-                    <h2>Layers</h2>
-                    <div id="world-filter-empty"></div>
+                    <div id="world-filter-empty" hidden></div>
                 </aside>
                 <section class="world-stage" id="world-stage">
                     <div id="world-map"></div>
                     <div id="world-fallback"></div>
-                    <p class="world-attrib" id="world-map-status">MapLibre GL JS 5.6.2 (BSD-3-Clause) from jsDelivr. Country shapes: Natural Earth 110m, public domain, stored locally. No basemap tiles. Markers are illustrative regions, not facilities.</p>
+                    <p class="world-attrib" id="world-map-status">Refreshed news snapshot. Country shapes: Natural Earth 110m. Markers are country centroids, not street addresses.</p>
                     <section class="world-pane" id="world-explorer"></section>
                 </section>
                 <section class="world-impact" id="world-impact" aria-label="Impact map" hidden></section>
@@ -916,8 +917,8 @@
 
 <!-- ── App Logic ── -->
 <!-- Page-specific scripts load on first use: see PAGE_ASSETS in app.js. -->
-<script src="app.js?v=p1"></script>
-<script src="news.js?v=p1"></script>
-<script src="events.js?v=p1"></script>
+<script src="app.js?v=p2"></script>
+<script src="news.js?v=p2"></script>
+<script src="events.js?v=p2"></script>
 </body>
 </html>
