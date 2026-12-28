@@ -50,7 +50,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 # ── Configuration ────────────────────────────────────────────────────────────
 PRODUCTION_FILE  = "equity_data.json"
@@ -168,6 +168,94 @@ def load_last_good() -> dict:
     except Exception as exc:
         print(f"  WARNING: Could not load last-good data: {exc}")
         return {}
+
+
+def keep_history(previous, record):
+    """Merge saved closes into a new record. Returns (record, note)."""
+    import series_guard
+    old = clean_historical_prices((previous or {}).get("historical_prices"))[0]
+    if not old:
+        return record, ""
+    try:
+        merged, note = series_guard.merge(old, record.get("historical_prices") or {})
+    except ValueError as exc:
+        return dict(record, historical_prices=old), "saved history kept: %s" % exc
+    return dict(record, historical_prices={d: round(merged[d], 2) for d in sorted(merged)}), note
+
+
+def refresh_prices(root, detail_symbols, downloader, now, fetch_detail=None):
+    """Daily refresh. Closes for every saved or requested ticker come from one batch request;
+    company metadata is requested only for `detail_symbols` (held and watched).
+    Returns {"refreshed", "requested", "failures": {symbol: reason}, "latest"}."""
+    import commodity_tracker as ct
+    import market_calendar as cal
+    import series_guard
+    path = os.path.join(root, PRODUCTION_FILE)
+    status, saved, _raw, why = ct.load_previous(path)
+    if status == "invalid":
+        raise RuntimeError("%s is unreadable (%s); nothing was replaced" % (PRODUCTION_FILE, why))
+    symbols = list(dict.fromkeys(list(saved) + list(detail_symbols)))
+    responses = downloader(symbols, "%d-01-01" % (now.year - 1), (now.date() + timedelta(days=1)).isoformat(),
+                           auto_adjust=False, price_field="Close")
+    data, failures, refreshed, notes = {}, {}, [], {}
+    for sym in symbols:
+        entry = saved.get(sym) if is_valid_ticker_record(saved.get(sym)) else None
+        old = clean_historical_prices((entry or {}).get("historical_prices"))[0]
+        market = "TSX" if sym.endswith((".TO", ".V", ".NE", ".CN")) else "NYSE"
+        res = responses.get(sym)
+        try:
+            if not isinstance(res, dict):
+                raise ValueError(str(res or "no response"))
+            cand, _ = series_guard.completed(res["dates"], res["prices"], market, now)
+            merged, note = series_guard.merge(old, cand)
+        except ValueError as exc:
+            failures[sym] = str(exc)
+            if sym in saved:
+                data[sym] = saved[sym]
+            continue
+        if note:
+            notes[sym] = note
+        days = sorted(merged)
+        meta = dict((entry or {}).get("metadata") or {"longName": None, "sector": None, "providerSymbol": sym,
+                                                       "priceBasis": "raw close; auto_adjust false"})
+        if sym in detail_symbols:
+            try:
+                meta.update({k: v for k, v in (fetch_detail or _detail)(sym).items() if v is not None})
+                meta["detailAsOf"] = now.strftime("%Y-%m-%d")
+            except Exception as exc:  # noqa: BLE001 - closes are still good
+                notes[sym] = "; ".join(x for x in (notes.get(sym), "company details not refreshed: %s" % type(exc).__name__) if x)
+        meta["currentPrice"], meta["priceDate"] = round(merged[days[-1]], 2), days[-1]
+        data[sym] = {"metadata": meta, "historical_prices": {d: round(merged[d], 2) for d in days}}
+        refreshed.append(sym)
+    if not refreshed:
+        raise RuntimeError("no ticker returned a usable close; saved file kept")
+    keep = os.path.join(root, "cache", "last_good")
+    os.makedirs(keep, exist_ok=True)
+    if os.path.exists(path):
+        import shutil
+        shutil.copy2(path, os.path.join(keep, PRODUCTION_FILE))
+    payload = json.dumps(data, indent=1, allow_nan=False).encode("utf-8")
+    ct.FileIO().write_atomic(path, payload, verify=ct.strict_loads)
+    latest = {s: max(e["historical_prices"]) for s, e in data.items() if e.get("historical_prices")}
+    meta_doc = {
+        "source": "equity_engine.refresh_prices (yfinance raw close, completed sessions, saved dates kept)",
+        "methodology_version": SCRIPT_VERSION, "utc_retrieval_timestamp": now.isoformat(),
+        "production_replaced": True, "dataset_sha256": ct.sha256_hex(payload),
+        "counts": {"requested": len(symbols), "refreshed": len(refreshed), "fallback": len(failures), "excluded": 0},
+        "latest_valid_date": max(latest.values()), "latest_obs_by_ticker": latest,
+        "fallback_tickers": sorted(failures), "refresh_warnings": dict(notes, **failures),
+    }
+    ct.FileIO().write_atomic(os.path.join(root, META_FILE), json.dumps(meta_doc, indent=1).encode("utf-8"))
+    return {"requested": len(symbols), "refreshed": refreshed, "failures": failures, "notes": notes, "latest": latest}
+
+
+def _detail(symbol):
+    import yfinance as yf
+    info = yf.Ticker(symbol).info or {}
+    keys = ("longName", "sector", "marketCap", "trailingPE", "fiftyTwoWeekHigh", "fiftyTwoWeekLow", "currency", "exchange")
+    out = {k: sanitise_scalar(info.get(k)) for k in keys}
+    out["timezone"] = info.get("exchangeTimezoneName")
+    return out
 
 
 # ── Per-ticker fetch ─────────────────────────────────────────────────────────
@@ -319,6 +407,10 @@ def fetch_equity_data():
         ok, record, warns = fetch_ticker(sym)
 
         if ok:
+            # The provider returns one year. Saved dates outside it stay in the file.
+            record, note = keep_history(last_good.get(sym), record)
+            if note:
+                warns = warns + [note]
             result_data[sym] = record
             refreshed.append(sym)
             if warns:

@@ -3,39 +3,39 @@
   py refresh_tenaz_observation.py
 
 A daily bar is complete only after 16:00 America/Toronto on a session date.
-Weekends have no session. Listed TSX holidays are treated as closed. Other
-holidays are not encoded and are disclosed as a calendar limitation.
+Holidays and early closes come from market_calendar. Saved closes are merged, never
+replaced by a shorter provider window.
 """
 from __future__ import annotations
 
 import json
 import os
 import sys
-from datetime import datetime, time, timezone
+from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import fetch_listing_observation as listing
+import market_calendar
 
 OUT = os.path.join("model", "tnz-market.json")
 TZ = ZoneInfo("America/Toronto")
-# TSX closures known for this window. Not a full exchange calendar.
-HOLIDAYS = {"2026-12-25", "2026-12-28", "2027-01-01"}
-EARLY_CLOSE = {"2026-12-24": time(13, 0)}
+KEEP_SESSIONS = 60
 
 
 def session_complete(date_str, now):
     day = datetime.strptime(date_str, "%Y-%m-%d").date()
-    if day.weekday() >= 5 or date_str in HOLIDAYS:
-        return False
-    if day < now.date():
-        return True
-    if day > now.date():
-        return False
-    close_at = EARLY_CLOSE.get(date_str, time(16, 0))
-    return now.timetz().replace(tzinfo=None) >= close_at
+    return market_calendar.is_complete("TSX", day, now)
 
 
-def build(raw, bench, energy, news, now):
+def merge_sessions(previous, sessions):
+    """Completed closes already on file stay when the provider omits their date."""
+    have = {row["date"] for row in sessions}
+    kept = [dict(row, retained=True) for row in (previous or {}).get("sessions") or []
+            if row.get("complete") and row["date"] not in have]
+    return sorted(sessions + kept, key=lambda row: row["date"])
+
+
+def build(raw, bench, energy, news, now, previous=None):
     sessions = []
     adj = {row["date"]: row["value"] for row in raw.get("adjustedClose") or []}
     for row in raw.get("rawClose") or []:
@@ -45,6 +45,7 @@ def build(raw, bench, energy, news, now):
             "adjustedClose": adj.get(row["date"]),
             "complete": session_complete(row["date"], now),
         })
+    sessions = merge_sessions(previous, sessions)
     incomplete = [row for row in sessions if not row["complete"]]
     last_incomplete = incomplete[-1] if incomplete else None
     dividends = raw.get("dividendsInWindow") or []
@@ -65,7 +66,7 @@ def build(raw, bench, energy, news, now):
         "sessionCloseLocal": "16:00",
         "retrievedAt": raw.get("retrievedAt"),
         "pricePrecision": "daily bar, date only, not a timestamped print",
-        "calendarNote": "Weekends are closed. Encoded: 2026-12-24 closes at 13:00, 2026-12-25 and 2026-12-28 and 2027-01-01 are closed. Other TSX holidays are not in this list.",
+        "calendarNote": "Weekends and TSX holidays are closed; 24 December closes at 13:00. Unscheduled closures are not known.",
         "corroborated": None,
         "adjustment": {
             "rawField": "Close with auto_adjust false",
@@ -85,10 +86,10 @@ def build(raw, bench, energy, news, now):
             "energy": _last_complete(energy, now),
         },
         "news": news,
-        "sessions": sessions[-15:],
+        "sessions": sessions[-KEEP_SESSIONS:],
         "sharesVendor": raw.get("sharesOutstanding"),
         "refresh": {"ok": True, "at": raw.get("retrievedAt")},
-        "adjustedHistory": [{"date": row["date"], "adjustedClose": row["adjustedClose"]} for row in sessions[-15:]],
+        "adjustedHistory": [{"date": row["date"], "adjustedClose": row["adjustedClose"]} for row in sessions[-KEEP_SESSIONS:]],
     }
 
 
@@ -158,7 +159,8 @@ def news_for(symbol):
     return {"ok": True, "items": out}
 
 
-def main():
+def main(quiet=False):
+    say = (lambda *a: None) if quiet else print
     now = datetime.now(TZ)
     previous = None
     if os.path.isfile(OUT):
@@ -171,8 +173,9 @@ def main():
         bench = listing.one("^GSPTSE")
         energy = listing.one("XEG.TO")
         news = news_for("TNZ.TO")
-        doc = build(raw, bench, energy, news, now)
-        doc["corroborated"] = missing_session(doc)
+        doc = build(raw, bench, energy, news, now, previous)
+        # A close verified from a second source is kept even after Yahoo publishes that date.
+        doc["corroborated"] = missing_session(doc) or (previous or {}).get("corroborated")
         if previous:
             if previous.get("beta"):
                 doc["beta"] = previous["beta"]
@@ -182,14 +185,14 @@ def main():
         if previous:
             previous["refresh"] = {"ok": False, "error": str(exc), "preserved": True}
             _write(previous)
-            print("refresh failed; last-good observation kept:", exc)
+            say("refresh failed; last-good observation kept:", exc)
             return 1
-        print("refresh failed and no last-good file:", exc)
+        say("refresh failed and no last-good file:", exc)
         return 1
     _write(doc)
     complete = [row for row in doc["sessions"] if row["complete"]]
     last = complete[-1] if complete else None
-    print(json.dumps({"ok": True, "yahooLastComplete": last, "corroborated": doc.get("corroborated"), "incomplete": doc["incomplete"], "news": len((doc["news"] or {}).get("items") or [])}))
+    say(json.dumps({"ok": True, "yahooLastComplete": last, "corroborated": doc.get("corroborated"), "incomplete": doc["incomplete"], "news": len((doc["news"] or {}).get("items") or [])}))
     return 0
 
 

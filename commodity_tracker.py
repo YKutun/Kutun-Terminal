@@ -178,7 +178,7 @@ def serialize_document(doc):
 
 # ---------------------------------------------------------------- validation --
 
-def validate_candidate(response, as_of):
+def validate_candidate(response, as_of, decimals=2):
     """
     Validate one instrument's downloaded response.
     Returns {"ok", "reasons", "labels", "prices", "stats"}; labels/prices are
@@ -221,7 +221,7 @@ def validate_candidate(response, as_of):
         if kind != "ok":
             removed[kind] += 1
             continue
-        rows.append((d, round(val, 2)))
+        rows.append((d, round(val, decimals)))
 
     if invalid_dates:
         out["reasons"].append("%d invalid date(s), e.g. %s" % (len(invalid_dates), ", ".join(invalid_dates[:3])))
@@ -423,7 +423,7 @@ def _utc_iso(dt):
 
 def run_refresh(downloader, output_dir=".", dataset_file=DATASET_FILE, sidecar_file=SIDECAR_FILE,
                 clock=None, io=None, commodity_map=None, start_date=START_DATE,
-                dependencies=None, log=print, download_options=None):
+                dependencies=None, log=print, download_options=None, decimals=2, collector="commodity_tracker.py"):
     """
     One refresh attempt. downloader(symbols, start, end) -> Mapping[symbol -> response];
     download_options (default None = legacy call, no extra arguments) is a dict such as
@@ -494,7 +494,7 @@ def run_refresh(downloader, output_dir=".", dataset_file=DATASET_FILE, sidecar_f
 
         accepted = None
         if resp is not None:
-            v = validate_candidate(resp, as_of)
+            v = validate_candidate(resp, as_of, decimals)
             rec["attempt"] = v["stats"] or None
             if not v["ok"]:
                 rec["reasons"].extend("response rejected: " + r for r in v["reasons"])
@@ -582,7 +582,7 @@ def run_refresh(downloader, output_dir=".", dataset_file=DATASET_FILE, sidecar_f
     completed = clock()
     sidecar = {
         "schema": SIDECAR_SCHEMA,
-        "collector": "commodity_tracker.py",
+        "collector": collector,
         "collector_version": COLLECTOR_VERSION,
         "dataset_file": dataset_file,
         "dataset_sha256": on_disk_hash,
