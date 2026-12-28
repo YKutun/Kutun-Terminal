@@ -872,8 +872,9 @@
             b.addEventListener('click', function () {
                 if (row.kind === 'case') {
                     if (!guardDirty()) return;
-                    if (typeof root.switchTab === 'function') root.switchTab('world');
-                    root.dispatchEvent(new CustomEvent('kutun-open-case', { detail: { caseId: row.id, outcomeId: row.outcomeId, linkId: row.linkId } }));
+                    Promise.resolve(root.showMacroView && root.showMacroView('geo')).then(function () {
+                        root.dispatchEvent(new CustomEvent('kutun-open-case', { detail: { caseId: row.id, outcomeId: row.outcomeId, linkId: row.linkId } }));
+                    });
                     return;
                 }
                 if (state.open && state.open.id === row.id) return;
@@ -1823,11 +1824,12 @@
             }
             var model = root.KutunWorkspace ? root.KutunWorkspace.valuationFor(t.ticker) : '';
             function openValuation(sub) {
-                var b = el(doc, 'button', 'thesis-btn primary', 'Open in Valuation & Credit');
+                var b = el(doc, 'button', 'thesis-btn primary', 'Open in Valuation');
                 b.type = 'button';
                 b.addEventListener('click', function () {
-                    if (typeof root.switchTab === 'function') root.switchTab('valuation');
-                    root.dispatchEvent(new CustomEvent('kutun-open-valuation', { detail: { ticker: t.ticker, section: sub } }));
+                    Promise.resolve(root.switchTab && root.switchTab('valuation')).then(function () {
+                        root.dispatchEvent(new CustomEvent('kutun-open-valuation', { detail: { ticker: t.ticker, section: sub } }));
+                    });
                 });
                 body.appendChild(b);
             }
@@ -2223,7 +2225,7 @@
         if (backupBtn && backupPanel) backupBtn.addEventListener('click', function () { backupPanel.hidden = !backupPanel.hidden; });
         var caseBtn = doc.getElementById('thesis-open-case');
         if (caseBtn) caseBtn.addEventListener('click', function () {
-            if (typeof root.switchTab === 'function') root.switchTab('world');
+            if (typeof root.showMacroView === 'function') root.showMacroView('geo');
         });
         doc.getElementById('thesis-export').setAttribute('data-explicit-download', 'backup');
         doc.getElementById('thesis-export').addEventListener('click', function (ev) {
@@ -2339,8 +2341,9 @@
                 if (state.open) renderEditor();
             });
         }
+        var fileReady = Promise.resolve();
         if (root.fetch && !state.blocked) {
-            root.fetch(THESIS_FILE, { cache: 'no-store' }).then(function (res) {
+            fileReady = root.fetch(THESIS_FILE, { cache: 'no-store' }).then(function (res) {
                 if (res.status === 404) return { missing: true };
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -2387,6 +2390,13 @@
         root.KutunThesis.noteLastReview = function (day) {
             state.lastReviewAt = day || state.lastReviewAt;
             renderList();
+        };
+        // Opens the notes for a holding once the private file has been read. The ticker is used when the position has no note id.
+        root.KutunThesis.openFor = function (id, ticker) {
+            return fileReady.then(function () {
+                var own = state.saved.filter(function (t) { return !t.example && (id ? t.id === id : (t.ticker || '').trim().toUpperCase() === ticker); })[0];
+                return own ? root.KutunThesis.openSaved(own.id) : false;
+            });
         };
         root.KutunThesis.openSaved = function (id, section) {
             var found = state.saved.filter(function (t) { return t.id === id; })[0];

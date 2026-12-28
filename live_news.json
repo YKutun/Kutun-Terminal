@@ -1,12 +1,3244 @@
-[
+{
+ "schema": "kutun_news_v1",
+ "fetchedAt": "2026-12-28T02:23:51Z",
+ "lastSuccess": "2026-12-28T02:23:51Z",
+ "windowDays": 7,
+ "status": "ok",
+ "method": "Headline rules only. High 8+, Medium 4-7, Low under 4. Each item lists the rules that fired.",
+ "providers": [
+  {
+   "id": "fed",
+   "publisher": "Federal Reserve",
+   "official": true,
+   "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+   "error": "",
+   "received": 20,
+   "expired": 19,
+   "offTopic": 0,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 1,
+   "status": "ok"
+  },
+  {
+   "id": "ecb",
+   "publisher": "European Central Bank",
+   "official": true,
+   "url": "https://www.ecb.europa.eu/rss/press.html",
+   "error": "",
+   "received": 15,
+   "expired": 12,
+   "offTopic": 1,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 2,
+   "status": "ok"
+  },
+  {
+   "id": "boe",
+   "publisher": "Bank of England",
+   "official": true,
+   "url": "https://www.bankofengland.co.uk/rss/news",
+   "error": "",
+   "received": 50,
+   "expired": 47,
+   "offTopic": 2,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 1,
+   "status": "ok"
+  },
+  {
+   "id": "boc",
+   "publisher": "Bank of Canada",
+   "official": true,
+   "url": "https://www.bankofcanada.ca/feed/",
+   "error": "",
+   "received": 10,
+   "expired": 0,
+   "offTopic": 0,
+   "futureDated": 10,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 0,
+   "status": "empty"
+  },
+  {
+   "id": "boj",
+   "publisher": "Bank of Japan",
+   "official": true,
+   "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
+   "error": "",
+   "received": 49,
+   "expired": 38,
+   "offTopic": 4,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 14,
+   "status": "ok"
+  },
+  {
+   "id": "bls",
+   "publisher": "US Bureau of Labor Statistics",
+   "official": true,
+   "url": "https://www.bls.gov/feed/bls_latest.rss",
+   "error": "",
+   "received": 1,
+   "expired": 1,
+   "offTopic": 0,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 0,
+   "status": "empty"
+  },
+  {
+   "id": "bea",
+   "publisher": "US Bureau of Economic Analysis",
+   "official": true,
+   "url": "https://apps.bea.gov/rss/rss.xml",
+   "error": "",
+   "received": 51,
+   "expired": 49,
+   "offTopic": 0,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 2,
+   "status": "ok"
+  },
+  {
+   "id": "eia",
+   "publisher": "US Energy Information Administration",
+   "official": true,
+   "url": "https://www.eia.gov/rss/todayinenergy.xml",
+   "error": "",
+   "received": 21,
+   "expired": 20,
+   "offTopic": 0,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 1,
+   "status": "ok"
+  },
+  {
+   "id": "eia-press",
+   "publisher": "US Energy Information Administration",
+   "official": true,
+   "url": "https://www.eia.gov/rss/press_rss.xml",
+   "error": "",
+   "received": 0,
+   "expired": 0,
+   "offTopic": 0,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 0,
+   "status": "empty"
+  },
+  {
+   "id": "wto",
+   "publisher": "World Trade Organization",
+   "official": true,
+   "url": "https://www.wto.org/library/rss/latest_news_e.xml",
+   "error": "",
+   "received": 10,
+   "expired": 8,
+   "offTopic": 1,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 1,
+   "status": "ok"
+  },
+  {
+   "id": "un",
+   "publisher": "UN News",
+   "official": true,
+   "url": "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
+   "error": "",
+   "received": 30,
+   "expired": 19,
+   "offTopic": 6,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 5,
+   "status": "ok"
+  },
+  {
+   "id": "gac",
+   "publisher": "Global Affairs Canada",
+   "official": true,
+   "url": "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofforeignaffairstradeanddevelopment&sort=publishedDate&orderBy=desc&pick=50&format=atom",
+   "error": "",
+   "received": 50,
+   "expired": 47,
+   "offTopic": 3,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 0,
+   "status": "empty"
+  },
+  {
+   "id": "bbc-world",
+   "publisher": "BBC News",
+   "official": false,
+   "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+   "error": "",
+   "received": 24,
+   "expired": 0,
+   "offTopic": 17,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 7,
+   "status": "ok"
+  },
+  {
+   "id": "bbc-business",
+   "publisher": "BBC News",
+   "official": false,
+   "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+   "error": "",
+   "received": 50,
+   "expired": 16,
+   "offTopic": 27,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 7,
+   "status": "ok"
+  },
+  {
+   "id": "guardian-world",
+   "publisher": "The Guardian",
+   "official": false,
+   "url": "https://www.theguardian.com/world/rss",
+   "error": "",
+   "received": 45,
+   "expired": 0,
+   "offTopic": 37,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 8,
+   "status": "ok"
+  },
+  {
+   "id": "guardian-economics",
+   "publisher": "The Guardian",
+   "official": false,
+   "url": "https://www.theguardian.com/business/economics/rss",
+   "error": "",
+   "received": 20,
+   "expired": 6,
+   "offTopic": 4,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 10,
+   "status": "ok"
+  },
+  {
+   "id": "aljazeera",
+   "publisher": "Al Jazeera",
+   "official": false,
+   "url": "https://www.aljazeera.com/xml/rss/all.xml",
+   "error": "",
+   "received": 25,
+   "expired": 0,
+   "offTopic": 18,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 8,
+   "status": "ok"
+  },
+  {
+   "id": "cnbc-economy",
+   "publisher": "CNBC",
+   "official": false,
+   "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
+   "error": "",
+   "received": 30,
+   "expired": 26,
+   "offTopic": 2,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 2,
+   "status": "ok"
+  },
+  {
+   "id": "cnbc-energy",
+   "publisher": "CNBC",
+   "official": false,
+   "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768",
+   "error": "",
+   "received": 30,
+   "expired": 22,
+   "offTopic": 2,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 6,
+   "status": "ok"
+  },
+  {
+   "id": "cnbc-world",
+   "publisher": "CNBC",
+   "official": false,
+   "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
+   "error": "",
+   "received": 30,
+   "expired": 1,
+   "offTopic": 17,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 12,
+   "status": "ok"
+  },
+  {
+   "id": "nyt-world",
+   "publisher": "The New York Times",
+   "official": false,
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+   "error": "",
+   "received": 53,
+   "expired": 0,
+   "offTopic": 31,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 22,
+   "status": "ok"
+  },
+  {
+   "id": "nyt-economy",
+   "publisher": "The New York Times",
+   "official": false,
+   "url": "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml",
+   "error": "",
+   "received": 20,
+   "expired": 16,
+   "offTopic": 2,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 2,
+   "status": "ok"
+  },
+  {
+   "id": "oilprice",
+   "publisher": "OilPrice.com",
+   "official": false,
+   "url": "https://oilprice.com/rss/main",
+   "error": "",
+   "received": 15,
+   "expired": 0,
+   "offTopic": 4,
+   "futureDated": 0,
+   "lastSuccess": "2026-12-28T02:23:51Z",
+   "itemCount": 11,
+   "status": "ok"
+  }
+ ],
+ "items": [
+  {
+   "headline": "Netanyahu-Led Unrest Poses Early Test for Israel’s New Government",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-28T01:58:20Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/27/world/middleeast/eisenkot-netanyahu-protests-israel.html",
+   "id": "54e7fa43583e",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Three blasts destroy buildings in Lebanon’s Beirut suburbs",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-28T01:52:16Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/28/three-blasts-destroy-buildings-in-lebanons-beirut-suburbs?traffic_source=rss",
+   "id": "ce0f41da2a52",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "How Trump’s fuel embargo is devastating healthcare in Cuba",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-28T00:17:14Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/28/how-trumps-fuel-embargo-is-devastating-healthcare-in-cuba?traffic_source=rss",
+   "id": "1345c1d7b356",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Iran war live: Explosions hit Beirut’s Hay Madi amid Hezbollah protests",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-28T00:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/liveblog/2026/12/28/iran-war-live-tehran-to-boost-defence-spending-claims-to-down-us-drone?traffic_source=rss",
+   "id": "9c04a3c26516",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-27T23:50:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf",
+   "id": "5c234d08821d",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": [
     {
-        "headline": "Iran War, Fed Conundrum and Other Key Things to Watch this Week",
-        "link": "https://finance.yahoo.com/news/iran-war-fed-conundrum-other-170002007.html",
-        "published_at": "2026-03-15T17:00:02Z"
-    },
-    {
-        "headline": "Looming Fed meeting shifts bets for 2026 interest-rate cuts",
-        "link": "https://finance.yahoo.com/news/looming-fed-meeting-shifts-bets-150700230.html",
-        "published_at": "2026-03-15T15:07:00Z"
+     "headline": "Summary of Opinions at the Monetary Policy Meeting on December 17 and 18, 2026",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-27T23:50:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/opi261218.pdf"
     }
-]
+   ]
+  },
+  {
+   "headline": "Trump says he will let export-control bill become law without his signature",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-27T22:58:31Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+   "id": "10510f02a618",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Trump says he will not sign bill that puts tight limits on AI chip exports",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-27T22:57:46Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss",
+   "id": "93e9c341a761",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Lawmakers recoil from potential war with Cuba, as Trump intensifies threats",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-27T22:45:36Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/lawmakers-recoil-from-potential-war-with-cuba-as-trump-intensifies-threats.html",
+   "id": "57d6a6e61e61",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Gaza doctor Hussam Abu Safia enters third year in Israeli detention",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-27T22:41:07Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/27/gaza-doctor-hussam-abu-safia-enters-third-year-in-israeli-detention?traffic_source=rss",
+   "id": "c07cdea0a9d4",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Will Serbia’s New Government Take On Russia?",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T21:30:22Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/27/world/europe/serbia-russia-explosives-factory.html",
+   "id": "bd84b81e7461",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Houthis launch 14 ballistic missiles, drones towards Yemen’s Taiz",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-27T20:37:26Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/27/chk-houthis-launch-14-ballistic-missiles-drones-towards-yemens-taiz?traffic_source=rss",
+   "id": "e5daebe53cdd",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Israel launches wave of strikes on eastern Lebanon, after killing Hezbollah military commander",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-27T19:33:03Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/israeli-military-kills-hezbollah-commander-group-says.html",
+   "id": "5252244f4828",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Israel escalates military action in Lebanon with airstrikes aimed at Hezbollah",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T18:18:58Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/27/israel-escalates-military-action-in-lebanon-with-airstrikes-aimed-at-hezbollah",
+   "id": "d2a11d8dc79d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Ukraine Calls Strike Using Homegrown Ballistic Missiles a Milestone",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T18:07:13Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/27/world/europe/ukraine-ballistic-missiles.html",
+   "id": "3fe667f46d8e",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Wartime budget leaves Iranian workers facing runaway inflation",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-27T17:54:48Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/economy/2026/12/27/wartime-budget-leaves-iranian-workers-facing-runaway-inflation?traffic_source=rss",
+   "id": "96709f96b6a1",
+   "categories": [
+    "Macro data",
+    "Conflict"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     },
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Funeral held for Hezbollah commander killed in Israeli strike",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-27T17:51:10Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss",
+   "id": "e0673e17422f",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Estonian FM Tsahkna: ‘Putin is boiling Europe like a frog’",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-27T17:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/the-bottom-line/2026/12/27/estonian-fm-tsahkna-putin-is-boiling-europe-like-a?traffic_source=rss",
+   "id": "c2ed9973a187",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "'This is a show of defiance': Crowds gather for Hezbollah commander's funeral procession",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-27T16:40:24Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/videos/cmjrr8nyyrjyo?at_medium=RSS&at_campaign=rss",
+   "id": "8b3ef0ba2fd1",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Gaza’s displaced children share their wishes for 2027",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-27T16:31:03Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/27/gazas-displaced-children-share-their-wishes-for-2027?traffic_source=rss",
+   "id": "39ab725db85b",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "There were dark clouds over Australia’s economy this year. Will the sun finally break through in 2027?",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T14:00:56Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/28/dark-clouds-australian-economy-questions-2027-outlook",
+   "id": "c432fd0ca666",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Iran's nuclear activities are 'stronger than before,' atomic energy chief says",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-27T13:42:06Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/irans-nuclear-activities-stronger-than-before-atomic-energy-chief.html",
+   "id": "58f47530f3e0",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "In Yemen, an Ancient Port City Girds for War",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T13:35:15Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/27/world/middleeast/yemen-aden-houthis.html",
+   "id": "353f47658aa2",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Burnham vows to speed up efforts to hand frozen Russian assets to Kyiv",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T12:44:01Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/27/andy-burnham-raise-efforts-to-hand-frozen-russian-assets-to-kyiv",
+   "id": "8abadba118ac",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Two women killed by intercepted Houthi missile debris in Riyadh, officials say",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-27T12:01:12Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cmrllk3glgp1o?at_medium=RSS&at_campaign=rss",
+   "id": "9daec0d7d723",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Five reasons to be cheerful about a UK economy defying the pessimists | Heather Stewart",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-27T12:00:52Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/27/five-reasons-cheerful-about-uk-economy-defying-pessimists",
+   "id": "c6c5400cf5e9",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Economic hardship bites as Nigeria’s president ‘T-Pain’ seeks re-election",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T11:27:19Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/26/nigera-election-economic-hardship-bola-tinubu",
+   "id": "dbf991f6e4b9",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China completes U.S. trade barrier probes, holds back findings",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-27T10:54:10Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/china-completes-us-trade-barrier-probes-holds-back-findings.html",
+   "id": "23019cd8de88",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "How Ukraine Is Fighting Russia Around the World",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T10:01:00Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/27/world/europe/ukraine-russia-war-world.html",
+   "id": "a7cf030999a3",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Blasts in Serbia Send Message to Russia’s Onetime Friends: No One Is Safe",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T08:00:30Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/25/world/europe/serbia-blasts-russia-armenia-moldova.html",
+   "id": "90d671ea6b40",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Clashes Erupt at Major Pro-Netanyahu Rally Against Israel’s New Government",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-27T07:17:21Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/middleeast/israel-protests-netanyahu-eisenkot.html",
+   "id": "7945a447721d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Pro-Netanyahu protesters clash with Israeli police, set fires",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-27T07:11:01Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/pro-netanyahu-protesters-clash-with-israeli-police-set-fires.html",
+   "id": "53c274858cbf",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 1,
+      "reason": "1 other publisher"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Scores injured as pro-Netanyahu protesters clash with Israeli police",
+     "publisher": "BBC News",
+     "providerId": "bbc-world",
+     "official": false,
+     "published_at": "2026-12-27T09:13:58Z",
+     "time_precision": "time",
+     "link": "https://www.bbc.co.uk/news/articles/c50mmvep8xwzo?at_medium=RSS&at_campaign=rss"
+    }
+   ]
+  },
+  {
+   "headline": "Deadlock, denial and disowning war: how international law was undermined in 2026",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T06:00:43Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/news/2026/dec/27/deadlock-denial-disowning-war-international-law-2026",
+   "id": "1fefefc8fd97",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Hezbollah says top commander killed in Israeli strike near Beirut",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-27T05:40:00Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/26/israel-hits-military-target-near-beirut-in-worst-breach-of-june-ceasefire",
+   "id": "776b7d770d2c",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Party people - Nigerians find ways to enjoy 'Detty December' despite economic woes",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-27T00:03:03Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/c98rrdk7p86yo?at_medium=RSS&at_campaign=rss",
+   "id": "456cd418fbe6",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Inside The U.S. Oil Play Unlocking Iraq’s 12 Million Bpd Megafield Reset",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-27T00:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Crude-Oil/Inside-The-US-Oil-Play-Unlocking-Iraqs-12-Million-Bpd-Megafield-Reset.html",
+   "id": "ec20abf147a6",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Israel Targets Senior Hezbollah Leader in Lebanon",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T22:26:50Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/middleeast/israel-hezbollah-lebanon.html",
+   "id": "da28116f6468",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Two Killed in Houthi Attack on Saudi Capital, Authorities Say",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T20:45:10Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/middleeast/houthi-attack-deaths-saudi-arabia.html",
+   "id": "f30ca5530bfb",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Russia pounds Kyiv with missiles shortly after first Christmas ceasefire ends",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-26T20:05:20Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/26/russia-kyiv-ukraine-christmas-ceasefire-ends.html",
+   "id": "745a7afd0916",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Turkey put Hamas chief under protection over Israel assassination fears, Palestinian official tells BBC",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-26T19:03:59Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/crz99gl7dpdzo?at_medium=RSS&at_campaign=rss",
+   "id": "6f31c0b8c437",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Iran-allied Militia Warns Residents Near U.S. Embassy in Iraq to Evacuate",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T18:51:15Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/middleeast/iran-allied-militia-warns-residents-near-us-embassy-in-iraq-to-evacuate.html",
+   "id": "3931d305784d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Russia Hammers Kyiv After Christmas Cease-Fire Ends",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T17:51:00Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/25/world/europe/russia-ukraine-cease-fire.html",
+   "id": "af27f68db449",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-26T16:48:08Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo?at_medium=RSS&at_campaign=rss",
+   "id": "8880e91fd7ac",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Houthi drone strike reportedly kills seven at school in Yemeni city of Taiz",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-26T16:23:08Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/26/houthi-drone-strike-reportedly-kills-seven-at-school-in-yemeni-city-of-taiz",
+   "id": "5d35c3f20efe",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "7 Commodities That Could Choke the Clean Energy Boom",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-26T16:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Metals/Commodities/7-Commodities-That-Could-Choke-the-Clean-Energy-Boom.html",
+   "id": "c86e460855da",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Japan Will Pay 50 Percent More for U.S. Troop Presence",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T15:50:13Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/25/world/asia/japan-us-american-military-troops.html",
+   "id": "9f965b9a9642",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Christians Have Lived in Gaza for About 2,000 Years. They Wonder How Much Longer.",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T15:33:20Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/middleeast/christians-have-lived-in-gaza-for-about-2000-years-they-wonder-how-much-longer.html",
+   "id": "39a482c01475",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "In Russia, the Human Cost of Putin’s War Is Borne Far From Moscow",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T14:20:05Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/26/world/europe/russia-siberia-village-ukraine-war-dead.html",
+   "id": "2ae0ca1014b7",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "What to Know About the Anti-Government Protests in Israel",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-26T13:32:54Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/22/world/middleeast/what-to-know-about-the-anti-government-protests-in-israel.html",
+   "id": "35aad3891c13",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "From AI crash to El Niño: five threats to the global economy in 2027",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-26T08:00:16Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/26/ai-crash-el-nino-threats-global-economy-2027",
+   "id": "052a2f33638f",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "An AI attack on a central bank and UBS in Miami? One bank’s 10 wild predictions for 2027",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-26T06:00:01Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/26/syz-group-2027-market-surprises.html",
+   "id": "ebabcee65895",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "In Today’s Wars, Prohibition on Striking Civilians Targets is Eroding",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-25T22:30:54Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/24/world/middleeast/wars-dual-use-targets-civilians.html",
+   "id": "e2681e2ac497",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Can Nigeria Become an Oil Powerhouse and a Clean Energy Leader?",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-25T20:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/Can-Nigeria-Become-an-Oil-Powerhouse-and-a-Clean-Energy-Leader.html",
+   "id": "5233217cc0b8",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Finland says object it shot down earlier this week was likely a Russian cruise missile",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-25T16:38:12Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/25/finland-says-object-it-shot-down-earlier-this-week-was-likely-a-russian-cruise-missile.html",
+   "id": "4c726f249d7e",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 1,
+      "reason": "1 other publisher"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Finland Says Downed Object Was ‘Likely’ a Russian Cruise Missile",
+     "publisher": "The New York Times",
+     "providerId": "nyt-world",
+     "official": false,
+     "published_at": "2026-12-25T17:47:16Z",
+     "time_precision": "time",
+     "link": "https://www.nytimes.com/2026/12/25/world/europe/finland-russia-stubb-missile.html"
+    }
+   ]
+  },
+  {
+   "headline": "China warns of global economic chaos over US chip law",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-25T14:01:20Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/c9x22ny8pjpno?at_medium=RSS&at_campaign=rss",
+   "id": "6b2f25790700",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Liquidity Indicators in the JGB Markets (November)",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-25T07:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/paym/bond/ryudo.pdf",
+   "id": "ffaeff7ed154",
+   "categories": [
+    "Financial stability"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Financial stress"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": -3,
+      "reason": "Routine notice or commentary"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Liquidity Indicators in the JGB Markets (November)",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-25T07:00:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/paym/bond/ryudo.pdf"
+    }
+   ]
+  },
+  {
+   "headline": "Israeli PM Eisenkot speaks with top Democrats Jeffries, Schumer to reset ties",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-25T05:49:54Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/25/israeli-pm-eisenkot-speaks-with-top-democrats-jeffries-schumer-to-reset-ties.html",
+   "id": "d007c415ec4c",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China Uses Spies, Front Companies and Smugglers in Its Hunt for Taiwan’s Chips",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-25T05:01:20Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/25/world/asia/taiwan-chips-spies-smuggling-china-nvidia.html",
+   "id": "3cb73de351d2",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Copper faces a $332 billion mining investment gap even as prices slide",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-25T02:26:05Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
+   "id": "3db8d5d122aa",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Christmas Truce in Ukraine Mostly Holds, So Far",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-24T18:10:23Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/24/world/europe/ukraine-russia-war-christmas-ceasefire.html",
+   "id": "ab229f3a4643",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Suicide Bombing Kills at Least 21 at Funeral in Pakistan",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-24T17:44:40Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/24/world/asia/pakistan-funeral-bombing.html",
+   "id": "4dc485688db6",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "The Theater Was Bombed, but Ukraine’s Christmas Show Will Go On",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-24T15:47:46Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/24/world/europe/ukraine-opera-theater-bomb-russia.html",
+   "id": "e7ecb17d78b3",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Santa rally lifts Wall Street after London stock market hits two-week closing high – as it happened",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-24T15:44:59Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/live/2026/dec/24/santa-rally-stock-markets-us-china-trade-truce-imperial-brands-takeover-latest-news-updates",
+   "id": "5b63c72a4d06",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Tobacco giant Imperial Brands set to leave UK stock market in £30bn takeover",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-24T15:28:06Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/crpddvjpyx50o?at_medium=RSS&at_campaign=rss",
+   "id": "4d86d8288f40",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Oil Gives Back War Premium After Tanker Attacks Spark Rally",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-24T15:08:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Oil-Prices/Oil-Gives-Back-War-Premium-After-Tanker-Attacks-Spark-Rally.html",
+   "id": "69f16710a245",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "US and China agree to extend trade truce by six months",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-24T14:25:11Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss",
+   "id": "2adf69a11fc3",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     },
+     {
+      "points": 1,
+      "reason": "1 other publisher"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "U.S. and China Extend Trade Truce to July",
+     "publisher": "The New York Times",
+     "providerId": "nyt-economy",
+     "official": false,
+     "published_at": "2026-12-24T19:32:55Z",
+     "time_precision": "time",
+     "link": "https://www.nytimes.com/2026/12/23/business/economy/us-china-trade-truce-extended.html"
+    }
+   ]
+  },
+  {
+   "headline": "The Chilean Mining Town Swallowed Up by Its Own Success",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-24T10:00:12Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/24/world/americas/chile-mining-chuquicamata.html",
+   "id": "d4f16607e8f1",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Isabel Schnabel: Interview with Frankfurter Allgemeine Zeitung",
+   "publisher": "European Central Bank",
+   "providerId": "ecb",
+   "official": true,
+   "published_at": "2026-12-24T07:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261224~e2c981aef6.en.html",
+   "id": "a936c6afd891",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "The controversial Rosebank oil field in Britain highlights a global energy tension",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-24T06:07:43Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/24/rosebank-oil-field-uk-approval-north-sea.html",
+   "id": "4713f1e209af",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Denmark’s ‘aggressive’ green targets not holding back economy, says minister",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-24T06:00:54Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/24/denmark-aggressive-green-targets-economy-minister-lars-aagaard",
+   "id": "4d8aba9154c3",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "UK faces biggest drop in real wages since Liz Truss premiership, economists warn",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-24T06:00:53Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/money/2026/dec/24/biggest-drop-real-wages-since-liz-truss-economists-warn",
+   "id": "cdd0c91531f2",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Speech by Governor UEDA at the Meeting of Councillors of Keidanren (AI and Japan's Economy)",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-24T03:47:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm",
+   "id": "c51ffa77a189",
+   "categories": [
+    "Central banks",
+    "Macro data"
+   ],
+   "importance": {
+    "score": 8,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Speech by Governor UEDA at the Meeting of Councillors of Keidanren (AI and Japan's Economy)",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-24T03:47:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/about/press/koen_2026/ko261224a.htm"
+    }
+   ]
+  },
+  {
+   "headline": "Gas Demand After 2027 Depends on Whether Will AI Pay for Itself",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-24T01:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Natural-Gas/Gas-Demand-After-2027-Depends-on-Whether-Will-AI-Pay-for-Itself.html",
+   "id": "7a99c972103c",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "$320 Billion LNG Investment Boom Revives Oversupply Fears",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T23:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Natural-Gas/320-Billion-LNG-Investment-Boom-Revives-Oversupply-Fears.html",
+   "id": "4adfa2d78602",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 7,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 3,
+      "reason": "European gas exposure (Tenaz)"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "LNG Glut Pushed Back as Qatar’s Export Disruptions Drag Into 2027",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T21:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Natural-Gas/LNG-Glut-Pushed-Back-as-Qatars-Export-Disruptions-Drag-Into-2027.html",
+   "id": "07bbbd4551cd",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 9,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 3,
+      "reason": "European gas exposure (Tenaz)"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China Eyes Rare Earth Export Ban as U.S. Chip War Escalates",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T20:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/China-Eyes-Rare-Earth-Export-Ban-as-US-Chip-War-Escalates.html",
+   "id": "04d6fe271b85",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China Makes New Inroads Into Central Asia’s Energy and Mining Sectors",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T19:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/China-Makes-New-Inroads-Into-Central-Asias-Energy-and-Mining-Sectors.html",
+   "id": "f7b6bc4326cc",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Russia’s Oil Revenue Heads for Six-Year Low Despite Price Surge",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T19:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Oil-Revenue-Heads-for-Six-Year-Low-Despite-Price-Surge.html",
+   "id": "0de7ea254bd6",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "U.S. Oil Rig Count Continues to Creep Up",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-23T18:53:10Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/US-Oil-Rig-Count-Continues-to-Creep-Up.html",
+   "id": "d3a446a62686",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China reportedly considering rare earth export ban after US curbs on AI chips",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-23T17:14:53Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/23/china-rare-earth-exports-us-curbs-ai-chips",
+   "id": "cb8529f90c9a",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Core inflation accelerated to a three-year high, Fed’s preferred measure shows",
+   "publisher": "CNBC",
+   "providerId": "cnbc-economy",
+   "official": false,
+   "published_at": "2026-12-23T15:16:06Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+   "id": "3271ebba9712",
+   "categories": [
+    "Central banks",
+    "Macro data"
+   ],
+   "importance": {
+    "score": 7,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Personal Income and Outlays, November 2026",
+   "publisher": "US Bureau of Economic Analysis",
+   "providerId": "bea",
+   "official": true,
+   "published_at": "2026-12-23T13:30:00Z",
+   "time_precision": "time",
+   "link": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
+   "id": "f0719773ba4c",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "GDP, (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
+   "publisher": "US Bureau of Economic Analysis",
+   "providerId": "bea",
+   "official": true,
+   "published_at": "2026-12-23T13:30:00Z",
+   "time_precision": "time",
+   "link": "https://www.bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd",
+   "id": "eef67b4dc968",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "States launch home energy rebates after hiatus — some consumers can get $14,000 or more",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-23T13:15:02Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/23/states-home-energy-rebates-rollout.html",
+   "id": "4ebade5004bd",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "World News in Brief: Deadly attacks in Ukraine, civilians killed in Afghanistan airstrike, Haiti appeal, record West Bank settler attacks",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-23T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169066",
+   "id": "e9a1ace825a3",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Trump says 'no immediate plan' for new military action against Iran",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-23T03:11:07Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/23/us-israel-iran-war-trump-eisenkot.html",
+   "id": "38dec13b46d5",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Chip Export Bills Could Reorder Trade and Risk Retaliation",
+   "publisher": "The New York Times",
+   "providerId": "nyt-economy",
+   "official": false,
+   "published_at": "2026-12-23T01:11:17Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/22/business/economy/chip-export-trade-markets-retaliation.html",
+   "id": "4a9e247bdcbb",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Why TV prices are beating inflation",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-23T00:01:37Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cw0740mk59ydo?at_medium=RSS&at_campaign=rss",
+   "id": "db0cc24449f2",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-22T23:50:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
+   "id": "1db5c4d0e276",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-22T23:50:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
+    }
+   ]
+  },
+  {
+   "headline": "The Guardian view on Javier Milei’s recession: the familiar failures of free-market fundamentalism | Editorial",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-22T18:25:10Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/commentisfree/2026/dec/22/the-guardian-view-on-javier-mileis-recession-the-familiar-failures-of-free-market-fundamentalism",
+   "id": "81c86697284d",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Oil price jumps over 3% after latest Middle East tanker attacks – as it happened",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-22T15:00:20Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/live/2026/dec/22/uk-economy-living-standards-growth-downgraded-government-borrowing-latest-news-updatesness-live",
+   "id": "8fd32df75cb3",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Britain may veto Argentina joining trade deal over ‘economic warfare’ against Falklands",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-22T15:00:06Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/uk-news/2026/dec/22/britain-may-veto-argentina-joining-trade-deal-over-economic-warfare-against-falklands",
+   "id": "a9562e3ead3c",
+   "categories": [
+    "Macro data",
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 7,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     },
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Trump says Democrats gave Iran a 'Hope Certificate' after Senate defense bill vote",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-22T14:59:50Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/22/us-iran-war-trump-defense-bill-hormuz.html",
+   "id": "ac4a81b12381",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China and EU criticise US move to restrict AI chip exports",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-22T14:38:28Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss",
+   "id": "94ac4f93b603",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Childhood goes underground in Ukraine as fifth Christmas of full-scale war nears",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-22T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169054",
+   "id": "566f2c62cbd6",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "UK borrows less than expected in November as debt interest rates fall",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-22T11:53:39Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/22/uk-government-borrowing-november-debt-interest-rates-ons",
+   "id": "10d1e125a170",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Bank of England statement: Persia International Bank Plc",
+   "publisher": "Bank of England",
+   "providerId": "boe",
+   "official": true,
+   "published_at": "2026-12-22T09:10:00Z",
+   "time_precision": "time",
+   "link": "https://www.bankofengland.co.uk/news/2026/december/bank-of-england-statement-persia-international-bank-plc",
+   "id": "c978cb5cbb85",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Japanese Government Bonds Held by the Bank of Japan",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-22T08:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
+   "id": "c42693404472",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": -3,
+      "reason": "Routine notice or commentary"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Japanese Government Bonds Held by the Bank of Japan",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-22T08:00:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx"
+    }
+   ]
+  },
+  {
+   "headline": "Indicators for Core CPI",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-22T05:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/research/research_data/cpi/index.htm",
+   "id": "955a75fcd634",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": -3,
+      "reason": "Routine notice or commentary"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Indicators for Core CPI",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-22T05:00:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm"
+    }
+   ]
+  },
+  {
+   "headline": "US passes bill to ban prediction market bets on death and war",
+   "publisher": "BBC News",
+   "providerId": "bbc-business",
+   "official": false,
+   "published_at": "2026-12-22T02:55:57Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo?at_medium=RSS&at_campaign=rss",
+   "id": "b09918d89a4d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
+   "publisher": "CNBC",
+   "providerId": "cnbc-economy",
+   "official": false,
+   "published_at": "2026-12-22T02:48:32Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/22/china-bonds-record-low-stagnation-japan.html",
+   "id": "64960752b773",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Bank of Japan Accounts (December 20)",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-22T01:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
+   "id": "82a69ba3c821",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": -3,
+      "reason": "Routine notice or commentary"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "Bank of Japan Accounts (December 20)",
+     "publisher": "Bank of Japan",
+     "providerId": "boj",
+     "official": true,
+     "published_at": "2026-12-22T01:00:00Z",
+     "time_precision": "time",
+     "link": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm"
+    }
+   ]
+  },
+  {
+   "headline": "Republic of Korea gives CHF 61,500 to WTO Global Trust Fund and Chairs Programme",
+   "publisher": "World Trade Organization",
+   "providerId": "wto",
+   "official": true,
+   "published_at": "2026-12-22T00:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.wto.org/english/news_e/news26_e/tech_22dec26_591_e.htm",
+   "id": "0b582beb1bfa",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
+   "publisher": "Federal Reserve",
+   "providerId": "fed",
+   "official": true,
+   "published_at": "2026-12-21T21:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
+   "id": "d531088ef6ed",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Rubio confirms U.S. is not close to resolving Iran war as attacks in Hormuz continue",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-21T16:02:38Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/21/us-iran-war-trump-hormuz-rubio.html",
+   "id": "4946bfb8fb3f",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 8,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Anglo American shares fall amid Chilean copper mine pollution crisis; Imperial Brands rejects fourth takeover approach – business live",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-21T15:30:55Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/live/2026/dec/21/stock-markets-us-clampdown-chip-exports-china-nvidia-latest-news-updates",
+   "id": "1951d39eb66e",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "EU natural gas storage levels are the lowest since 2012",
+   "publisher": "US Energy Information Administration",
+   "providerId": "eia",
+   "official": true,
+   "published_at": "2026-12-21T14:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.eia.gov/todayinenergy/detail.php?id=68645",
+   "id": "b292a1d48428",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 9,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": 3,
+      "reason": "European gas exposure (Tenaz)"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "World News in Brief: Deadly attacks on Zaporizhzhia, drone strikes in Darfur, concern over MERS deaths in China",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-21T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169043",
+   "id": "360a7ddb8c9d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "‘Real’ risk of security vacuum as UN peacekeepers prepare to leave Lebanon",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-21T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169041",
+   "id": "1f105dc2f5e5",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "Security Council LIVE: Drones, displacement and a widening war in Sudan",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-21T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169038",
+   "id": "7e1a5094fc29",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  },
+  {
+   "headline": "ECB updates macroprudential policy strategy for banking sector focusing on build-up of releasable capital buffers",
+   "publisher": "European Central Bank",
+   "providerId": "ecb",
+   "official": true,
+   "published_at": "2026-12-21T11:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261221_1~3342f1c4a1.en.html",
+   "id": "462ec4034e1b",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": []
+  }
+ ]
+}

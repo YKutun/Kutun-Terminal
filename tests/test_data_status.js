@@ -134,7 +134,6 @@ const {
     buildCommodityStatus,
     buildSectorStatus,
     buildNewsStatus,
-    buildEquityStatus,
     assessFreshness,
     summariseDateCoverage,
     sliceByTimeframe,
@@ -220,17 +219,6 @@ const VALID_NEWS = [
     { headline: 'Inflation Data Released', link: 'http://y.com', published_at: '2026-03-15T09:00:00Z' }
 ];
 
-const VALID_EQUITY = {
-    AAPL: {
-        metadata: { longName: 'Apple Inc.', sector: 'Technology', currentPrice: 175.0 },
-        historical_prices: { '2025-03-17': 170.0, '2026-03-14': 175.0 }
-    },
-    'RY.TO': {
-        metadata: { longName: 'Royal Bank', sector: 'Financials', currentPrice: 140.0 },
-        historical_prices: { '2025-06-01': 135.0, '2026-02-28': 140.0 }
-    },
-    BAD_ENTRY: 'error: failed to load'
-};
 
 const REF_DATE = new Date('2026-03-15T00:00:00Z');
 const LABELS_SPANNING_5Y = [
@@ -264,13 +252,6 @@ async function runTests() {
         const s = buildNewsStatus(VALID_NEWS);
         assert('valid: status is loaded', s.status === 'loaded');
         assertEqual('valid: latest pub date', s.latestPubDate, '2026-03-15T09:00:00Z');
-    }
-
-    section('buildEquityStatus (error strings skipped, mixed dates)');
-    {
-        const s = buildEquityStatus(VALID_EQUITY);
-        assert('count = 2 (BAD_ENTRY skipped)', s.count === 2);
-        assertEqual('AAPL latest', s.latestDates.AAPL, '2026-03-14');
     }
 
     section('assessFreshness');
@@ -359,23 +340,8 @@ async function runTests() {
 
     section('Malformed data handling (Loading isolation & harness safety)');
     {
-        // Override sandbox fetch to simulate malformed equity payload + failed news payload
+        // Override sandbox fetch to simulate a failed news payload
         sandbox.fetch = async (url) => {
-            if (url.includes('equity')) {
-                // Mix of malformed equity entries (null, string, array) and valid equity
-                return {
-                    ok: true,
-                    json: async () => ({
-                        BAD_NULL: null,
-                        BAD_STRING: "error",
-                        BAD_ARRAY: [1, 2, 3],
-                        AAPL: {
-                            metadata: { longName: 'Apple Inc.', sector: 'Technology', currentPrice: 175.0 },
-                            historical_prices: { '2026-03-14': 175.0 }
-                        }
-                    })
-                };
-            }
             if (url.includes('live_news')) {
                 // Failed load
                 return { ok: false, status: 500 };
@@ -401,24 +367,16 @@ async function runTests() {
             initError = e;
         }
 
-        // a) malformed equities do not throw
-        assert('initTerminal handles malformed equities without throwing', !initThrew);
+        // a) a failed dataset does not throw
+        assert('initTerminal handles a failed news load without throwing', !initThrew);
 
         // d) harness reports clean failure if initTerminal throws (without secondary TypeError)
         const ds = vm.runInContext('datasetStatus', sandbox) || {};
 
         // b) valid unrelated datasets still load
-        assert('unrelated dataset (sectors) loaded successfully despite news failure & malformed equity', ds.sectors && ds.sectors.status === 'loaded');
+        assert('unrelated dataset (sectors) loaded successfully despite news failure', ds.sectors && ds.sectors.status === 'loaded');
         assert('unrelated dataset (commodities) loaded successfully', ds.commodities && ds.commodities.status === 'loaded');
         assert('news dataset status correctly recorded as failed', ds.news && ds.news.status === 'failed');
-
-        // c) invalid equity entries are not rendered
-        const watchlistEl = mockElements['equity-watchlist'] || {};
-        const renderedText = (watchlistEl.innerHTML || '') + (watchlistEl.children ? watchlistEl.children.map(c => c.innerHTML || c.textContent).join(' ') : '');
-        assert('invalid equity symbol BAD_NULL is not rendered', !renderedText.includes('BAD_NULL'));
-        assert('invalid equity symbol BAD_STRING is not rendered', !renderedText.includes('BAD_STRING'));
-        assert('invalid equity symbol BAD_ARRAY is not rendered', !renderedText.includes('BAD_ARRAY'));
-        assert('valid equity symbol AAPL is rendered', renderedText.includes('AAPL'));
     }
 
     // ── Summary ───────────────────────────────────────────────────

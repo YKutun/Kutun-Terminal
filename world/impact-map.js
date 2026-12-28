@@ -500,13 +500,14 @@
         b3.addEventListener('click', function () { focusOn(n.id); });
         actions.appendChild(b3);
         if (n.valuationLink) {
-            var b4 = el('button', 'world-btn on', 'Preview in Valuation & Credit');
+            var b4 = el('button', 'world-btn on', 'Preview in Valuation');
             b4.type = 'button';
             b4.id = 'impact-to-valuation';
             b4.addEventListener('click', function () {
                 var link = Object.assign({ nodeId: n.id, nodeLabel: n.label, caseId: g.id, epistemic: n.epistemic }, n.valuationLink);
-                if (root.switchTab) root.switchTab('valuation');
-                root.dispatchEvent(new CustomEvent('kutun-impact-valuation', { detail: link }));
+                Promise.resolve(root.switchTab && root.switchTab('valuation')).then(function () {
+                    root.dispatchEvent(new CustomEvent('kutun-impact-valuation', { detail: link }));
+                });
             });
             actions.appendChild(b4);
             insp.appendChild(el('p', 'world-note', 'Valuation link: ' + n.valuationLink.label + '. Previewing never changes the base scenario; applying creates a scenario copy.'));

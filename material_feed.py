@@ -9,8 +9,8 @@ Run from the inner project folder:
     py material_feed.py --serve 8765
 
 The second command serves this inner folder at http://127.0.0.1:8765/ and accepts
-POST /refresh-news and POST /refresh-quote from loopback only. Quote refresh is
-independent of news refresh. A plain static server can still read the caches.
+refresh and private-save requests from this machine only. The regular data refresh is
+`py refresh_daily.py`; POST /refresh-daily starts the same job.
 
 Sources:
 - SEC latest filings Atom (acceptance time, not the issuer's press time)
@@ -31,7 +31,7 @@ from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from urllib.request import Request, urlopen
 
-UA = "Kutun Terminal personal research desk (local operator)"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KutunTerminal/1.0"
 OUT = os.path.join("cache", "material_feed.json")
 SEC_URL = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&owner=include&start=0&count=40&output=atom"
 GLOBE_URL = "https://www.globenewswire.com/RssFeed/country/Canada/feedTitle/GlobeNewswire%20-%20News%20about%20Canada"
@@ -305,7 +305,7 @@ def serve(port: int) -> None:
 
         def do_GET(self):
             path = self.path.split("?", 1)[0]
-            if path == "/refresh-market-data":
+            if path == "/refresh-daily":
                 host = (self.client_address or ("", 0))[0]
                 if host not in ("127.0.0.1", "::1"):
                     self.send_error(403, "refresh is loopback only")
@@ -318,6 +318,10 @@ def serve(port: int) -> None:
             host = (self.client_address or ("", 0))[0]
             if host not in ("127.0.0.1", "::1"):
                 self.send_error(403, "refresh is loopback only")
+                return
+            origin = self.headers.get("Origin")
+            if origin and origin not in ("http://127.0.0.1:%d" % port, "http://localhost:%d" % port):
+                self.send_error(403, "requests from other sites are refused")
                 return
             path = self.path.split("?", 1)[0]
             if path == "/refresh-news":
@@ -342,32 +346,39 @@ def serve(port: int) -> None:
                 finally:
                     quote_lock.release()
                 return
-            if path == "/refresh-market-data":
-                body = self._read_json()
-                mode = body.get("mode")
-                if set(body.keys()) - {"mode"} or mode not in ("validate", "run"):
-                    self._json(400, {"ok": False, "error": "mode must be validate or run"})
-                    return
+            if path == "/refresh-daily":
                 if not market_lock.acquire(blocking=False):
-                    self._json(429, {"ok": False, "error": "market refresh already running"})
+                    self._json(429, {"ok": False, "error": "a refresh is already running"})
                     return
                 market_state["running"] = True
 
                 def work():
                     try:
-                        import refresh_market_data
-                        if mode == "validate":
-                            market_state["last"] = refresh_market_data.validate_only(".")
-                        else:
-                            market_state["last"] = refresh_market_data.run_refresh(".", refresh_market_data.DATASETS)
-                    except Exception as exc:  # noqa: BLE001 — report the failure and keep the last datasets
-                        market_state["last"] = {"ok": False, "lines": ["%s: %s" % (type(exc).__name__, exc)], "exit": 1}
+                        import refresh_daily
+                        res = refresh_daily.refresh(os.getcwd(), log=lambda *_: None)
+                        market_state["last"] = {"exit": res["exit"], "error": res.get("error", "")}
+                    except Exception as exc:  # noqa: BLE001 - report the failure and keep the last datasets
+                        market_state["last"] = {"exit": 1, "error": "%s: %s" % (type(exc).__name__, exc)}
                     finally:
                         market_state["running"] = False
                         market_lock.release()
 
                 threading.Thread(target=work, daemon=True).start()
-                self._json(202, {"ok": True, "started": mode})
+                self._json(202, {"ok": True, "started": True})
+                return
+            if path == "/save-private-watchlist":
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 100000:
+                    self._json(400, {"ok": False, "error": "watchlist body is empty or too large"})
+                    return
+                try:
+                    doc = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._json(400, {"ok": False, "error": "watchlist body is not JSON"})
+                    return
+                import watchlist_file
+                result = watchlist_file.write_validated(watchlist_file.RELATIVE, doc)
+                self._json(200 if result["ok"] else 409, result)
                 return
             if path == "/import-private-holdings":
                 length = int(self.headers.get("Content-Length") or 0)
@@ -432,8 +443,15 @@ def serve(port: int) -> None:
                 return
             self.send_error(404, "unknown refresh")
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"Kutun Terminal at http://127.0.0.1:{port}/  POST /refresh-news  POST /refresh-quote  POST /refresh-market-data", flush=True)
+    class Server(ThreadingHTTPServer):
+        # On Windows address reuse lets a second copy share the port, and either copy may answer.
+        allow_reuse_address = os.name != "nt"
+
+    try:
+        httpd = Server(("127.0.0.1", port), Handler)
+    except OSError as exc:
+        raise SystemExit(f"Port {port} is in use. Another Kutun Terminal window may be open: close it, or pass another port. ({exc})")
+    print(f"Kutun Terminal at http://127.0.0.1:{port}/  (Ctrl+C stops it)", flush=True)
     httpd.serve_forever()
 
 

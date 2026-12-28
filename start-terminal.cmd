@@ -72,6 +72,6 @@ echo  Press Ctrl+C to stop the server when you are done.
 echo  ─────────────────────────────────────────────────
 echo.
 
-py -m http.server 8000 --bind 127.0.0.1
+py material_feed.py --serve 8000
 
 endlocal

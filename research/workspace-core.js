@@ -170,7 +170,7 @@
             { kind: 'sourced', text: 'Hedges cap near-term upside: Q4 2026 72% at EUR 35.70/MWh; 2027 48% at EUR 39.50/MWh.', sourceUrl: q3, sourceDate: '2026-11-04', note: '' },
             { kind: 'assumption', text: 'LNG supply growth could pull TTF back toward the consultant deck (about EUR 31/MWh in 2029).', sourceUrl: '', sourceDate: '', note: 'Hypothesis.' }
         ];
-        t.marketExpectations = 'No verified current share price is stored. Enter a sourced observation in Valuation & Credit.';
+        t.marketExpectations = 'No verified current share price is stored. Enter a sourced observation in Valuation.';
         t.supportConditions = '2027 production inside guidance while TTF stays above the model path.';
         t.invalidateConditions = '2027 production below 26,000 boe/d, or TTF back under EUR 35/MWh with the hedge book rolled off.';
         t.nextReviewDate = '';

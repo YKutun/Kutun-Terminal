@@ -5,9 +5,8 @@ https://github.com/YKutun/Kutun-Terminal
 A local financial intelligence dashboard displaying static market snapshots for macro and equity research.
 Data is collected by Python scripts and served as a local web application — nothing is streamed from an exchange in real time.
 
-> **Current stage: 2D3 complete**, plus local Git and cleanup (see PROJECT_CONTEXT.md).
-> **Production sector history** is the reviewed provider `Close` series (ends 2026-10-01, provider-reported; XLRE/XLC begin at their listing dates). Sector returns are **price returns that exclude distributions**, not total returns. The pre-promotion file is in the recovery ZIP, not in an `archive/` folder.
-> See the "CURRENT STATE" section of [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the roadmap and known limitations; the Stage 1A material in that file is historical.
+> Current state, limits and measurements: [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) and [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md).
+> Valuation edits are stored by the browser per address, so ports 8000 and 8765 keep separate copies. Use one consistently.
 
 ---
 
@@ -27,10 +26,10 @@ If you see a blank page, wait a second and press **F5** to reload.
 Open a terminal, navigate to this folder, and run:
 
 ```
-py -m http.server 8000 --bind 127.0.0.1
+py material_feed.py --serve 8765
 ```
 
-Then open `http://127.0.0.1:8000` in your browser.
+Then open `http://127.0.0.1:8765` in your browser.
 
 ---
 
@@ -44,23 +43,11 @@ It does **NOT** fetch new market data, and neither does starting the server — 
 
 ## Updating Market Data
 
-The dashboard reads from static snapshot files. To refresh them, open a terminal in this folder and run the relevant collector:
+```powershell
+py refresh_daily.py
+```
 
-| What to update | Command |
-|---|---|
-| Commodity prices | `py commodity_tracker.py` (failure-safe; writes `commodities_data_meta.json`) |
-| Sector ETF history | `py sector_tracker.py --output-dir <existing staging folder>` — sector-only, stages a candidate; makes real provider requests, so run it only as part of an approved, reviewed plan |
-| Equity prices + fundamentals | `py equity_engine.py` |
-
-**Do not use `py macro_engine.py` to refresh sectors (or as a routine refresh).** Besides sector history it always rewrites the curated event archive (`macro_events.json`) and the news feed, back-fills missing sector prices, and reports completion even when requests fail. It is kept only as a historical script until it is separately reviewed.
-
-`sector_tracker.py` never writes anywhere but the folder you name, refuses a missing folder and refuses the application folder (the one containing `index.html`), never fills missing prices, and keeps previous data when a refresh fails. Copying its output over `sector_historical.json` is a separate, reviewed step, not part of the command.
-
-**Wait for the script to finish before refreshing the browser.** Do not run collectors while reviewing the dashboard.
-
-`finance_tracker.py` downloads adjusted-close prices and AAPL fundamentals to CSV files; it does not update the dashboard JSON files.
-
----
+This refreshes news, commodities, FX, benchmarks, sector ETFs, equities, the TNZ close and company announcements, then lists what did and did not update. Reload the browser afterwards. Saved history is kept when a provider fails. Do not use `macro_engine.py` for routine refreshes; it rewrites the event archive.
 
 ## Troubleshooting
 
@@ -127,11 +114,6 @@ The Main Intelligence Hub provides a unified view of macro news, sector price re
 
 When a user selects a macro event (e.g., the 2011 US Credit Downgrade), the terminal snaps all cross-asset charts to that timeframe and shows retrospective price returns for sectors and commodities at T+1D, T+1W, and T+1M. These figures are retrospective observations, not validated predictive backtests.
 <img width="1918" height="1024" alt="image" src="https://github.com/user-attachments/assets/175dcf20-05d4-47cd-8bc9-ea5b0648a772" />
-
-### Integrated Equity Terminal (US & TSX)
-
-A custom Equity Terminal backed by a Python data pipeline, covering US (S&P 100) and Canadian (TSX) tickers.
-<img width="1919" height="1025" alt="image" src="https://github.com/user-attachments/assets/8bbd23ff-1360-4f54-b0f2-aa193e0f6636" />
 
 ### FX & Commodities Cross-Correlator
 

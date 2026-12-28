@@ -1,4 +1,97 @@
-# Development handoff — 23 Dec 2026
+# Development handoff, 27 Dec 2026
+
+Simplification, reliability and usability phase. The Portfolio Management Phase is suspended; no portfolio analytics were added. The previous handoff (23 Dec, coverage and Nutrien screening) is kept below.
+
+## 1. Git
+
+- Branch `main`. Phase commits: `64977b9` (collectors), `7c83235` (market data), then the commit that contains this file (pages, news, valuation, portfolio, tests, docs).
+- At the user's request these are pushed to `origin/simplification-phase`. `origin/main` is still `c3a8a5d`; it has diverged from local `main` and has not been merged.
+- Five market files had uncommitted edits from 19:52 to 19:59. They already matched HEAD, with a 20:28:57 timestamp, before this phase began. The cause is unknown. The refresh has since rewritten those datasets.
+- Pre-phase copies of the changed files: `_backup_simplification_20261227_203141`, in the outer project folder.
+
+## 2. Structure
+
+| Area | Files |
+|---|---|
+| Tabs, lazy loading, event state | `app.js` (`PAGE_ASSETS`, `loadPage`, `switchTab`), `index.html` |
+| News list (Overview and Macro) | `news.js` |
+| Event study | `events.js`; timing in `app.js` `eventReferenceDate` |
+| World map, impact map, timeline | `world/`, shown as Macro & Geopolitics sub-views |
+| Valuation maths for ranges, weights, axis | `model/valuation-core.js` |
+| Valuation screens | `model/valuation-ui.js` (five sections; old section ids redirect) |
+| Portfolio | `holdings.js`; watchlist via `watchlist_file.py` |
+| Daily refresh | `refresh_daily.py`, `news_collector.py`, `market_calendar.py`, `series_guard.py` |
+
+Removed: the Equity Terminal chart page, the Digital Assets tab, `refresh_market_data.py` and its test. Equity history stays in `equity_data.json`. Company notes (formerly Research / Theses) open from Portfolio.
+
+## 3. Daily refresh
+
+`py refresh_daily.py` (`--only news,fx,...` for a subset). Exit 0 when everything refreshed, 1 when something did not. A lock stops a second run. Files are replaced atomically and only after the candidate passes validation.
+
+Root causes repaired:
+
+- News: nothing refreshed `live_news.json` except `macro_engine.py`, and its Yahoo feed returned 404. `news_collector.py` now reads 23 feeds, drops items older than seven days and records each source's status. `macro_events.json` is never written.
+- Commodities: a candidate missing one stored date was rejected whole. Saved dates are now merged and kept.
+- Sectors: staged but never promoted. They are now promoted after integrity, date and coverage checks.
+- Equities: a one-year download replaced longer history. It is now merged.
+- TNZ 22 Dec close: the build recreated its session list. Sessions are now merged. 22 Dec 48.54, 23 Dec 48.41, 24 Dec 47.99.
+- FX: no collector existed. Nine pairs and five benchmarks now have one.
+
+Last full run, 27 Dec 21:16 local, 15.1 s, exit 1: news 110 stories, commodities 12/14, FX 9/9, benchmarks 5/5, sectors 11/11, equities 62/62, TNZ 1/1, 19 announcements. Cocoa is kept through 2026-12-15 (provider history does not overlap the saved history). Lumber is kept through 2023-04-10 (no provider data).
+
+News importance is a rule-based score from headline terms, official source, portfolio terms and the number of other publishers, defined in `news_collector.py`. It is not a judgment of truth or a market forecast.
+
+## 4. Event windows
+
+The reference session is `first_market_session` when the archive has one, otherwise the event date. The baseline is the last close strictly before it, at most 7 days old. Returns are after 1, 5, 21 and 63 sessions. The old code ignored `first_market_session`, so after-close, weekend and holiday events could start early. The 1-month column was also 22 sessions and is now 21. Windows that have not elapsed show as pending.
+
+## 5. Valuation
+
+Model economics and `kutun.valuation.v1` are unchanged. Per share, CAD:
+
+| | Bear | Base | Bull |
+|---|---|---|---|
+| DCF | 0.00 | 0.00 | 31.57 |
+| DCF before the zero floor | -19.01 | -0.01 | 31.57 |
+| Reserve NAV | 17.62 | 17.62 | 22.16 |
+
+- NAV range 10.35 to 26.61 is the evaluator's after-tax value at 15% and 5%.
+- Comparables 32.28 is one peer (Vermilion, 4.32x), drawn as a point.
+- Weights are blank until entered and must total 100% for a blend.
+- Base DCF rises with the discount rate, because the largest late cash flow is abandonment cost.
+- The Netherlands opening tax base is undisclosed and set to zero. 12% is a judgment, not a measured WACC.
+
+## 6. Verification
+
+- Python and JavaScript suites pass (run each file in `tests/`; `test_stage1b_suite.py` is a script). Its equity count was a stale 61; the file already held 62.
+- Headless Edge at 1440x900, 100% zoom, with real clicks and `tools/browser-check.mjs`: five tabs, news filters and sorting, weekend-event sync across Overview, FX and Events, football field after a Bull edit, blend at 90% and 100%, edit/scenario/weights after a reload, reset to original values, all five sections with folds open, annual/quarterly, holding and notes links, watchlist add and reload. Form fields were set by script and then submitted. Edits ran against a temporary copy, not the real files.
+- Expired-news removal, failed-provider preservation and lock behaviour are covered by `tests/test_refresh_daily.py`; the lock was also seen live. The in-page Refresh all data button completed a real run.
+- Private files `coverage`, `holdings`, `reviews` and `thesis` have unchanged SHA-256 values. `macro_events.json` is unchanged.
+- Not checked: a visible desktop browser, narrow screens, the launcher `start-terminal.cmd` (now serves with `material_feed.py` on port 8000), and the user's own saved browser scenarios.
+
+Startup, 1440x900 headless Edge, single run each:
+
+| | Before | After |
+|---|---|---|
+| Primary tabs | 9 | 5 |
+| Requests | 65 | 13 |
+| Local data decoded | 7.42 MB | 5.68 MB |
+| Total decoded | 9.31 MB | 5.89 MB |
+| DOMContentLoaded / load | 247 / 541 ms | 160 / 423 ms |
+| JS heap | 28 MB | 21 MB |
+
+## 7. Open
+
+- Cocoa and Lumber need a different source or contract mapping.
+- Base DCF is close to zero equity; the tax base, gas path and abandonment timing decide it.
+- Only one eligible comparable.
+- Most of the remaining startup size is the commodity and sector history used by Overview.
+- Timeline is empty until events are added.
+- Recommended next milestone: settle the Tenaz tax base and abandonment inputs, and add eligible peers, before resuming portfolio analytics.
+
+---
+
+# Previous handoff: 23 Dec 2026
 
 Coverage-intake and portfolio-fit screening. Portfolio remains the compact holdings dashboard. Research now has a Coverage view and a Compare with portfolio view. This pass did not add a Nutrien holding, a trade, a DCF, or another full valuation engine. This is a screening pack, not a completed Nutrien initiation.
 

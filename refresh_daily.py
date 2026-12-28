@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -294,14 +295,44 @@ def run_tenaz(ctx):
     return result("success", last.get("date", ""), 1, 1, detail=[line])
 
 
+def company_releases(root, items):
+    """Filings and press releases whose headline names a held or watched company."""
+    out = []
+    for name, key in (("holdings.json", "holdings"), ("watchlist.json", "watchlist")):
+        try:
+            with open(os.path.join(root, "data", "private", name), encoding="utf-8") as fh:
+                rows = json.load(fh).get(key) or []
+        except (OSError, ValueError, AttributeError):
+            continue
+        for row in rows:
+            company = re.sub(r"\b(corp(oration)?|inc(orporated)?|ltd|limited|company|co|plc)\b\.?|[,.]", "", row.get("company") or "", flags=re.I).strip()
+            symbol = yahoo_symbol(row.get("ticker"), row.get("exchange"))
+            if len(company) < 4 or not symbol:
+                continue
+            rx = re.compile(r"\b%s\b" % re.escape(company), re.I)
+            for item in items:
+                if rx.search(item.get("headline") or "") and re.match(r"https?://", item.get("url") or ""):
+                    when = material_time(item.get("time"))
+                    if when:
+                        out.append({"symbol": symbol, "headline": item["headline"], "publisher": item["publisher"], "published_at": when, "link": item["url"]})
+    return out
+
+
+def material_time(text):
+    import news_collector
+    when = news_collector.parse_time(text)[0]
+    return news_collector.iso(when) if when else ""
+
+
 def run_company(ctx):
     import material_feed
     import news_collector
     held, watched = position_symbols(ctx["root"])
-    doc = news_collector.refresh_company(ctx["root"], held + watched, ctx["now"])
+    filings = material_feed.refresh(ctx["now"])
+    extra = company_releases(ctx["root"], filings["items"])
+    doc = news_collector.refresh_company(ctx["root"], held + watched, ctx["now"], extra=extra)
     detail = ["%s failed: %s" % (p["symbol"], p["error"]) for p in doc["providers"] if p["status"] == "failed"]
     bad = len(detail)
-    filings = material_feed.refresh(ctx["now"])
     for p in filings["providers"]:
         if p["error"]:
             detail.append("%s failed: %s" % (p["name"], p["error"]))

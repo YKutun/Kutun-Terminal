@@ -6,9 +6,30 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
 
-    var HOLIDAYS = { '2026-12-25': true, '2026-12-28': true, '2027-01-01': true };
-    var EARLY = { '2026-12-24': '13:00' };
-    var CALENDAR = 'Weekends are closed. Encoded TSX closures: 2026-12-24 at 13:00, 2026-12-25, 2026-12-28, 2027-01-01. Other holidays are not in this list.';
+    var CALENDAR = 'Weekends and TSX holidays are closed; 24 December closes at 13:00. Unscheduled closures are not known.';
+
+    // TSX rules, kept in step with market_calendar.py (tests/test_calendar_parity.js compares the two).
+    function utc(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
+    function iso(d) { return d.toISOString().slice(0, 10); }
+    function plus(d, n) { return new Date(d.getTime() + n * 86400000); }
+    function monday(y, m, n) { var first = utc(y, m, 1); return plus(first, (8 - first.getUTCDay()) % 7 + 7 * (n - 1)); }
+    function easter(y) {
+        var f = Math.floor, a = y % 19, b = f(y / 100), c = y % 100, h = (19 * a + b - f(b / 4) - f((8 * b + 13) / 25) + 15) % 30;
+        var m = (32 + 2 * (b % 4) + 2 * f(c / 4) - h - c % 4) % 7, n = f((a + 11 * h + 22 * m) / 451), x = h + m - 7 * n + 114;
+        return utc(y, f(x / 31), x % 31 + 1);
+    }
+    var years = {};
+    function holidays(y) {
+        if (years[y]) return years[y];
+        var out = {}, may = utc(y, 5, 24);
+        [plus(easter(y), -2), monday(y, 2, 3), plus(may, -((may.getUTCDay() + 6) % 7)), monday(y, 8, 1), monday(y, 9, 1), monday(y, 10, 2)].forEach(function (d) { out[iso(d)] = true; });
+        [[1, 1], [7, 1], [12, 25], [12, 26]].forEach(function (md) {
+            var d = utc(y, md[0], md[1]);
+            while (d.getUTCDay() % 6 === 0 || out[iso(d)]) d = plus(d, 1);
+            out[iso(d)] = true;
+        });
+        return (years[y] = out);
+    }
 
     function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
@@ -34,11 +55,11 @@
         return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
     }
 
-    function closeAt(dateStr) { return EARLY[dateStr] || '16:00'; }
+    function closeAt(dateStr) { return dateStr.slice(5) === '12-24' ? '13:00' : '16:00'; }
 
     function sessionDay(dateStr) {
         var day = weekday(dateStr);
-        return day !== 0 && day !== 6 && !HOLIDAYS[dateStr];
+        return day !== 0 && day !== 6 && !holidays(+dateStr.slice(0, 4))[dateStr];
     }
 
     function retrievedBeforeClose(retrievedAt, dateStr) {
@@ -168,5 +189,5 @@
         };
     }
 
-    return { select: select, torontoParts: torontoParts, barEligible: barEligible, CALENDAR: CALENDAR };
+    return { select: select, torontoParts: torontoParts, barEligible: barEligible, holidays: function (y) { return Object.keys(holidays(y)).sort(); }, CALENDAR: CALENDAR };
 });

@@ -8,7 +8,7 @@
   "exchangeCode": "TOR",
   "timezone": "America/Toronto",
   "sessionCloseLocal": "16:00",
-  "retrievedAt": "2026-12-28T01:43:24Z",
+  "retrievedAt": "2026-12-28T02:24:03Z",
   "pricePrecision": "daily bar, date only, not a timestamped print",
   "calendarNote": "Weekends and TSX holidays are closed; 24 December closes at 13:00. Unscheduled closures are not known.",
   "corroborated": {
@@ -416,7 +416,7 @@
   "sharesVendor": 33062000,
   "refresh": {
     "ok": true,
-    "at": "2026-12-28T01:43:24Z"
+    "at": "2026-12-28T02:24:03Z"
   },
   "adjustedHistory": [
     {

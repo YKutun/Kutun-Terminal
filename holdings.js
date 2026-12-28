@@ -1,4 +1,4 @@
-// Personal holdings. Browser storage only. Not a broker feed and not a committed position.
+// Portfolio page. data/private/holdings.json is the position record; data/private/watchlist.json is the watchlist. Not a broker feed.
 (function (root, factory) {
     var api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -417,46 +417,63 @@
         return 'dated observation, not a live quote';
     }
 
+    // ── prices ──
+    // Same rule as refresh_daily.yahoo_symbol, so a saved close can be found for any held or watched name.
+    function providerSymbol(ticker, exchange) {
+        var t = String(ticker || '').trim().toUpperCase();
+        if (!t || t.charAt(0) === '^' || t.indexOf('.') >= 0 || t.indexOf('=') >= 0) return t;
+        return t + ({ TSX: '.TO', TSXV: '.V', 'TSX-V': '.V', NEO: '.NE', CSE: '.CN', LSE: '.L' }[String(exchange || '').trim().toUpperCase()] || '');
+    }
+    // Currency comes from the listing. London quotes may be in pence, so they are not priced here.
+    function savedClose(equities, ticker, exchange) {
+        var symbol = providerSymbol(ticker, exchange), row = equities && equities[symbol];
+        var history = row && row.historical_prices;
+        if (!history || /\.L$/.test(symbol)) return null;
+        var days = Object.keys(history).sort(), last = days[days.length - 1], prior = days[days.length - 2];
+        if (!isNum(history[last])) return null;
+        return { value: history[last], date: last, change: isNum(history[prior]) && history[prior] > 0 ? history[last] / history[prior] - 1 : null,
+            currency: /\.(TO|V|NE|CN)$/.test(symbol) ? 'CAD' : 'USD', source: 'Yahoo Finance daily close, ' + symbol, status: 'completed session, not a live quote' };
+    }
+
+    // One colour per owner, whatever the sort order or the number of owners shown.
+    var OWNER_COLORS = ['#6d8fbf', '#c4a15a', '#5fa88f', '#b5789a', '#8f86c9', '#c07f5e', '#7f8b99', '#9aa84f'];
+    function ownerColors(ids) {
+        var out = {}, used = {};
+        ids.slice().sort().forEach(function (id) {
+            var h = 0;
+            for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+            if (id === 'Me' || id === 'me') h = 0;
+            for (var n = 0; n < OWNER_COLORS.length && used[h % OWNER_COLORS.length]; n++) h++;
+            used[h % OWNER_COLORS.length] = true;
+            out[id] = OWNER_COLORS[h % OWNER_COLORS.length];
+        });
+        return out;
+    }
+
+    // ── watchlist ──
+    var WATCH_URL = 'data/private/watchlist.json';
+    var WATCH_SCHEMA = 'kutun_watchlist_v1';
+    var WATCH_MOVED = 'kutun.watchlist.moved';
+    function mergeWatch(rows, extra) {
+        var out = rows.slice(), seen = {};
+        rows.forEach(function (r) { seen[r.ticker] = true; });
+        (extra || []).forEach(function (w) {
+            var t = String(w && w.ticker || '').trim().toUpperCase();
+            if (!/^[A-Z0-9][A-Z0-9.\-=^]{0,14}$/.test(t) || seen[t]) return;
+            seen[t] = true;
+            out.push({ ticker: t, exchange: String(w.exchange || w.listing || ''), company: String(w.company || w.name || t).slice(0, 120) });
+        });
+        return out;
+    }
+
     function mount(doc) {
         var host = doc.getElementById('portfolio-root');
-        if (!host) return;
+        if (!host) return null;
         var storage = root.localStorage;
-        var status = '';
-        var ownerFilter = 'all';
-        var openKey = '';
-        var watchOpen = false;
-        var refreshBusy = false;
-        var refreshDetail = '';
-        var refreshKind = '';
+        var ownerFilter = 'all', watchOpen = false, status = '';
         var privateFile = { missing: true, doc: null, errors: [] };
-
-        function loadPrivate() {
-            return fetch(PRIVATE_URL, { cache: 'no-store' }).then(function (res) {
-                if (res.status === 404) return { missing: true, doc: null, errors: [] };
-                if (!res.ok) return { missing: false, doc: null, errors: ['private holdings file could not be read (' + res.status + ')'] };
-                return res.json().then(function (doc) {
-                    var v = validatePrivate(doc);
-                    return { missing: false, doc: doc, errors: v.errors, rows: v.rows };
-                });
-            }).catch(function () {
-                return { missing: false, doc: null, errors: ['private holdings file could not be read'] };
-            });
-        }
-
-        function marketObservation() {
-            function filed(data) {
-                var p = data && data.market && data.market.price;
-                return p && typeof p.value === 'number' ? p : null;
-            }
-            return Promise.all([
-                fetch('model/tnz-market.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; }),
-                fetch('model/tenaz-data.json', { cache: 'no-store' }).then(function (res) { return res.ok ? res.json() : null; }).catch(function () { return null; })
-            ]).then(function (pair) {
-                var chosen = root.KutunQuote ? root.KutunQuote.select(pair[0], filed(pair[1]), null, new Date().toISOString()) : null;
-                if (!chosen || !chosen.ok) return {};
-                return { 'tsx:TNZ': { value: chosen.value, date: chosen.date, source: chosen.source, currency: chosen.currency, live: false, status: chosen.status, timezone: chosen.timezone, retrievedAt: chosen.retrievedAt, basis: chosen.basis, rejectedIncomplete: chosen.rejectedIncomplete, refreshFailed: chosen.refreshFailed, calendarNote: chosen.calendarNote, yahooGap: chosen.yahooGap } };
-            });
-        }
+        var watchFile = { rows: [], error: '' };
+        var markets = {}, equities = {};
 
         function el(tag, cls, text) {
             var n = doc.createElement(tag);
@@ -464,360 +481,260 @@
             if (text != null) n.textContent = text;
             return n;
         }
+        function button(label, fn, cls) {
+            var b = el('button', cls || 'thesis-btn', label);
+            b.type = 'button';
+            b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); });
+            return b;
+        }
+        function read(url) {
+            return fetch(url, { cache: 'no-store' }).then(function (res) {
+                if (res.status === 404) return { missing: true };
+                if (!res.ok) return { error: 'HTTP ' + res.status };
+                return res.json().then(function (d) { return { doc: d }; });
+            }).catch(function () { return { error: 'could not be read' }; });
+        }
+        function post(url, body) {
+            return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (b) { return res.ok && b.ok ? { ok: true } : { ok: false, error: b.error || (b.errors || [])[0] || 'The server did not save the file (HTTP ' + res.status + ').' }; });
+            }).catch(function () { return { ok: false, error: 'The local server did not answer. Nothing was saved.' }; });
+        }
 
-        function moneyShort(n, ccy) {
-            if (!isNum(n)) return '—';
-            return (ccy ? ccy + ' ' : '') + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        function load() {
+            return Promise.all([read(PRIVATE_URL), read(WATCH_URL), read('model/tnz-market.json'), read('model/tenaz-data.json')]).then(function (f) {
+                var check = f[0].doc ? validatePrivate(f[0].doc) : null;
+                privateFile = { missing: !!f[0].missing, doc: f[0].doc || null, errors: check ? check.errors : f[0].error ? ['The private holdings file ' + f[0].error + '.'] : [], rows: check ? check.rows : [] };
+                var list = f[1].doc && f[1].doc.schema === WATCH_SCHEMA && Array.isArray(f[1].doc.watchlist) ? f[1].doc.watchlist : null;
+                watchFile = { rows: list || [], error: f[1].missing || list ? '' : 'The watchlist file could not be read, so it cannot be edited here.' };
+                var filed = f[3].doc && f[3].doc.market && f[3].doc.market.price;
+                var tnz = root.KutunQuote ? root.KutunQuote.select(f[2].doc || null, filed && isNum(filed.value) ? filed : null, null, new Date().toISOString()) : null;
+                markets = tnz && tnz.ok ? { 'tsx:TNZ': tnz } : {};
+                return moveBrowserWatchlist();
+            }).then(function () {
+                var others = privateFile.rows.some(function (r) { return !(r.ticker === 'TNZ' && r.exchange === 'TSX'); });
+                if (!others && !watchFile.rows.length) return null;
+                return read('equity_data.json').then(function (e) { equities = e.doc || {}; });
+            }).then(paint);
         }
-        function pctShort(x) {
-            if (!isNum(x)) return '—';
-            return (x * 100).toFixed(2) + '%';
-        }
-        function openResearch(row) {
-            try { root.sessionStorage.setItem('kutun.theses.openId', row.thesisId); } catch (e) { /* hint */ }
-            if (root.KutunThesis && root.KutunThesis.openSaved) root.KutunThesis.openSaved(row.thesisId);
-            if (typeof root.switchTab === 'function') root.switchTab('research');
-        }
-        function openReview() {
-            if (typeof root.switchTab === 'function') root.switchTab('research');
-            if (root.KutunThesis && root.KutunThesis.openSaved) root.KutunThesis.openSaved('personal-tenaz-2026-12-16', 'review');
-            else if (root.KutunReviewUI && root.KutunReviewUI.show) root.KutunReviewUI.show();
-        }
-
-        function paint(markets) {
-            var browserBook = readBook(storage);
-            var checked = privateFile.doc ? validatePrivate(privateFile.doc) : { ok: !privateFile.errors.length, errors: privateFile.errors || [], rows: [] };
-            var lotsAll = fileToLots(checked.rows || []);
-            var book = { owners: [], lots: lotsAll, watchlist: browserBook.ok ? browserBook.book.watchlist : [] };
-            var seenOwners = {};
-            lotsAll.forEach(function (lot) {
-                if (!seenOwners[lot.ownerId]) { seenOwners[lot.ownerId] = true; book.owners.push({ id: lot.ownerId, name: ownerDisplayName(lot.ownerId) }); }
+        // The list used to live in this browser only. It is copied into the private file once; the browser copy stays.
+        function moveBrowserWatchlist() {
+            var old = readBook(storage);
+            if (watchFile.error || !old.ok || !old.book.watchlist.length || storage.getItem(WATCH_MOVED)) return null;
+            var rows = mergeWatch(watchFile.rows, old.book.watchlist);
+            return post('/save-private-watchlist', { schema: WATCH_SCHEMA, watchlist: rows }).then(function (r) {
+                if (!r.ok) { status = 'The browser watchlist was not copied: ' + r.error; return; }
+                watchFile.rows = rows;
+                try { storage.setItem(WATCH_MOVED, '1'); } catch (e) { /* copied again next time, without duplicates */ }
             });
-            while (host.firstChild) host.removeChild(host.firstChild);
+        }
+        function saveWatch(rows) {
+            post('/save-private-watchlist', { schema: WATCH_SCHEMA, watchlist: rows }).then(function (r) {
+                status = r.ok ? '' : r.error;
+                if (r.ok) watchOpen = false;
+                return load();
+            });
+        }
 
-            var lots = book.lots.filter(function (lot) { return ownerFilter === 'all' || lot.ownerId === ownerFilter; });
-            var rows = aggregate(lots, function (lot) { return markets[lot.instrumentId] || null; });
-            var sample = null;
-            rows.forEach(function (row) { if (!sample && markets[row.instrumentId]) sample = markets[row.instrumentId]; });
+        function openNotes(row) {
+            if (typeof root.switchTab !== 'function') return;
+            Promise.resolve(root.switchTab('research')).then(function () {
+                if (root.KutunThesis && root.KutunThesis.openFor) root.KutunThesis.openFor(row.thesisId, row.ticker);
+            });
+        }
+        function openHolding(row) {
+            if (row.valuationModel && typeof root.switchTab === 'function') root.switchTab('valuation');
+            else openNotes(row);
+        }
+        function marketOf(lot) {
+            var m = markets[lot.instrumentId] || savedClose(equities, lot.ticker, lot.listing);
+            return m && (!m.currency || m.currency === lot.currency) ? m : null;
+        }
+
+        function paint() {
+            var lotsAll = fileToLots(privateFile.rows || []), owners = [];
+            lotsAll.forEach(function (lot) { if (owners.indexOf(lot.ownerId) < 0) owners.push(lot.ownerId); });
+            var colors = ownerColors(owners);
+            var rows = aggregate(lotsAll.filter(function (lot) { return ownerFilter === 'all' || lot.ownerId === ownerFilter; }), marketOf);
+            while (host.firstChild) host.removeChild(host.firstChild);
 
             var head = el('header', 'pf-head');
             head.appendChild(el('h1', 'pf-title', 'Portfolio'));
-            var refreshBtn = el('button', 'thesis-btn', refreshBusy ? 'Refreshing' : 'Refresh');
-            refreshBtn.type = 'button';
-            refreshBtn.disabled = refreshBusy;
-            refreshBtn.addEventListener('click', function () {
-                if (refreshBusy) return;
-                refreshBusy = true;
-                status = 'Refreshing.';
-                refreshKind = 'refreshing';
-                refreshDetail = '';
-                paint(markets);
-                fetch('/refresh-tenaz-observation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
-                    .then(function (res) { return res.json().then(function (body) { return { ok: res.ok && body && body.ok, error: (body && body.error) || '' }; }); })
-                    .then(function (result) {
-                        return marketObservation().then(function (nextMarkets) {
-                            var quote = nextMarkets['tsx:TNZ'] || null;
-                            var outcome = refreshOutcome(result, quote);
-                            status = outcome.text;
-                            refreshKind = outcome.kind;
-                            refreshDetail = outcome.detail || '';
-                            refreshBusy = false;
-                            reload();
-                        });
-                    })
-                    .catch(function () {
-                        marketObservation().then(function (nextMarkets) {
-                            var quote = nextMarkets['tsx:TNZ'] || null;
-                            var outcome = refreshOutcome({ ok: false, error: 'The observation refresh request failed.' }, quote);
-                            status = outcome.text;
-                            refreshKind = outcome.kind;
-                            refreshDetail = outcome.detail || '';
-                            refreshBusy = false;
-                            reload();
-                        }).catch(function () {
-                            refreshBusy = false;
-                            refreshKind = 'failed';
-                            status = 'Failed. No eligible holding price is available.';
-                            refreshDetail = 'The observation refresh request failed.';
-                            reload();
-                        });
-                    });
-            });
-            head.appendChild(refreshBtn);
-            var more = doc.createElement('details');
-            more.className = 'k-menu k-menu-right pf-more';
-            more.appendChild(el('summary', 'thesis-btn', 'More'));
-            var menu = el('div', 'k-menu-body');
-            function menuButton(label, fn) {
-                var b = el('button', 'thesis-btn', label);
-                b.type = 'button';
-                b.addEventListener('click', fn);
-                menu.appendChild(b);
-                return b;
-            }
-            menuButton('Reload private holdings', function () { reload(); });
-            var fileEmpty = !lotsAll.length;
-            var legacy = browserBook.ok ? browserBook.book : emptyBook();
-            if (fileEmpty && legacy.lots && legacy.lots.length) {
-                menuButton('Import browser holdings', function () {
-                    var proposal = mergeImport(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, legacy);
-                    if (!proposal.ok) { status = proposal.error; paint(markets); return; }
-                    fetch('/import-private-holdings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(proposal.doc) }).then(function (res) {
-                        return res.json().then(function (body) { return { code: res.status, body: body }; });
-                    }).then(function (res) {
-                        status = res.body && res.body.ok ? 'Imported holdings into the private file.' : ((res.body && res.body.error) || 'Import did not write the file.');
-                        reload();
-                    }).catch(function () { status = 'Import failed. The private file was not changed.'; paint(markets); });
-                });
-            }
-            var exp = menuButton('Download holdings backup', function (event) {
-                if (event && event.isTrusted === false) return;
-            });
-            exp.setAttribute('data-explicit-download', 'holdings');
-            exp.addEventListener('click', function (event) {
-                if (!event.isTrusted) return;
-                var raw = JSON.stringify(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, null, 2);
-                var blob = new Blob([raw], { type: 'application/json' });
-                var a = doc.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'holdings-private-backup.json';
-                a.click();
-                URL.revokeObjectURL(a.href);
-            });
-            menuButton('Validate market data', function () { runMarket('validate'); });
-            menuButton('Refresh market data', function () { runMarket('run'); });
-            if (book.owners.length > 1) {
-                var filter = el('label', 'pf-filter', 'Owner ');
-                var select = doc.createElement('select');
-                select.className = 'thesis-field';
-                var all = doc.createElement('option');
-                all.value = 'all';
-                all.textContent = 'All owners';
-                select.appendChild(all);
-                book.owners.forEach(function (o) {
-                    var opt = doc.createElement('option');
-                    opt.value = o.id;
-                    opt.textContent = o.name;
-                    select.appendChild(opt);
-                });
+            var dates = rows.map(function (r) { return r.marketDate; }).filter(Boolean).sort();
+            head.appendChild(el('span', 'pf-asof', dates.length ? 'Closing prices of ' + dates[0] + (dates[0] !== dates[dates.length - 1] ? ' to ' + dates[dates.length - 1] : '') : ''));
+            if (owners.length > 1) {
+                var select = el('select', 'k-select');
+                select.setAttribute('aria-label', 'Owner');
+                [['all', 'All owners']].concat(owners.map(function (id) { return [id, ownerDisplayName(id)]; })).forEach(function (o) { var opt = el('option', '', o[1]); opt.value = o[0]; select.appendChild(opt); });
                 select.value = ownerFilter;
-                select.addEventListener('change', function () { ownerFilter = select.value; paint(markets); });
-                filter.appendChild(select);
-                menu.appendChild(filter);
+                select.addEventListener('change', function () { ownerFilter = select.value; paint(); });
+                head.appendChild(select);
             }
-            menu.appendChild(el('p', 'thesis-note', 'Holdings are read from the private project file. Market value is calculated from the eligible observation. This is not a brokerage connection.'));
-            more.appendChild(menu);
-            head.appendChild(more);
             host.appendChild(head);
 
-            var refreshNote = el('p', 'pf-alert', '');
-            refreshNote.hidden = true;
-            host.appendChild(refreshNote);
-            function runMarket(mode) {
-                refreshNote.hidden = false;
-                refreshNote.textContent = 'Market-data job started.';
-                fetch('/refresh-market-data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode }) }).then(function (res) {
-                    return res.json().then(function (body) { return { code: res.status, body: body }; });
-                }).then(function (res) {
-                    refreshNote.textContent = res.body && res.body.error ? res.body.error : 'Market-data job started. The holding price is unchanged until the Tenaz observation is refreshed.';
-                }).catch(function () { refreshNote.textContent = 'Market-data request failed. The last saved datasets are still shown.'; });
-            }
+            var alerts = privateFile.errors.slice();
+            var today = new Date().toISOString().slice(0, 10);
+            if (rows.some(function (r) { return r.marketDate && quoteStatus({ value: 1, date: r.marketDate }, today) === 'stale'; })) alerts.push('A price is more than 7 days old. Run py refresh_daily.py.');
+            if (rows.some(function (r) { return r.marketPrice == null; })) alerts.push('A holding has no eligible price and is left out of market value.');
+            if (status) alerts.push(status);
+            if (watchFile.error) alerts.push(watchFile.error);
+            alerts.forEach(function (a) { host.appendChild(el('p', 'pf-alert', a)); });
 
-            var alerts = [];
-            (checked.errors || []).forEach(function (err) { alerts.push(err); });
-            if (privateFile.missing) alerts.push('No private holdings file was found.');
-            if (sample && sample.refreshFailed) alerts.push('Price refresh failed. The last saved observation is still shown.');
-            if (sample && quoteStatus(sample, new Date().toISOString().slice(0, 10)) === 'stale') alerts.push('The holding price is stale.');
-            if (refreshKind === 'partial' || refreshKind === 'failed') alerts.unshift(status);
-            else if (alerts.length && status) alerts.unshift(status);
-            if (status && (refreshKind === 'refreshing' || refreshKind === 'updated') && !alerts.length) {
-                host.appendChild(el('p', 'pf-status', status));
-            } else if (alerts.length || status) {
-                var alertBox = el('div', 'pf-alert');
-                alertBox.appendChild(el('p', '', alerts[0] || status));
-                if (alerts.length > 1 || refreshDetail || (checked.errors || []).length) {
-                    var moreErr = doc.createElement('details');
-                    moreErr.appendChild(el('summary', '', 'Details'));
-                    alerts.forEach(function (line) { moreErr.appendChild(el('p', '', line)); });
-                    if (refreshDetail) moreErr.appendChild(el('p', '', refreshDetail));
-                    alertBox.appendChild(moreErr);
-                }
-                host.appendChild(alertBox);
-            }
-
-            var value = 0, cost = 0, pnl = 0, priced = 0, feesUnknown = false;
+            // Amounts in different currencies are listed side by side, never added.
+            var totals = {};
             rows.forEach(function (row) {
-                cost += row.cost || 0;
-                if (row.feesUnknown) feesUnknown = true;
-                if (isNum(row.marketValue)) { value += row.marketValue; pnl += row.pnl; priced += 1; }
+                var t = totals[row.currency] = totals[row.currency] || { value: 0, cost: 0, pnl: 0, pricedCost: 0, priced: 0 };
+                t.cost += row.cost || 0;
+                if (isNum(row.marketValue)) { t.value += row.marketValue; t.pnl += row.pnl; t.pricedCost += row.cost; t.priced += 1; }
             });
+            var ccys = Object.keys(totals);
             var summary = el('section', 'pf-summary');
-            [['Recorded holdings', priced ? moneyShort(value, rows[0] && rows[0].currency) : '—', ''], ['Cost before fees', rows.length ? moneyShort(cost, rows[0] && rows[0].currency) : '—', ''], ['Unrealized price P&L', priced ? (signedMoney(pnl, rows[0] && rows[0].currency) + '  ' + signedPct(cost ? pnl / cost : null)) : '—', priced ? outcomeTone(pnl) : 'flat']].forEach(function (pair) {
+            [['Market value', function (t, c) { return [t.priced ? money(t.value, c) : '—', 'flat']; }],
+                ['Cost before fees', function (t, c) { return [money(t.cost, c), 'flat']; }],
+                ['Unrealized price return', function (t, c) { return t.priced ? [signedMoney(t.pnl, c) + '  ' + signedPct(t.pricedCost ? t.pnl / t.pricedCost : null), outcomeTone(t.pnl)] : ['—', 'flat']; }]
+            ].forEach(function (s) {
                 var card = el('div', 'pf-stat');
-                card.appendChild(el('div', 'pf-stat-label', pair[0]));
-                card.appendChild(el('div', 'pf-stat-value' + (pair[2] ? ' pf-' + pair[2] : ''), pair[1]));
+                card.appendChild(el('div', 'pf-stat-label', s[0]));
+                if (!ccys.length) card.appendChild(el('div', 'pf-stat-value pf-flat', '—'));
+                ccys.forEach(function (c) { var v = s[1](totals[c], c); card.appendChild(el('div', 'pf-stat-value pf-' + v[1], v[0])); });
                 summary.appendChild(card);
             });
             host.appendChild(summary);
-            var quoteLine = sample
-                ? (sample.date + ' · ' + (sample.status || 'dated observation') + (feesUnknown ? ' · Before fees' : '') + ' · Cash is not included')
-                : 'No eligible price · Cash is not included';
-            host.appendChild(el('p', 'pf-quote', quoteLine));
-            if (sample) {
-                var priceDetails = doc.createElement('details');
-                priceDetails.className = 'pf-details';
-                priceDetails.appendChild(el('summary', '', 'Price details'));
-                priceDetails.appendChild(el('p', '', (sample.source || 'No quote source') + '. Currency ' + (sample.currency || '') + '. Basis ' + (sample.basis || 'raw close') + '. Timezone ' + (sample.timezone || '') + '. Retrieved ' + (sample.retrievedAt || 'unknown') + '.' + (sample.rejectedIncomplete ? ' Incomplete bar ' + sample.rejectedIncomplete.date + ' was not used.' : '') + (sample.yahooGap ? ' ' + sample.yahooGap : '')));
-                host.appendChild(priceDetails);
-            }
 
-            var tableWrap = el('div', 'pf-table-wrap');
-            var table = doc.createElement('table');
-            table.className = 'hold-table pf-table';
-            var headRow = doc.createElement('tr');
-            ['Company', 'Shares', 'Bought', 'Entry price', 'Current price', 'Return'].forEach(function (h) { headRow.appendChild(el('th', '', h)); });
-            table.appendChild(headRow);
-            if (!rows.length && !privateFile.missing) {
-                var empty = doc.createElement('tr');
-                var emptyCell = el('td', '', 'No holding is stored.');
-                emptyCell.colSpan = 6;
-                empty.appendChild(emptyCell);
-                table.appendChild(empty);
+            var wrap = el('div', 'pf-table-wrap'), table = el('table', 'hold-table pf-table'), hr = el('tr');
+            [['Company'], ['Owner'], ['Shares', 1], ['Entry date'], ['Entry price', 1], ['Current price', 1], ['Market value', 1], ['Return', 1], ['']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
+            table.appendChild(hr);
+            if (!rows.length) {
+                var tr0 = el('tr'), td0 = el('td', 'pf-sub', privateFile.missing ? 'No holdings file was found at data/private/holdings.json.' : 'No holding is stored.');
+                td0.colSpan = 9;
+                var legacy = readBook(storage);
+                if (legacy.ok && legacy.book.lots.length && !privateFile.errors.length) td0.appendChild(button('Import holdings saved in this browser', function () {
+                    var proposal = mergeImport(privateFile.doc || { schema: FILE_SCHEMA, holdings: [] }, legacy.book);
+                    if (!proposal.ok) { status = proposal.error; paint(); return; }
+                    post('/import-private-holdings', proposal.doc).then(function (r) { status = r.ok ? '' : r.error; load(); });
+                }));
+                tr0.appendChild(td0);
+                table.appendChild(tr0);
             }
             rows.forEach(function (row) {
-                var tr = doc.createElement('tr');
-                tr.className = 'pf-row';
+                var tr = el('tr', 'pf-row');
                 tr.tabIndex = 0;
-                tr.setAttribute('aria-expanded', openKey === row.key ? 'true' : 'false');
-                var holding = el('td', 'pf-holding');
-                holding.appendChild(el('div', 'pf-name', row.name));
-                holding.appendChild(el('div', 'pf-ticker', row.listing + ':' + row.ticker));
-                tr.appendChild(holding);
+                tr.title = row.valuationModel ? 'Open valuation' : 'Open company notes';
+                var name = el('td', 'pf-holding');
+                name.appendChild(el('div', 'pf-name', row.name));
+                name.appendChild(el('div', 'pf-ticker', row.listing + ':' + row.ticker));
+                tr.appendChild(name);
+                var owner = el('td', 'pf-owner'), dot = el('i', 'pf-dot');
+                dot.style.background = colors[row.ownerId];
+                owner.appendChild(dot);
+                owner.appendChild(doc.createTextNode(ownerDisplayName(row.ownerId)));
+                tr.appendChild(owner);
                 tr.appendChild(el('td', 'num', String(row.quantity)));
-                tr.appendChild(el('td', '', row.lots.length > 1 ? (row.lots.length + ' lots') : row.lots[0].purchaseDate));
-                tr.appendChild(el('td', 'num', moneyShort(row.entry, row.currency)));
-                tr.appendChild(el('td', 'num', row.marketPrice == null ? '—' : moneyShort(row.marketPrice, row.currency)));
+                var when = el('td', '', row.lots.length > 1 ? row.lots.length + ' lots' : row.lots[0].purchaseDate);
+                if (row.lots.length > 1) when.title = row.lots.map(function (l) { return l.purchaseDate + ': ' + l.quantity + ' at ' + money(l.executionPrice, l.currency); }).join('\n');
+                tr.appendChild(when);
+                tr.appendChild(el('td', 'num', money(row.entry, row.currency)));
+                var px = el('td', 'num', row.marketPrice == null ? '—' : money(row.marketPrice, row.currency));
+                if (row.marketPrice != null) px.title = 'Close of ' + row.marketDate + '. ' + row.marketSource;
+                tr.appendChild(px);
+                tr.appendChild(el('td', 'num', money(row.marketValue, row.currency)));
                 var ret = el('td', 'num pf-' + outcomeTone(row.pnl));
                 ret.appendChild(el('div', '', signedPct(row.priceChange)));
-                ret.appendChild(el('div', 'pf-sub', row.pnl == null ? '—' : signedMoney(row.pnl, row.currency)));
+                ret.appendChild(el('div', 'pf-ret', signedMoney(row.pnl, row.currency)));
                 tr.appendChild(ret);
-                function toggle() { openKey = openKey === row.key ? '' : row.key; paint(markets); }
-                tr.addEventListener('click', toggle);
-                tr.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); } });
+                var act = el('td', 'num');
+                act.appendChild(button('Notes', function () { openNotes(row); }));
+                tr.appendChild(act);
+                tr.addEventListener('click', function () { openHolding(row); });
+                tr.addEventListener('keydown', function (ev) { if (ev.target === tr && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openHolding(row); } });
                 table.appendChild(tr);
-                if (openKey === row.key) {
-                    var detail = doc.createElement('tr');
-                    detail.className = 'pf-drawer';
-                    var cell = doc.createElement('td');
-                    cell.colSpan = 6;
-                    var actions = el('div', 'thesis-actions');
-                    function act(label, fn) {
-                        var b = el('button', 'thesis-btn', label);
-                        b.type = 'button';
-                        b.addEventListener('click', function (ev) { ev.stopPropagation(); fn(); });
-                        actions.appendChild(b);
-                    }
-                    act('Open research', function () { openResearch(row); });
-                    act('Open valuation', function () { if (typeof root.switchTab === 'function') root.switchTab('valuation'); });
-                    act('Review position', function () { openReview(); });
-                    cell.appendChild(actions);
-                    cell.appendChild(el('p', 'pf-sub', 'Owner ' + ownerDisplayName(row.ownerId) + (row.account ? ' · ' + row.account : '') + '. Cost before fees ' + moneyShort(row.cost, row.currency) + '.'));
-                    row.lots.forEach(function (lot) {
-                        cell.appendChild(el('p', 'pf-sub', lot.purchaseDate + ' · ' + lot.quantity + ' shares at ' + moneyShort(lot.executionPrice, lot.currency) + ' · fees ' + (lot.fees == null ? 'unknown' : moneyShort(lot.fees, lot.currency))));
-                    });
-                    detail.appendChild(cell);
-                    table.appendChild(detail);
-                }
             });
-            tableWrap.appendChild(table);
-            host.appendChild(tableWrap);
+            wrap.appendChild(table);
+            host.appendChild(wrap);
 
+            var cols = el('div', 'pf-cols');
+            cols.appendChild(ownership(rows, colors, ccys));
+            cols.appendChild(watchlist());
+            host.appendChild(cols);
+        }
+
+        function ownership(rows, colors, ccys) {
+            var card = el('section', 'pf-own');
+            card.appendChild(el('h2', '', 'Ownership by market value'));
             var own = ownershipShares(rows);
-            var ownCard = el('section', 'pf-own');
-            ownCard.appendChild(el('h2', '', 'Ownership of recorded portfolio'));
-            if (!own.ok) {
-                ownCard.appendChild(el('p', 'pf-sub', own.note));
-            } else {
-                var bar = el('div', 'pf-owner-bar');
-                own.owners.forEach(function (o) {
-                    var seg = el('div', 'pf-owner-seg', o.label + ' · ' + Math.round(o.share * 100) + '%');
-                    seg.style.width = Math.max(8, o.share * 100) + '%';
-                    bar.appendChild(seg);
+            if (ccys.length > 1) { card.appendChild(el('p', 'pf-sub', 'Holdings are in several currencies, so shares are not combined.')); return card; }
+            if (!own.ok) { card.appendChild(el('p', 'pf-sub', own.note)); return card; }
+            var row = el('div', 'pf-chart-row'), donut = el('div', 'pf-donut'), canvas = el('canvas');
+            canvas.width = canvas.height = 148;
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', own.owners.map(function (o) { return o.label + ' ' + Math.round(o.share * 100) + '%'; }).join(', '));
+            donut.appendChild(canvas);
+            row.appendChild(donut);
+            var legend = el('ul', 'pf-legend');
+            own.owners.forEach(function (o) {
+                var li = el('li'), dot = el('i', 'pf-dot');
+                dot.style.background = colors[o.id];
+                li.appendChild(dot);
+                li.appendChild(doc.createTextNode(o.label));
+                li.appendChild(el('b', '', (o.share * 100).toFixed(1) + '%'));
+                li.appendChild(el('span', '', money(o.value, rows[0].currency)));
+                legend.appendChild(li);
+            });
+            row.appendChild(legend);
+            card.appendChild(row);
+            if (root.Chart) new root.Chart(canvas, {
+                type: 'doughnut',
+                data: { labels: own.owners.map(function (o) { return o.label; }), datasets: [{ data: own.owners.map(function (o) { return o.value; }), backgroundColor: own.owners.map(function (o) { return colors[o.id]; }), borderWidth: 0 }] },
+                options: { cutout: '68%', plugins: { legend: { display: false } }, animation: false, responsive: false }
+            });
+            return card;
+        }
+
+        function watchlist() {
+            var card = el('section', 'pf-watch');
+            var top = el('div', 'pf-watch-head');
+            top.appendChild(el('h2', '', 'Watchlist'));
+            if (!watchFile.error) top.appendChild(button(watchOpen ? 'Cancel' : 'Add', function () { watchOpen = !watchOpen; paint(); }));
+            card.appendChild(top);
+            if (watchOpen) {
+                var form = el('form', 'pf-watch-form');
+                var field = function (ph, label) { var i = el('input', 'thesis-field'); i.placeholder = ph; i.setAttribute('aria-label', label); form.appendChild(i); return i; };
+                var ticker = field('Ticker', 'Watchlist ticker');
+                var ex = el('select', 'k-select');
+                ex.setAttribute('aria-label', 'Watchlist exchange');
+                ['TSX', 'TSXV', 'NYSE', 'NASDAQ', 'CSE', 'LSE'].forEach(function (x) { var o = el('option', '', x); o.value = x; ex.appendChild(o); });
+                form.appendChild(ex);
+                var name = field('Company', 'Watchlist company');
+                var save = el('button', 'thesis-btn primary', 'Save');
+                save.type = 'submit';
+                form.appendChild(save);
+                form.addEventListener('submit', function (ev) {
+                    ev.preventDefault();
+                    var next = mergeWatch(watchFile.rows, [{ ticker: ticker.value, exchange: ex.value, company: name.value.trim() }]);
+                    if (next.length === watchFile.rows.length) { status = 'Enter a ticker that is valid and not already listed.'; paint(); return; }
+                    saveWatch(next);
                 });
-                ownCard.appendChild(bar);
-                var chartRow = el('div', 'pf-chart-row');
-                var donut = el('div', 'pf-donut');
-                var canvas = doc.createElement('canvas');
-                canvas.width = 148;
-                canvas.height = 148;
-                canvas.setAttribute('role', 'img');
-                canvas.setAttribute('aria-label', own.owners.map(function (o) { return o.label + ' ' + Math.round(o.share * 100) + '%'; }).join(', '));
-                donut.appendChild(canvas);
-                if (own.owners.length === 1) donut.appendChild(el('div', 'pf-donut-label', Math.round(own.owners[0].share * 100) + '%'));
-                chartRow.appendChild(donut);
-                var legend = el('ul', 'pf-legend');
-                own.owners.forEach(function (o) { legend.appendChild(el('li', '', o.label)); });
-                chartRow.appendChild(legend);
-                ownCard.appendChild(chartRow);
-                ownCard.appendChild(el('p', 'pf-sr', own.owners.map(function (o) { return o.label + ' ' + Math.round(o.share * 100) + ' percent'; }).join('. ') + '.'));
-                ownCard.appendChild(el('p', 'pf-sub', own.owners.length === 1 ? 'Share of recorded holdings value.' : 'Share of recorded holdings value by owner. This is not pooled-fund ownership.'));
-                host.appendChild(ownCard);
-                if (root.Chart) {
-                    if (root.Chart.getChart) {
-                        var priorChart = root.Chart.getChart(canvas);
-                        if (priorChart) priorChart.destroy();
-                    }
-                    new root.Chart(canvas, {
-                        type: 'doughnut',
-                        data: { labels: own.owners.map(function (o) { return o.label; }), datasets: [{ data: own.owners.map(function (o) { return o.value; }), backgroundColor: ['#6d8fbf', '#7f8b99', '#c4a15a'], borderWidth: 0 }] },
-                        options: { cutout: '68%', plugins: { legend: { display: false }, tooltip: { enabled: true } }, animation: false, responsive: false }
-                    });
-                }
+                card.appendChild(form);
             }
-            if (!own.ok) host.appendChild(ownCard);
-
-            var watch = el('section', 'pf-watch');
-            watch.appendChild(el('h2', '', 'Watchlist'));
-            if (!book.watchlist.length) watch.appendChild(el('p', 'pf-sub', 'Watchlist is empty.'));
-            book.watchlist.forEach(function (w) { watch.appendChild(el('p', '', w.ticker + ' · ' + w.name)); });
-            var add = el('button', 'thesis-btn', 'Add to watchlist');
-            add.type = 'button';
-            var form = el('div', 'pf-watch-form');
-            form.hidden = !watchOpen;
-            var ticker = doc.createElement('input');
-            ticker.className = 'thesis-field';
-            ticker.placeholder = 'Ticker';
-            ticker.setAttribute('aria-label', 'Watchlist ticker');
-            var name = doc.createElement('input');
-            name.className = 'thesis-field';
-            name.placeholder = 'Name';
-            name.setAttribute('aria-label', 'Watchlist name');
-            var saveW = el('button', 'thesis-btn', 'Save');
-            saveW.type = 'button';
-            saveW.addEventListener('click', function () {
-                var again = readBook(storage);
-                if (!again.ok) { status = again.error; paint(markets); return; }
-                var step = addWatch(again.book, { ticker: ticker.value.trim(), name: name.value.trim() });
-                var written = writeBook(storage, step.book);
-                status = written.ok ? '' : written.error;
-                watchOpen = false;
-                paint(markets);
+            if (!watchFile.rows.length) { card.appendChild(el('p', 'pf-sub', 'Watched names get a daily close and company announcements from the daily refresh.')); return card; }
+            var t = el('table', 'k-table');
+            watchFile.rows.forEach(function (w) {
+                var tr = el('tr'), m = savedClose(equities, w.ticker, w.exchange);
+                var n = el('td');
+                n.appendChild(el('div', 'pf-name', w.company || w.ticker));
+                n.appendChild(el('div', 'pf-ticker', (w.exchange ? w.exchange + ':' : '') + w.ticker));
+                tr.appendChild(n);
+                tr.appendChild(el('td', 'num', m ? money(m.value, m.currency) : 'No price yet'));
+                tr.appendChild(el('td', 'num ' + (m && m.change ? outcomeTone(m.change) : ''), m ? signedPct(m.change) : ''));
+                tr.appendChild(el('td', 'muted', m ? m.date : ''));
+                var x = el('td', 'num');
+                x.appendChild(button('Remove', function () { saveWatch(watchFile.rows.filter(function (r) { return r !== w; })); }));
+                tr.appendChild(x);
+                t.appendChild(tr);
             });
-            form.appendChild(ticker);
-            form.appendChild(name);
-            form.appendChild(saveW);
-            add.addEventListener('click', function () { watchOpen = true; paint(markets); });
-            watch.appendChild(add);
-            watch.appendChild(form);
-            host.appendChild(watch);
+            card.appendChild(t);
+            return card;
         }
 
-        function reload() {
-            Promise.all([marketObservation(), loadPrivate()]).then(function (pair) {
-                privateFile = pair[1];
-                paint(pair[0]);
-            });
-        }
         var pane = doc.getElementById('portfolio');
         if (pane) {
             pane.tabIndex = 0;
@@ -831,10 +748,8 @@
                 else if (ev.key === 'Home') { pane.scrollTop = 0; ev.preventDefault(); }
             });
         }
-        reload();
+        return load();
     }
-
-    if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', function () { mount(document); });
 
     return {
         STORE: STORE, INSTRUMENT: INSTRUMENT, POSITION_ID: POSITION_ID, OWNER_ME: OWNER_ME,
@@ -845,6 +760,7 @@
         validatePrivate: validatePrivate, fileToLots: fileToLots, legacyToPrivate: legacyToPrivate,
         mergeImport: mergeImport, publicExport: publicExport, costBeforeFees: costBeforeFees, quoteStatus: quoteStatus,
         ownerDisplayName: ownerDisplayName, ownershipShares: ownershipShares,
-        outcomeTone: outcomeTone, signedMoney: signedMoney, signedPct: signedPct, refreshOutcome: refreshOutcome
+        outcomeTone: outcomeTone, signedMoney: signedMoney, signedPct: signedPct, refreshOutcome: refreshOutcome,
+        providerSymbol: providerSymbol, savedClose: savedClose, ownerColors: ownerColors, mergeWatch: mergeWatch
     };
 });

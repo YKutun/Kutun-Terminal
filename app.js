@@ -1,12 +1,11 @@
 // ============================================================
-// app.js — Kutun Terminal | Stage 1B: Data Recovery & Event Windows
+// app.js — Kutun Terminal: start-up, charts, event windows, navigation
 // ============================================================
 //
 // Data model: all JSON files are static snapshots collected by
-// Python scripts (macro_engine.py for news/sectors/events;
-// equity_engine.py for equities; commodity_tracker.py for
-// commodities).  Nothing here is a live feed.  Browser refresh
+// `py refresh_daily.py`.  Nothing here is a live feed.  Browser refresh
 // reloads the saved files; it does NOT fetch new market data.
+// macro_events.json is curated by hand and never regenerated.
 //
 // Chart modes
 // -----------
@@ -25,16 +24,17 @@
 //   A historical macro event has been selected.
 //   The timeframe buttons control post-event trading-observation
 //   horizons rather than calendar windows.
-//   Baseline = latest finite price strictly before the date-only event
-//   date, searched past invalid records, at most 7 calendar days old
-//   (provisional — intraday timestamps are not available in the
-//   current archive; this convention is disclosed in the UI).
+//   Baseline = latest finite price strictly before the first session that
+//   could react (the archive's first_market_session, else the event date),
+//   searched past invalid records, at most 7 calendar days old. An event
+//   after the close, on a weekend or on a holiday therefore keeps that
+//   day's or the prior close as its baseline. See eventReferenceDate().
 //   activeEventHorizon holds the chosen horizon label.
 //   Clicking "Latest Snapshot" explicitly exits this mode.
 //
 // Horizon trading-observation definitions (provisional):
 //   1W  =   5 obs    3M  =  63 obs    1Y  = 252 obs
-//   1M  =  22 obs    6M  = 126 obs    5Y  = 1260 obs
+//   1M  =  21 obs    6M  = 126 obs    5Y  = 1260 obs
 //   MAX = all observations after baseline
 //   YTD (labelled "Event-year end") = baseline through Dec 31 of the event
 //   year; coverage is reported as covered / unverified / incomplete.
@@ -53,7 +53,7 @@ const STALE_DAYS = 30;
 // "MAX" and "YTD" are handled procedurally; they are not listed here.
 const EVENT_HORIZON_OBS = {
     '1W':  5,
-    '1M':  22,
+    '1M':  21,
     '3M':  63,
     '6M':  126,
     '1Y':  252,
@@ -87,6 +87,11 @@ function computePriceReturn(basePrice, endPrice) {
 
 function fmtUsd(v) {
     return v < 0 ? `-$${Math.abs(v).toFixed(2)}` : `$${v.toFixed(2)}`;
+}
+
+// Commodity quotes are in US dollars. FX rates and index levels carry no currency sign.
+function fmtLevel(name, v) {
+    return referenceData[name] ? v.toFixed(name.includes('/') && !name.includes('MWh') ? 4 : 2) : fmtUsd(v);
 }
 
 // ── Event-window integrity (D5/D6/D7) ────────────────────────
@@ -214,7 +219,9 @@ let activeMasterTimeframe = '5Y';
 let activeCustomRange = null;
 let macroEvents = [];
 let sectorData = {};
-let equityData = {};
+let referenceData = {};     // FX and benchmark history, loaded when first needed
+let referenceState = '';    // '' | 'loading' | 'loaded' | 'failed'
+let refreshStatus = null;   // cache/refresh_status.json from refresh_daily.py
 
 // ── Shared Authoritative Event Selection State ───────────────
 // Authoritative single source of truth used by both main terminal
@@ -225,6 +232,7 @@ const sharedEventState = {
     eventId: null,           // string | null: event name or identifier
     event: null,             // object | null: reference to event in macroEvents
     archiveDate: null,       // string | null: e.g. "2014-11-27"
+    referenceDate: null,     // string | null: first session that could react; the baseline is the close before it
     horizon: '1M',           // '1W' | '1M' | '3M' | '6M' | 'YTD' | '1Y' | '5Y' | 'MAX'
     baselineDate: null,      // string | null: selected pre-event baseline (latest finite price strictly before event)
     baselineAgeDays: null,   // number | null: calendar days between baselineDate and the event date
@@ -250,7 +258,6 @@ function cancelPendingEventRender() {
 let activeEventMode = false;
 let activeEventIdx = null;
 let activeEventHorizon = '1M';
-let activeEquityTicker = null;
 
 // Helper to keep both sets of timeframe buttons (barometer and master chart)
 // in sync with the current active mode and horizon.
@@ -296,105 +303,129 @@ const SECTOR_MAP = {
 
 let barometerChart = null;
 let masterChart = null;
-let equityChart = null;
 
 // ============================================================
 // 1. INITIALIZATION
 // ============================================================
 async function initTerminal() {
-    console.log('Kutun Terminal initializing (Stage 1A)…');
-
-    // Each dataset is fetched independently.  A failure in one
-    // MUST NOT prevent the others from loading.
-    const [commodResult, eventResult, sectorResult, newsResult, equityResult] = await Promise.all([
+    // Each dataset is fetched independently. A failure in one never blocks the others.
+    // Sector history is the largest file, so it is read after the first paint. Equity, FX,
+    // benchmark, valuation, portfolio and map files are read only when a page needs them.
+    const sectorPromise = fetchDataset('sector_historical.json');
+    const [commodResult, eventResult, newsResult, statusResult] = await Promise.all([
         fetchDataset('commodities_data.json'),
         fetchDataset('macro_events.json'),
-        fetchDataset('sector_historical.json'),
         fetchDataset('live_news.json'),
-        fetchDataset('equity_data.json')
+        fetchDataset('cache/refresh_status.json')
     ]);
+    const usable = (d) => d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length > 0;
 
-    // ── Apply commodity data ──────────────────────────────────
-    if (commodResult.ok) {
-        const d = commodResult.data;
-        if (d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length > 0) {
-            commodityData = d;
-            datasetStatus.commodities = buildCommodityStatus(d);
-        } else {
-            datasetStatus.commodities = { status: 'empty', latestDates: {}, count: 0, error: null };
-        }
+    if (commodResult.ok && usable(commodResult.data)) {
+        commodityData = commodResult.data;
+        datasetStatus.commodities = buildCommodityStatus(commodityData);
     } else {
-        datasetStatus.commodities = { status: 'failed', latestDates: {}, count: 0, error: commodResult.error };
+        datasetStatus.commodities = { status: commodResult.ok ? 'empty' : 'failed', latestDates: {}, count: 0, error: commodResult.error || null };
     }
 
-    // ── Apply macro events ────────────────────────────────────
-    if (eventResult.ok) {
-        const d = eventResult.data;
-        if (Array.isArray(d) && d.length > 0) {
-            macroEvents = d;
-            datasetStatus.events = { status: 'loaded', count: d.length, error: null };
-        } else {
-            datasetStatus.events = { status: 'empty', count: 0, error: null };
-        }
+    if (eventResult.ok && Array.isArray(eventResult.data) && eventResult.data.length > 0) {
+        macroEvents = eventResult.data;
+        datasetStatus.events = { status: 'loaded', count: macroEvents.length, error: null };
     } else {
-        datasetStatus.events = { status: 'failed', count: 0, error: eventResult.error };
+        datasetStatus.events = { status: eventResult.ok ? 'empty' : 'failed', count: 0, error: eventResult.error || null };
     }
 
-    // ── Apply sector data ─────────────────────────────────────
-    if (sectorResult.ok) {
-        const d = sectorResult.data;
-        if (d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length > 0) {
-            sectorData = d;
-            datasetStatus.sectors = buildSectorStatus(d);
-        } else {
-            datasetStatus.sectors = { status: 'empty', latestDates: {}, count: 0, error: null };
-        }
-    } else {
-        datasetStatus.sectors = { status: 'failed', latestDates: {}, count: 0, error: sectorResult.error };
-    }
+    const newsItems = newsResult.ok && newsResult.data && !Array.isArray(newsResult.data) ? newsResult.data.items : newsResult.data;
+    if (newsResult.ok && Array.isArray(newsItems) && newsItems.length > 0) datasetStatus.news = buildNewsStatus(newsItems);
+    else datasetStatus.news = { status: newsResult.ok ? 'empty' : 'failed', count: 0, latestPubDate: null, error: newsResult.error || null };
+    if (typeof KutunNews !== 'undefined') KutunNews.show(newsResult.data, newsResult.error);
 
-    // ── Apply news data ───────────────────────────────────────
-    if (newsResult.ok) {
-        const d = newsResult.data;
-        if (Array.isArray(d) && d.length > 0) {
-            datasetStatus.news = buildNewsStatus(d);
-            renderLiveNews(d);
-        } else {
-            datasetStatus.news = { status: 'empty', count: 0, latestPubDate: null, error: null };
-            renderLiveNews([]);
-        }
-    } else {
-        datasetStatus.news = { status: 'failed', count: 0, latestPubDate: null, error: newsResult.error };
-        renderLiveNews([]);
-    }
+    refreshStatus = statusResult.ok && statusResult.data && statusResult.data.datasets ? statusResult.data : null;
 
-    // ── Apply equity data ─────────────────────────────────────
-    if (equityResult.ok) {
-        const d = equityResult.data;
-        if (d && typeof d === 'object' && !Array.isArray(d) && Object.keys(d).length > 0) {
-            equityData = d;
-            window.KutunSavedEquities = d;
-            datasetStatus.equities = buildEquityStatus(d);
-        } else {
-            datasetStatus.equities = { status: 'empty', latestDates: {}, count: 0, error: null };
-        }
-    } else {
-        datasetStatus.equities = { status: 'failed', latestDates: {}, count: 0, error: equityResult.error };
-    }
-
-    // ── Build UI ──────────────────────────────────────────────
     renderDataStatusPanel();
     buildBarometerList();
     buildMasterCheckboxes();
     buildMacroEventList();
-    buildMacroArchive();
-    buildEquityWatchlist();
     resetToToday();
-
     const firstTicker = Object.keys(commodityData)[0];
     if (firstTicker) selectBarometerCommodity(firstTicker);
 
-    console.log('Terminal initialized.', datasetStatus);
+    const sectorResult = await sectorPromise;
+    if (sectorResult.ok && usable(sectorResult.data)) {
+        sectorData = sectorResult.data;
+        datasetStatus.sectors = buildSectorStatus(sectorData);
+    } else {
+        datasetStatus.sectors = { status: sectorResult.ok ? 'empty' : 'failed', latestDates: {}, count: 0, error: sectorResult.error || null };
+    }
+    renderDataStatusPanel();
+    if (sharedEventState.active) calculateSectorBacktest(sharedEventState.referenceDate);
+    else calculateSectorSnapshot();
+    renderEventStudy();
+}
+
+// FX and benchmark history. Read once, on the FX page or when an event is selected.
+function ensureReferenceData() {
+    if (referenceState) return;
+    referenceState = 'loading';
+    Promise.all([fetchDataset('fx_data.json'), fetchDataset('benchmark_data.json')]).then(results => {
+        results.forEach(r => {
+            if (r.ok && r.data && typeof r.data === 'object' && !Array.isArray(r.data)) Object.assign(referenceData, r.data);
+        });
+        referenceState = Object.keys(referenceData).length ? 'loaded' : 'failed';
+        if (referenceState === 'loaded') buildMasterCheckboxes();
+        renderEventStudy();
+    });
+}
+
+function chartSeries(name) {
+    return commodityData[name] || referenceData[name];
+}
+
+function chartNames() {
+    return Object.keys(commodityData).concat(Object.keys(referenceData));
+}
+
+// The first session that could react to an event. The archive records it for events that
+// fell on a weekend, on a market holiday or after the US close.
+function eventReferenceDate(event) {
+    const first = event && event.first_market_session;
+    return parseIsoDateToDay(first) !== null && first >= event.date ? first : (event ? event.date : null);
+}
+
+const EVENT_UTC_OFFSET = { EDT: -4, EST: -5, CDT: -5, CST: -6, PDT: -7, PST: -8, GMT: 0, UTC: 0, BST: 1, CET: 1, CEST: 2, IST: 2, IDT: 3, MSK: 3, IRST: 3.5, JST: 9 };
+
+// Plain statement of when the event happened and which close is the baseline.
+function eventTimingText(event) {
+    const ref = eventReferenceDate(event);
+    const when = `${event.date}${event.local_time ? ` ${event.local_time} ${event.timezone || ''}`.trimEnd() : ''}`;
+    const disputed = event.date_status && event.date_status !== 'verified' ? ` Date is ${event.date_status}.` : '';
+    if (ref === event.date) return `Event ${when}. Baseline is the last close before ${ref}; session 1 is the first close on or after it.${disputed}`;
+    const weekday = new Date(parseIsoDateToDay(event.date) * 86400000).getUTCDay();
+    const offset = EVENT_UTC_OFFSET[event.timezone];
+    const hour = /^\d{2}:\d{2}$/.test(event.local_time || '') && offset !== undefined
+        ? Number(event.local_time.slice(0, 2)) + Number(event.local_time.slice(3)) / 60 - offset : null;
+    const why = weekday === 0 || weekday === 6 ? 'It fell on a weekend'
+        : hour !== null && hour >= 20 ? 'It came after the US close' : 'US markets were closed that day';
+    return `Event ${when}. ${why}, so the first session that could react is ${ref} and the baseline is the last close before that.${disputed}`;
+}
+
+// The commodity shown first for an event: oil for oil-producer and Middle East or Russia events, otherwise gold.
+function relevantCommodity(event) {
+    const oil = /opec|oil|shale|iran|israel|hamas|russia|ukraine/i.test(`${event.name}`);
+    return [oil ? 'WTI Crude' : 'Gold', 'WTI Crude', 'Gold'].find(n => commodityData[n]) || Object.keys(commodityData)[0] || null;
+}
+
+function renderEventStudy() {
+    if (typeof KutunEvents === 'undefined') return;
+    KutunEvents.render({
+        events: macroEvents, index: sharedEventState.active ? sharedEventState.eventIdx : -1,
+        commodities: commodityData, sectors: sectorData, sectorNames: SECTOR_MAP, reference: referenceData,
+        reference_date: sharedEventState.referenceDate, commodity: activeBarometerTicker,
+        timing: sharedEventState.active ? eventTimingText(sharedEventState.event) : '',
+        loading: referenceState === 'loading' || !datasetStatus.sectors,
+        buildView: buildEventSeriesView, baseline: selectEventBaseline,
+        select: handleEventSelection, clear: resetToToday,
+        pickCommodity: name => { selectBarometerCommodity(name); renderEventStudy(); }
+    });
 }
 
 // ── Low-level fetch helper ────────────────────────────────────
@@ -465,46 +496,12 @@ function buildSectorStatus(data) {
 }
 
 function buildNewsStatus(items) {
-    // Publication date of the newest item in the feed.
-    // This is NOT a collection timestamp; collection time is unknown
-    // unless macro_engine.py embeds it (it does not currently).
     const pubDates = items
         .map(it => it.published_at)
         .filter(d => d && typeof d === 'string' && d.length > 0)
         .sort();
     const latestPubDate = pubDates.length > 0 ? pubDates[pubDates.length - 1] : null;
     return { status: 'loaded', count: items.length, latestPubDate, error: null };
-}
-
-function buildEquityStatus(data) {
-    const latestDates = {};
-    const earliestDates = {};
-    let count = 0;
-    let invalidCount = 0;
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-        return { status: 'invalid', latestDates: {}, earliestDates: {}, count: 0, error: 'Dataset is not an object' };
-    }
-    for (const [sym, entry] of Object.entries(data)) {
-        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
-            invalidCount++;
-            continue;
-        }
-        const prices = entry.historical_prices;
-        if (!prices || typeof prices !== 'object' || Array.isArray(prices)) {
-            invalidCount++;
-            continue;
-        }
-        const dates = Object.keys(prices).filter(Boolean).sort();
-        if (dates.length > 0) {
-            earliestDates[sym] = dates[0];
-            latestDates[sym] = dates[dates.length - 1];
-            count++;
-        } else {
-            invalidCount++;
-        }
-    }
-    const status = count > 0 ? 'loaded' : (invalidCount > 0 ? 'invalid' : 'empty');
-    return { status, latestDates, earliestDates, count, error: null };
 }
 
 // ── Freshness helper ──────────────────────────────────────────
@@ -545,143 +542,82 @@ function summariseDateCoverage(latestDates, earliestDates) {
 }
 
 // ── Data Status Panel ─────────────────────────────────────────
+function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Rows: what refresh_daily.py last did, plus whether the browser could read the file.
+function dataStatusRows() {
+    const saved = refreshStatus || { datasets: {}, labels: {} };
+    const rows = Object.keys(saved.datasets).map(key => {
+        const d = saved.datasets[key];
+        const load = datasetStatus[key];
+        const unread = load && load.status === 'failed';
+        return {
+            name: (saved.labels || {})[key] || key,
+            status: unread ? 'failed' : d.status,
+            latest: d.latest || '—',
+            count: d.of ? `${d.count} of ${d.of}` : `${d.count} ${d.unit}`,
+            at: d.at || '',
+            detail: (unread ? [`The browser could not read the file (${load.error})`] : []).concat(d.status === 'success' ? [] : d.detail || [])
+        };
+    });
+    ['commodities', 'sectors', 'news'].forEach(key => {
+        const load = datasetStatus[key];
+        if (!saved.datasets[key] && load) rows.push({ name: key, status: load.status === 'loaded' ? 'success' : 'failed', latest: '—', count: String(load.count), at: '', detail: load.error ? [load.error] : [] });
+    });
+    const ev = datasetStatus.events || { status: 'failed', count: 0 };
+    rows.push({ name: 'Event archive', status: ev.status === 'loaded' ? 'success' : 'failed', latest: '—', count: `${ev.count} events`, at: '', detail: ev.status === 'loaded' ? [] : [ev.error || 'empty'] });
+    return rows;
+}
+
 function renderDataStatusPanel() {
     const panel = document.getElementById('data-status-panel');
     if (!panel) return;
-
-    const statusIcon = (st) => {
-        if (st === 'loaded') return '<span style="color:var(--green)">●</span>';
-        if (st === 'empty')  return '<span style="color:var(--amber)">◐</span>';
-        if (st === 'failed') return '<span style="color:var(--red)">✕</span>';
-        return '<span style="color:#555">?</span>';
-    };
-
-    const statusLabel = (st) => {
-        if (st === 'loaded') return 'LOADED';
-        if (st === 'empty')  return 'EMPTY';
-        if (st === 'failed') return 'FAILED';
-        if (st === 'invalid') return 'INVALID';
-        return 'UNKNOWN';
-    };
-
-    const rows = [];
-
-    // ── Equities ──────────────────────────────────────────────
-    {
-        const s = datasetStatus.equities || { status: 'failed', count: 0, latestDates: {}, earliestDates: {} };
-        const coverage = s.status === 'loaded'
-            ? summariseDateCoverage(s.latestDates, s.earliestDates)
-            : '—';
-        const allLatest = Object.values(s.latestDates || {}).sort();
-        const newestLatest = allLatest[allLatest.length - 1] || null;
-        const fresh = assessFreshness(newestLatest);
-        const ageFlag = s.status === 'loaded' && fresh.stale === true
-            ? `<span style="color:var(--amber)" title="Latest observation is more than ${STALE_DAYS} calendar days old. This is NOT an exchange-calendar freshness check."> ⚠ stale</span>`
-            : '';
-        rows.push(`
-            <div class="ds-row">
-                <span class="ds-icon">${statusIcon(s.status)}</span>
-                <span class="ds-name">EQUITIES</span>
-                <span class="ds-badge ${s.status}">${statusLabel(s.status)}</span>
-                <span class="ds-detail">${s.count} tickers · ${coverage}${ageFlag}</span>
-                <span class="ds-note">Snapshot</span>
-            </div>`);
-    }
-
-    // ── Sectors ───────────────────────────────────────────────
-    {
-        const s = datasetStatus.sectors || { status: 'failed', count: 0, latestDates: {}, earliestDates: {} };
-        const coverage = s.status === 'loaded'
-            ? summariseDateCoverage(s.latestDates, s.earliestDates)
-            : '—';
-        const allLatest = Object.values(s.latestDates || {}).sort();
-        const newestLatest = allLatest[allLatest.length - 1] || null;
-        const fresh = assessFreshness(newestLatest);
-        const ageFlag = s.status === 'loaded' && fresh.stale === true
-            ? `<span style="color:var(--amber)" title="Latest observation is more than ${STALE_DAYS} calendar days old."> ⚠ stale</span>`
-            : '';
-        rows.push(`
-            <div class="ds-row">
-                <span class="ds-icon">${statusIcon(s.status)}</span>
-                <span class="ds-name">SECTORS</span>
-                <span class="ds-badge ${s.status}">${statusLabel(s.status)}</span>
-                <span class="ds-detail">${s.count} ETFs · ${coverage}${ageFlag}</span>
-                <span class="ds-note">Snapshot</span>
-            </div>`);
-    }
-
-    // ── Commodities ───────────────────────────────────────────
-    {
-        const s = datasetStatus.commodities || { status: 'failed', count: 0, latestDates: {}, earliestDates: {} };
-        const coverage = s.status === 'loaded'
-            ? summariseDateCoverage(s.latestDates, s.earliestDates)
-            : '—';
-        const allLatest = Object.values(s.latestDates || {}).sort();
-        const newestLatest = allLatest[allLatest.length - 1] || null;
-        const fresh = assessFreshness(newestLatest);
-        const ageFlag = s.status === 'loaded' && fresh.stale === true
-            ? `<span style="color:var(--amber)" title="Latest observation is more than ${STALE_DAYS} calendar days old."> ⚠ stale</span>`
-            : '';
-        rows.push(`
-            <div class="ds-row">
-                <span class="ds-icon">${statusIcon(s.status)}</span>
-                <span class="ds-name">COMMODITIES</span>
-                <span class="ds-badge ${s.status}">${statusLabel(s.status)}</span>
-                <span class="ds-detail">${s.count} instruments · ${coverage}${ageFlag}</span>
-                <span class="ds-note">Snapshot</span>
-            </div>`);
-    }
-
-    // ── News ──────────────────────────────────────────────────
-    {
-        const s = datasetStatus.news || { status: 'failed', count: 0, latestPubDate: null };
-        let detail = '—';
-        if (s.status === 'loaded') {
-            const pubStr = s.latestPubDate
-                ? `Latest pub: ${s.latestPubDate.slice(0, 10)}`
-                : 'publication date unknown';
-            detail = `${s.count} item${s.count !== 1 ? 's' : ''} · ${pubStr} · Retrieval time unknown`;
-        } else if (s.status === 'empty') {
-            detail = '0 items';
-        }
-        const fresh = s.latestPubDate ? assessFreshness(s.latestPubDate) : { stale: null };
-        const ageFlag = s.status === 'loaded' && fresh.stale === true
-            ? `<span style="color:var(--amber)"> ⚠ stale</span>`
-            : '';
-        rows.push(`
-            <div class="ds-row">
-                <span class="ds-icon">${statusIcon(s.status)}</span>
-                <span class="ds-name">NEWS</span>
-                <span class="ds-badge ${s.status}">${statusLabel(s.status)}</span>
-                <span class="ds-detail">${detail}${ageFlag}</span>
-                <span class="ds-note">Run macro_engine.py to refresh</span>
-            </div>`);
-    }
-
-    // ── Event Archive ─────────────────────────────────────────
-    {
-        const s = datasetStatus.events || { status: 'failed', count: 0 };
-        rows.push(`
-            <div class="ds-row">
-                <span class="ds-icon">${statusIcon(s.status)}</span>
-                <span class="ds-name">EVENT ARCHIVE</span>
-                <span class="ds-badge ${s.status}">${statusLabel(s.status)}</span>
-                <span class="ds-detail">${s.count} event${s.count !== 1 ? 's' : ''} · Manually curated — not a live feed</span>
-                <span class="ds-note">Retrospective only</span>
-            </div>`);
-    }
-
-    const names = ['equities', 'sectors', 'commodities', 'news', 'events'];
-    const loadedCount = names.filter(function (name) { return datasetStatus[name] && datasetStatus[name].status === 'loaded'; }).length;
+    const rows = dataStatusRows();
+    const failed = rows.filter(r => r.status === 'failed').length;
+    const partial = rows.filter(r => r.status === 'partial').length;
+    const at = refreshStatus ? new Date(refreshStatus.finishedAt) : null;
+    const old = at ? (Date.now() - at.getTime()) / 3600000 > 36 : true;
+    const tone = failed ? 'bad' : partial || old ? 'warn' : 'ok';
+    const when = at ? at.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : 'never refreshed';
+    const word = { success: 'Success', partial: 'Partial', failed: 'Failed' };
     panel.innerHTML = `
-        <details class="ds-fold">
-            <summary class="ds-header">
-                <span class="ds-title">DATA STATUS</span>
-                <span class="ds-subtitle">${loadedCount} of ${names.length} datasets loaded · Static snapshots · Not streaming · Freshness flag: &gt;${STALE_DAYS} calendar days. Open for per-dataset dates.</span>
-            </summary>
-            ${rows.join('')}
-        </details>
-    `;
+        <details class="k-menu k-menu-right ds-fold">
+            <summary class="ds-summary ${tone}">Data ${escapeHtml(when)}${failed ? ` · ${failed} failed` : ''}${partial ? ` · ${partial} partial` : ''}</summary>
+            <div class="k-menu-body ds-body">
+                <table class="k-table"><tr><th>Dataset</th><th>Latest</th><th>Refreshed</th><th>Result</th></tr>
+                ${rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td class="num">${escapeHtml(r.latest)}</td><td class="num">${escapeHtml(r.count)}</td><td class="${r.status === 'success' ? 'pos' : r.status === 'partial' ? 'warn' : 'neg'}">${word[r.status] || escapeHtml(r.status)}</td></tr>
+                ${r.detail.length ? `<tr class="ds-why"><td colspan="4">${r.detail.map(escapeHtml).join('<br>')}</td></tr>` : ''}`).join('')}
+                </table>
+                <div class="ds-actions"><button type="button" class="thesis-btn" id="ds-refresh" onclick="startDailyRefresh()">Refresh all data</button><span id="ds-refresh-note" class="k-note">Same job as py refresh_daily.py</span></div>
+            </div>
+        </details>`;
+}
+
+// Starts refresh_daily through the local server, waits for it and reloads the page.
+async function startDailyRefresh() {
+    const note = document.getElementById('ds-refresh-note');
+    const button = document.getElementById('ds-refresh');
+    const say = text => { if (note) note.textContent = text; };
+    if (button) button.disabled = true;
+    say('Refreshing…');
+    try {
+        const res = await fetch('/refresh-daily', { method: 'POST' });
+        if (res.status !== 202 && res.status !== 429) throw new Error('the server does not offer it');
+        for (let i = 0; i < 150; i++) {
+            await new Promise(done => setTimeout(done, 2000));
+            const state = await (await fetch('/refresh-daily', { cache: 'no-store' })).json();
+            if (!state.running) {
+                if (state.last && state.last.exit === 2) { say(state.last.error); break; }
+                location.reload();
+                return;
+            }
+        }
+    } catch (err) {
+        say('Could not start here. Run py refresh_daily.py in PowerShell.');
+    }
+    if (button) button.disabled = false;
 }
 
 // ============================================================
@@ -847,7 +783,7 @@ function screenCalendarGaps(labels, days) {
 //   calendar days old. Intraday event timestamps are not used.
 //
 // HORIZON OBSERVATIONS (counted over the records present, from the baseline):
-//   1W: 5   1M: 22   3M: 63   6M: 126   1Y: 252   5Y: 1260   MAX: all after baseline
+//   1W: 5   1M: 21   3M: 63   6M: 126   1Y: 252   5Y: 1260   MAX: all after baseline
 //   These approximate calendar periods; they do not verify complete sessions.
 //   YTD (shown as "Event-year end"): records up to December 31 of the event
 //   year; coverage is 'covered' (a record on/after Dec 31 exists), 'unverified'
@@ -1069,8 +1005,8 @@ function setSharedEventHorizon(tf) {
         renderBarometerChart(activeBarometerTicker, tf);
     }
     if (sharedEventState.archiveDate) {
-        calculateImpactMetrics(sharedEventState.archiveDate);
-        calculateSectorBacktest(sharedEventState.archiveDate);
+        calculateImpactMetrics(sharedEventState.referenceDate);
+        calculateSectorBacktest(sharedEventState.referenceDate);
     }
 }
 
@@ -1117,7 +1053,7 @@ function renderBarometerChart(name, timeframe) {
 
     if (sharedEventState.active && sharedEventState.archiveDate) {
         // ── Historical Event Mode ──
-        sliced = sliceByEventHorizon(dataset.labels, dataset.prices, sharedEventState.archiveDate, sharedEventState.horizon);
+        sliced = sliceByEventHorizon(dataset.labels, dataset.prices, sharedEventState.referenceDate, sharedEventState.horizon);
         const eventName = sharedEventState.event ? sharedEventState.event.name : sharedEventState.archiveDate;
         titleExtra = ` · EVENT: ${eventName} (${eventHorizonLabel(sharedEventState.horizon)})`;
 
@@ -1214,8 +1150,8 @@ function renderBarometerChart(name, timeframe) {
                 }
             },
             scales: {
-                x: { ticks: { color: '#666', maxTicksLimit: 6, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
-                y: { ticks: { color: '#666', font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } }
+                x: { ticks: { color: '#8f969d', maxTicksLimit: 6, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
+                y: { afterFit: axis => { axis.width += 10; }, ticks: { color: '#8f969d', font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } }
             }
         }
     });
@@ -1245,7 +1181,7 @@ function showChartMessage(wrap, canvas, message) {
     if (!msg) {
         msg = document.createElement('div');
         msg.className = 'chart-no-data-msg';
-        msg.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;color:#555;font-size:0.75rem;text-align:center;padding:12px;font-family:\'Roboto Mono\',monospace;';
+        msg.style.cssText = 'display:flex;align-items:center;justify-content:center;height:100%;color:#8f969d;font-size:0.75rem;text-align:center;padding:12px;font-family:\'Roboto Mono\',monospace;';
         wrap.appendChild(msg);
     }
     msg.textContent = message;
@@ -1270,16 +1206,18 @@ let masterRawPrices = {};
 function buildMasterCheckboxes() {
     const container = document.getElementById('master-checkboxes');
     if (!container) return;
+    const kept = Array.from(document.querySelectorAll('#master-checkboxes input:checked')).map(cb => cb.value);
     container.innerHTML = '';
-    if (Object.keys(commodityData).length === 0) {
-        container.innerHTML = '<span style="color:#555;font-size:0.8rem;">Commodity data unavailable</span>';
+    if (chartNames().length === 0) {
+        container.innerHTML = '<span style="color:#8f969d;font-size:0.8rem;">Commodity data unavailable</span>';
         return;
     }
-    Object.keys(commodityData).forEach((name, i) => {
+    chartNames().forEach((name, i) => {
+        if (name === 'US 10Y Yield') return;    // a yield is a level; its change is shown in basis points on the event page
         const color = CHART_COLORS[i % CHART_COLORS.length];
         const label = document.createElement('label');
         label.className = 'checkbox-label';
-        const isDefault = (name === 'Gold' || name === 'WTI Crude');
+        const isDefault = kept.length ? kept.includes(name) : (name === 'Gold' || name === 'WTI Crude');
         label.innerHTML = `
             <input type="checkbox" value="${name}" ${isDefault ? 'checked' : ''} onchange="updateMasterChart()">
             <span style="color:${color}">${name}</span>`;
@@ -1430,13 +1368,13 @@ function updateMasterChart() {
         const allDatesSet = new Set();
 
         checked.forEach(name => {
-            const dataset = commodityData[name];
+            const dataset = chartSeries(name);
             if (!dataset || !Array.isArray(dataset.labels) || dataset.labels.length === 0) {
                 excludedSeries.push({ name, reason: 'Dataset missing or empty' });
                 return;
             }
 
-            const sliced = sliceByEventHorizon(dataset.labels, dataset.prices, eventDateStr, horizon);
+            const sliced = sliceByEventHorizon(dataset.labels, dataset.prices, sharedEventState.referenceDate, horizon);
             if (sliced.noData) {
                 excludedSeries.push({ name, reason: sliced.reason || 'No valid pre-event baseline' });
                 return;
@@ -1509,7 +1447,7 @@ function updateMasterChart() {
         const baselineDateSet = new Set(eligibleSeries.map(s => s.baselineDate));
 
         eligibleSeries.forEach(s => {
-            const colorIndex = Object.keys(commodityData).indexOf(s.name) % CHART_COLORS.length;
+            const colorIndex = chartNames().indexOf(s.name) % CHART_COLORS.length;
             const color = CHART_COLORS[colorIndex];
 
             // Highlight pre-event baseline with a distinct point marker
@@ -1585,7 +1523,7 @@ function updateMasterChart() {
                                 if (pct === null || pct === undefined) return `${rawLabel}: no observation`;
                                 const date = observationDateOf(ctx) || ctx.label;
                                 const raw = masterRawPrices[cleanName]?.[date];
-                                const rawStr = isValidPrice(raw) ? `  (${fmtUsd(raw)})` : '';
+                                const rawStr = isValidPrice(raw) ? `  (${fmtLevel(cleanName, raw)})` : '';
                                 const sign = pct >= 0 ? '+' : '';
                                 return `${cleanName}: ${sign}${pct.toFixed(2)}% price return vs baseline${rawStr}`;
                             }
@@ -1593,9 +1531,9 @@ function updateMasterChart() {
                     }
                 },
                 scales: {
-                    x: { type: 'category', ticks: { color: '#666', maxTicksLimit: 8, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
+                    x: { type: 'category', ticks: { color: '#8f969d', maxTicksLimit: 8, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
                     y: {
-                        ticks: { color: '#666', font: { family: 'Roboto Mono', size: 10 }, callback: val => `${val >= 0 ? '+' : ''}${val.toFixed(1)}%` },
+                        ticks: { color: '#8f969d', font: { family: 'Roboto Mono', size: 10 }, callback: val => `${val >= 0 ? '+' : ''}${val.toFixed(1)}%` },
                         grid: { color: '#1a1a1a' }
                     }
                 }
@@ -1608,7 +1546,7 @@ function updateMasterChart() {
             : `${firstNotComplete && firstNotComplete.horizonStatus === 'unverified' ? 'YEAR-END UNVERIFIED' : 'INCOMPLETE'} (${sharedEventState.incompleteReason || 'insufficient data'})`;
         const distinctBaselines = Array.from(baselineDateSet);
         const baselineText = distinctBaselines.length === 1
-            ? `Baseline: ${distinctBaselines[0]} (latest finite price strictly before event; ${primary.baselineAgeDays} day(s) before event)`
+            ? `Baseline: ${distinctBaselines[0]} (latest finite price strictly before ${sharedEventState.referenceDate}; ${primary.baselineAgeDays} day(s) before event)`
             : `Baselines differ by instrument: ${eligibleSeries.map(s => `${s.name} ${s.baselineDate}`).join(', ')}`;
         const sessionNote = (sharedEventState.firstSessionDate && sharedEventState.firstSessionDate !== eventDateStr)
             ? `First post-event session: ${sharedEventState.firstSessionDate} · `
@@ -1619,7 +1557,7 @@ function updateMasterChart() {
             `${sessionNote}Horizon: ${eventHorizonLabel(horizon)}`,
             `Window End: ${sharedEventState.endDate || 'N/A'} [${coverageText}]`,
             `Visual Context: up to 5 trading obs prior to baseline`,
-            `Returns: price return normalized to instrument's own baseline (0.00%) · Intraday timestamps unavailable`
+            `Returns: price return normalized to instrument's own baseline (0.00%)`
         ];
         updateMasterChartSubtitle(subtitleParts.join('  ·  '));
 
@@ -1633,7 +1571,7 @@ function updateMasterChart() {
         const refIso = dayToIso(utcDayOfDate(refDate));
 
         const rawDatasets = checked.map(name => {
-            const dataset = commodityData[name];
+            const dataset = chartSeries(name);
             if (!dataset || !Array.isArray(dataset.labels)) return { name, labels: [], prices: [], days: [], noData: true, latestAvailableDate: null };
             // A malformed series is unavailable on its own; the other selected series still render.
             if (!Array.isArray(dataset.prices)) {
@@ -1696,7 +1634,7 @@ function updateMasterChart() {
 
         const baselineMarkers = {}; // date -> [series names normalised to 0% on that date]
         const datasets = rawDatasets.map((rd, i) => {
-            const colorIndex = Object.keys(commodityData).indexOf(rd.name) % CHART_COLORS.length;
+            const colorIndex = chartNames().indexOf(rd.name) % CHART_COLORS.length;
             const color = CHART_COLORS[colorIndex];
 
             if (rd.invalid || (rd.pctResult && !rd.pctResult.ok)) {
@@ -1789,7 +1727,7 @@ function updateMasterChart() {
                                     return `${name}: no data`;
                                 }
                                 const raw = masterRawPrices[name]?.[date];
-                                const rawStr = isValidPrice(raw) ? `  (${fmtUsd(raw)})` : '';
+                                const rawStr = isValidPrice(raw) ? `  (${fmtLevel(name, raw)})` : '';
                                 const sign = pct >= 0 ? '+' : '';
                                 return `${name}: ${sign}${pct.toFixed(2)}% price return${rawStr}`;
                             }
@@ -1797,9 +1735,9 @@ function updateMasterChart() {
                     }
                 },
                 scales: {
-                    x: { type: 'category', ticks: { color: '#666', maxTicksLimit: 8, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
+                    x: { type: 'category', ticks: { color: '#8f969d', maxTicksLimit: 8, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
                     y: {
-                        ticks: { color: '#666', font: { family: 'Roboto Mono', size: 10 }, callback: val => `${val >= 0 ? '+' : ''}${val.toFixed(1)}%` },
+                        ticks: { color: '#8f969d', font: { family: 'Roboto Mono', size: 10 }, callback: val => `${val >= 0 ? '+' : ''}${val.toFixed(1)}%` },
                         grid: { color: '#1a1a1a' }
                     }
                 }
@@ -1868,7 +1806,7 @@ function updateMasterChartSubtitle(text) {
         if (!wrap) return;
         el = document.createElement('div');
         el.id = 'master-chart-subtitle';
-        el.style.cssText = 'font-size:0.62rem;color:#555;font-family:"Roboto Mono",monospace;padding:4px 0 2px 0;line-height:1.4;word-break:break-word;';
+        el.style.cssText = 'font-size:0.62rem;color:#8f969d;font-family:"Roboto Mono",monospace;padding:4px 0 2px 0;line-height:1.4;word-break:break-word;';
         wrap.parentNode && wrap.parentNode.insertBefore(el, wrap.nextSibling);
     }
     el.textContent = text;
@@ -1876,63 +1814,6 @@ function updateMasterChartSubtitle(text) {
 }
 
 
-
-// ============================================================
-// 5. LIVE NEWS ENGINE
-// ============================================================
-function renderLiveNews(newsItems) {
-    const globalContainer = document.getElementById('global-news-feed');
-    const macroContainer  = document.getElementById('macro-news-full');
-
-    const renderToContainer = (container, items, maxItems) => {
-        if (!container) return;
-        container.innerHTML = '';
-
-        if (!items || items.length === 0) {
-            container.innerHTML = `
-                <div class="news-item" style="color:#666;font-size:0.75rem;padding:12px;">
-                    No news items in snapshot.<br>
-                    To refresh: run <code style="color:var(--amber)">py macro_engine.py</code> from the project folder.
-                </div>`;
-            return;
-        }
-
-        const shown = maxItems ? items.slice(0, maxItems) : items;
-        shown.forEach(item => {
-            const newsItem = document.createElement('div');
-            newsItem.className = 'news-item';
-
-            let timeStr = '——';
-            if (item.published_at) {
-                try {
-                    const d = new Date(item.published_at);
-                    if (!isNaN(d)) {
-                        timeStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' +
-                                  d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-                    }
-                } catch {}
-            }
-
-            const headline = (item.headline || '').toUpperCase();
-            const highImpactKws = ['CRASH', 'WAR', 'FED', 'INFLATION', 'SELL-OFF', 'RATE', 'TREASURY'];
-            const isHighImpact = highImpactKws.some(kw => headline.includes(kw));
-            const badge = isHighImpact
-                ? '<span class="impact-badge" style="margin-right:8px;font-size:0.6rem;color:var(--red);border:1px solid var(--red);padding:1px 4px;">HIGH IMPACT</span>'
-                : '';
-
-            newsItem.innerHTML = `
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <span class="news-time">${timeStr}</span>${badge}
-                </div>
-                <a href="${item.link || '#'}" target="_blank">${headline || '[no headline]'}</a>
-            `;
-            container.appendChild(newsItem);
-        });
-    };
-
-    renderToContainer(globalContainer, newsItems, 7);
-    renderToContainer(macroContainer, newsItems, null);
-}
 
 // ============================================================
 // 6. HISTORICAL IMPACT ENGINE & SHARED EVENT CONTROLS
@@ -1943,7 +1824,7 @@ function buildMacroEventList() {
     if (container) {
         container.innerHTML = '';
         if (macroEvents.length === 0) {
-            container.innerHTML = '<div style="padding:12px;color:#555;font-size:0.75rem;">Event archive unavailable.</div>';
+            container.innerHTML = '<div style="padding:12px;color:#8f969d;font-size:0.75rem;">Event archive unavailable.</div>';
         } else {
             macroEvents.forEach((ev, idx) => {
                 const btn = document.createElement('div');
@@ -1976,28 +1857,6 @@ function buildMacroEventList() {
     }
 }
 
-function buildMacroArchive() {
-    const container = document.getElementById('macro-archive-container');
-    if (!container) return;
-    container.innerHTML = '';
-    if (macroEvents.length === 0) {
-        container.innerHTML = '<div style="padding:20px;color:#444;font-size:0.8rem;text-align:center;">Event archive unavailable.</div>';
-        return;
-    }
-    macroEvents.forEach(ev => {
-        const card = document.createElement('div');
-        card.className = 'macro-event-card';
-        card.innerHTML = `
-            <div class="macro-event-header" onclick="this.parentElement.classList.toggle('expanded')">
-                <span class="macro-event-date">${ev.date}</span>
-                <span class="macro-event-title">${ev.name}</span>
-            </div>
-            <div class="macro-event-body">${ev.description || ''}</div>
-        `;
-        container.appendChild(card);
-    });
-}
-
 function resetToToday() {
     // Invalidate any pending deferred event panels before touching state (D8)
     cancelPendingEventRender();
@@ -2008,6 +1867,7 @@ function resetToToday() {
     sharedEventState.eventId = null;
     sharedEventState.event = null;
     sharedEventState.archiveDate = null;
+    sharedEventState.referenceDate = null;
     sharedEventState.baselineDate = null;
     sharedEventState.baselineAgeDays = null;
     sharedEventState.firstSessionDate = null;
@@ -2037,6 +1897,7 @@ function resetToToday() {
     }
     calculateSectorSnapshot();
     calculateImpactMetrics(null);
+    renderEventStudy();
 }
 
 function handleEventSelection(idx) {
@@ -2049,6 +1910,7 @@ function handleEventSelection(idx) {
     sharedEventState.eventId = event.name;
     sharedEventState.event = event;
     sharedEventState.archiveDate = event.date;
+    sharedEventState.referenceDate = eventReferenceDate(event);
     // Default to 1M on first entry; preserve if user selected a horizon
     if (!sharedEventState.horizon) {
         sharedEventState.horizon = '1M';
@@ -2071,10 +1933,10 @@ function handleEventSelection(idx) {
     syncTimeframeButtons();
 
     // Redraw charts using the shared event horizon
+    ensureReferenceData();
     updateMasterChart();
-    if (activeBarometerTicker) {
-        renderBarometerChart(activeBarometerTicker, sharedEventState.horizon);
-    }
+    const related = relevantCommodity(event);
+    if (related) selectBarometerCommodity(related);
 
     // Deferred panels: cancel any earlier pending render, then guard this one
     // with its own generation so stale work can't touch the current panels (D8).
@@ -2083,8 +1945,9 @@ function handleEventSelection(idx) {
     pendingEventTimer = setTimeout(() => {
         pendingEventTimer = null;
         if (renderGen !== eventRenderGeneration || !sharedEventState.active) return;
-        calculateImpactMetrics(event.date);
-        calculateSectorBacktest(event.date);
+        calculateImpactMetrics(sharedEventState.referenceDate);
+        calculateSectorBacktest(sharedEventState.referenceDate);
+        renderEventStudy();
     }, 50);
 }
 
@@ -2137,14 +2000,14 @@ const SECTOR_PRICE_DEFINITION_DETAIL =
 function appendSectorPriceDefinitionNote(container, unavailable) {
     const note = document.createElement('div');
     note.className = 'sector-price-definition-note';
-    note.style.cssText = 'padding:2px 10px 4px;font-size:0.6rem;color:#555;letter-spacing:0.3px;';
+    note.style.cssText = 'padding:2px 10px 4px;font-size:0.6rem;color:#8f969d;letter-spacing:0.3px;';
     note.title = SECTOR_PRICE_DEFINITION_DETAIL;
     note.textContent = SECTOR_PRICE_DEFINITION_NOTE;
     container.appendChild(note);
     if (Array.isArray(unavailable) && unavailable.length > 0) {
         const un = document.createElement('div');
         un.className = 'sector-unavailable-note';
-        un.style.cssText = 'padding:2px 10px 4px;font-size:0.6rem;color:#555;letter-spacing:0.3px;';
+        un.style.cssText = 'padding:2px 10px 4px;font-size:0.6rem;color:#8f969d;letter-spacing:0.3px;';
         un.textContent = 'Unavailable for this event (no history before it): ' +
             unavailable.map(u => `${u.name} (data begins ${u.firstDate})`).join('; ') + '.';
         container.appendChild(un);
@@ -2156,14 +2019,14 @@ function calculateSectorBacktest(targetDateStr) {
     if (!sectorContainer) return;
 
     if (!sectorData || Object.keys(sectorData).length === 0) {
-        sectorContainer.innerHTML = '<div style="padding:12px;color:#555;font-size:0.75rem;">Sector data unavailable.</div>';
+        sectorContainer.innerHTML = `<div style="padding:12px;color:#8f8f8f;font-size:0.75rem;">${datasetStatus.sectors ? 'Sector data unavailable.' : 'Loading sector returns…'}</div>`;
         return;
     }
 
     sectorContainer.innerHTML = '';
 
     const header = document.createElement('div');
-    header.style.cssText = 'padding:4px 10px;font-size:0.65rem;color:#555;letter-spacing:0.5px;';
+    header.style.cssText = 'padding:4px 10px;font-size:0.65rem;color:#8f969d;letter-spacing:0.5px;';
     header.textContent = `RETROSPECTIVE PRICE IMPACT — Baseline: last close strictly before ${targetDateStr} (latest finite price, at most ${MAX_EVENT_BASELINE_AGE_DAYS} calendar days old)`;
     sectorContainer.appendChild(header);
 
@@ -2189,8 +2052,8 @@ function calculateSectorBacktest(targetDateStr) {
         // Invalid endpoint => only that horizon is N/A. Other sectors are unaffected.
         const calc1D = bt.calc(1);
         const calc1W = bt.calc(5);
-        const calc1M = bt.calc(22);
-        const calc1Y = bt.calc(252);
+        const calc1M = bt.calc(21);
+        const calc3M = bt.calc(63);
         const row = document.createElement('div');
         row.className = 'metric-row';
         row.style.fontSize = '0.85rem';
@@ -2201,14 +2064,14 @@ function calculateSectorBacktest(targetDateStr) {
             <span style="width:75px;flex-shrink:0;">1D: ${calc1D}</span>
             <span style="width:75px;flex-shrink:0;">1W: ${calc1W}</span>
             <span style="width:75px;flex-shrink:0;">1M: ${calc1M}</span>
-            <span style="width:85px;flex-shrink:0;">1Y: ${calc1Y}</span>
+            <span style="width:85px;flex-shrink:0;">3M: ${calc3M}</span>
         `;
         sectorContainer.appendChild(row);
     });
     appendSectorPriceDefinitionNote(noteAnchor, unavailable);
 
     const separator = document.createElement('div');
-    separator.style.cssText = 'border-top:1px solid #333;margin:8px 0;padding-top:8px;font-size:0.7rem;color:#444;padding-left:10px;letter-spacing:1px;';
+    separator.style.cssText = 'border-top:1px solid #333;margin:8px 0;padding-top:8px;font-size:0.7rem;color:#8f969d;padding-left:10px;letter-spacing:1px;';
     separator.textContent = 'COMMODITY PRICE IMPACT';
     sectorContainer.appendChild(separator);
 
@@ -2227,8 +2090,8 @@ function calculateSectorBacktest(targetDateStr) {
             <span class="metric-label" style="width:160px;flex-shrink:0;color:var(--amber);">${name.toUpperCase()}</span>
             <span style="width:75px;flex-shrink:0;">1D: ${calcImpact(1)}</span>
             <span style="width:75px;flex-shrink:0;">1W: ${calcImpact(5)}</span>
-            <span style="width:75px;flex-shrink:0;">1M: ${calcImpact(22)}</span>
-            <span style="width:85px;flex-shrink:0;">1Y: ${calcImpact(252)}</span>
+            <span style="width:75px;flex-shrink:0;">1M: ${calcImpact(21)}</span>
+            <span style="width:85px;flex-shrink:0;">3M: ${calcImpact(63)}</span>
         `;
         sectorContainer.appendChild(row);
     });
@@ -2237,10 +2100,10 @@ function calculateSectorBacktest(targetDateStr) {
 function formatPct(pct) {
     if (!isValidPrice(pct)) return 'N/A';
     const color = pct >= 0 ? 'var(--green)' : 'var(--red)';
-    return `<span style="color:${color}">${pct.toFixed(2)}%</span>`;
+    return `<span style="color:${color}">${pct > 0 ? '+' : ''}${pct.toFixed(2)}%</span>`;
 }
 
-// Latest-Snapshot trailing returns (1D/1W/1M/1Y = 1/5/22/252 observations before the
+// Latest-Snapshot trailing returns (1D/1W/1M/1Y = 1/5/21/252 observations before the
 // LATEST observation; observation counts, not verified calendar periods).
 // `values` is the chronological list of raw prices (last = latest). Each horizon goes
 // through computePriceReturn(old, latest), so the rules are the ones used everywhere:
@@ -2249,7 +2112,7 @@ function formatPct(pct) {
 //   - a valid unchanged price is a real 0.00% return, distinct from N/A
 //   - history shorter than the horizon -> N/A
 // Returns four HTML strings; unavailable cells are "N/A" with the reason as a tooltip.
-const SNAPSHOT_TRAILING_OFFSETS = [1, 5, 22, 252];
+const SNAPSHOT_TRAILING_OFFSETS = [1, 5, 21, 252];
 function snapshotTrailingCells(values, seriesProblem) {
     const na = (why) => `<span title="Unavailable: ${why}">N/A</span>`;
     if (!Array.isArray(values)) return SNAPSHOT_TRAILING_OFFSETS.map(() => na(seriesProblem || 'series malformed'));
@@ -2270,7 +2133,7 @@ function snapshotRowTitle(view, problem) {
     const last = view.length - 1;
     const names = ['1D', '1W', '1M', '1Y'];
     const dates = SNAPSHOT_TRAILING_OFFSETS.map((o, i) => `${names[i]} ${last - o >= 0 ? view.labels[last - o] : 'n/a'}`);
-    return `Latest observation ${view.labels[last]}. Compared with the observation 1/5/22/252 positions earlier (observation counts, not verified calendar periods): ${dates.join(', ')}.`;
+    return `Latest observation ${view.labels[last]}. Compared with the observation 1/5/21/252 positions earlier (observation counts, not verified calendar periods): ${dates.join(', ')}.`;
 }
 
 function calculateSectorSnapshot() {
@@ -2279,12 +2142,12 @@ function calculateSectorSnapshot() {
     sectorContainer.innerHTML = '';
 
     if (!sectorData || Object.keys(sectorData).length === 0) {
-        sectorContainer.innerHTML = '<div style="padding:12px;color:#555;font-size:0.75rem;">Sector data unavailable.</div>';
+        sectorContainer.innerHTML = `<div style="padding:12px;color:#8f8f8f;font-size:0.75rem;">${datasetStatus.sectors ? 'Sector data unavailable.' : 'Loading sector returns…'}</div>`;
         return;
     }
 
     const header = document.createElement('div');
-    header.style.cssText = 'padding:4px 10px;font-size:0.65rem;color:#555;letter-spacing:0.5px;';
+    header.style.cssText = 'padding:4px 10px;font-size:0.65rem;color:#8f969d;letter-spacing:0.5px;';
     header.textContent = 'TRAILING PRICE RETURNS — from latest available observation';
     sectorContainer.appendChild(header);
     appendSectorPriceDefinitionNote(sectorContainer);
@@ -2323,7 +2186,7 @@ function calculateSectorSnapshot() {
     });
 
     const separator = document.createElement('div');
-    separator.style.cssText = 'border-top:1px solid #333;margin:8px 0;padding-top:8px;font-size:0.7rem;color:#444;padding-left:10px;letter-spacing:1px;';
+    separator.style.cssText = 'border-top:1px solid #333;margin:8px 0;padding-top:8px;font-size:0.7rem;color:#8f969d;padding-left:10px;letter-spacing:1px;';
     separator.textContent = 'COMMODITY PRICE METRICS';
     sectorContainer.appendChild(separator);
 
@@ -2363,7 +2226,7 @@ function calculateImpactMetrics(targetDateStr) {
     container.innerHTML = '';
 
     if (!targetDateStr) {
-        container.innerHTML = '<p class="placeholder" style="margin-top:20px;">LATEST SNAPSHOT ACTIVE.<br>SELECT HISTORICAL EVENT TO VIEW RETROSPECTIVE PRICE IMPACT.</p>';
+        container.innerHTML = '<p class="placeholder" style="margin-top:20px;">Select an event to see how commodities and sectors moved afterwards.</p>';
         return;
     }
 
@@ -2412,8 +2275,8 @@ function calculateImpactMetrics(targetDateStr) {
 
         const ret1D = getReturnAtOffset(1);
         const ret1W = getReturnAtOffset(5);
-        const ret1M = getReturnAtOffset(22);
-        const ret1Y = getReturnAtOffset(252);
+        const ret1M = getReturnAtOffset(21);
+        const ret3M = getReturnAtOffset(63);
 
         // Active horizon endpoint. Status (coverage is separate from return validity):
         //   'ok'         horizon completed/covered and the endpoint supports a return
@@ -2457,7 +2320,7 @@ function calculateImpactMetrics(targetDateStr) {
             ret1D,
             ret1W,
             ret1M,
-            ret1Y,
+            ret3M,
             horizonComplete: sliced.horizonComplete,
             actualPostEventObs: sliced.actualPostEventObs,
             requestedObs: sliced.requestedObs,
@@ -2528,14 +2391,14 @@ function calculateImpactMetrics(targetDateStr) {
         if (r.status === 'noforward') {
             return `<span style="color:var(--amber);" title="Not ranked: no observations after the baseline">NO FORWARD DATA</span>`;
         }
-        return `<span style="color:#555;" title="Not ranked">N/A (${r.statusReason})</span>`;
+        return `<span style="color:#8f969d;" title="Not ranked">N/A (${r.statusReason})</span>`;
     };
 
     // Build auditable breakdown table
     const tableRows = results.map(r => {
         const fmtRet = (retObj, label) => {
             if (!retObj.available) {
-                return `<span style="color:#555;" title="${label} unavailable (${retObj.reason})">N/A</span>`;
+                return `<span style="color:#8f969d;" title="${label} unavailable (${retObj.reason})">N/A</span>`;
             }
             const sign = retObj.pct >= 0 ? '+' : '';
             const color = retObj.pct >= 0 ? 'var(--green)' : 'var(--red)';
@@ -2551,8 +2414,8 @@ function calculateImpactMetrics(targetDateStr) {
                 <td style="padding:4px 6px;color:#888;" title="${baseTip}">${fmtUsd(r.baselinePrice)}</td>
                 <td style="padding:4px 6px;">${fmtRet(r.ret1D, '1D (T+1)')}</td>
                 <td style="padding:4px 6px;">${fmtRet(r.ret1W, '1W (T+5)')}</td>
-                <td style="padding:4px 6px;">${fmtRet(r.ret1M, '1M (T+22)')}</td>
-                <td style="padding:4px 6px;">${fmtRet(r.ret1Y, '1Y (T+252)')}</td>
+                <td style="padding:4px 6px;">${fmtRet(r.ret1M, '1M (T+21)')}</td>
+                <td style="padding:4px 6px;">${fmtRet(r.ret3M, '3M (T+63)')}</td>
                 <td style="padding:4px 6px;">${fmtHorizonStatus(r)}</td>
             </tr>
         `;
@@ -2592,7 +2455,7 @@ function calculateImpactMetrics(targetDateStr) {
     // Baseline line: one date when every listed instrument agrees, otherwise say it varies.
     const baselineDates = Array.from(new Set(results.map(r => r.baselineDate)));
     const baselineLine = baselineDates.length === 1
-        ? `<code>${baselineDates[0]}</code> (latest finite price strictly before event; ${results[0].baselineAgeDays} day(s) before event)`
+        ? `<code>${baselineDates[0]}</code> (last close before ${targetDateStr}; ${results[0].baselineAgeDays} day(s) earlier)`
         : `<code>varies by instrument</code> (see BASE tooltips and horizon column dates)`;
 
     container.innerHTML = `
@@ -2614,256 +2477,155 @@ function calculateImpactMetrics(targetDateStr) {
             <div style="overflow-x:auto;">
                 <table style="width:100%;border-collapse:collapse;text-align:left;">
                     <thead>
-                        <tr style="color:#555;font-size:0.6rem;border-bottom:1px solid #222;">
+                        <tr style="color:#8f969d;font-size:0.6rem;border-bottom:1px solid #222;">
                             <th style="padding:2px 6px;">ASSET</th>
                             <th style="padding:2px 6px;">BASE ($)</th>
                             <th style="padding:2px 6px;">1D (T+1)</th>
                             <th style="padding:2px 6px;">1W (T+5)</th>
-                            <th style="padding:2px 6px;">1M (T+22)</th>
-                            <th style="padding:2px 6px;">1Y (T+252)</th>
+                            <th style="padding:2px 6px;">1M (T+21)</th>
+                            <th style="padding:2px 6px;">3M (T+63)</th>
                             <th style="padding:2px 6px;">${hLabel} HORIZON</th>
                         </tr>
                     </thead>
                     <tbody>${tableRows}</tbody>
                 </table>
             </div>
-            <div style="color:#555;font-size:0.55rem;line-height:1.3;margin-top:6px;font-style:italic;">
-                Formula: return = (P_endpoint / P_baseline) - 1, defined only for a strictly positive baseline. Baseline = latest finite price strictly before the archive event date, at most ${MAX_EVENT_BASELINE_AGE_DAYS} calendar days old (provisional quality threshold; it does not verify exchange sessions). 1W/1M/3M/6M/1Y/5Y are fixed observation counts (5/22/63/126/252/1260) over the records present, not verified calendar periods; sparse data can span longer. Hover percentages to inspect pricing dates and levels. Intraday event timestamps unavailable.
+            <div style="color:#8f969d;font-size:0.55rem;line-height:1.3;margin-top:6px;font-style:italic;">
+                Formula: return = (P_endpoint / P_baseline) - 1, defined only for a strictly positive baseline. Baseline = latest finite price strictly before the first session that could react to the event, at most ${MAX_EVENT_BASELINE_AGE_DAYS} calendar days old (provisional quality threshold; it does not verify exchange sessions). 1W/1M/3M/6M/1Y/5Y are fixed observation counts (5/21/63/126/252/1260) over the records present, not verified calendar periods; sparse data can span longer. Hover percentages to inspect pricing dates and levels.
             </div>
         </div>
     `;
 }
 // ============================================================
-// 7. TAB NAVIGATION
+// 7. NAVIGATION AND LAZY LOADING
 // ============================================================
-function switchTab(tabId) {
-    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    const indexMap = { kutun: 0, macro: 1, equity: 2, valuation: 3, fx: 4, digital: 5, portfolio: 6, research: 7, world: 8 };
-    document.querySelectorAll('.nav-item')[indexMap[tabId]]?.classList.add('active');
+const ASSET_VERSION = 'p1';
+const CDN = 'https://cdn.jsdelivr.net/npm/';
 
-    // Keep button states synchronized when navigating tabs
+// Code and data for each page. Read once, the first time the page (or a page that needs it) opens.
+const PAGE_ASSETS = {
+    portfolio: { scripts: ['model/quote-rule.js', 'holdings.js'], mount: () => KutunHoldings.mount(document) },
+    valuation: {
+        scripts: ['model/quote-rule.js', 'model/fin-core.js', 'model/tenaz-model.js', 'model/wacc.js', 'model/case-screen.js', 'model/peer-screen.js', 'model/valuation-core.js', 'model/valuation-ui.js'],
+        mount: () => KutunValuationUI.mount(document)
+    },
+    research: {
+        needs: ['valuation'], data: 'equity_data.json',
+        scripts: ['material.js', 'research/workspace-core.js', 'research/review-core.js', 'research/coverage-core.js', 'thesis.js', 'research/review.js', 'research/coverage.js'],
+        mount: () => KutunThesis.mount(document)
+    },
+    world: {
+        needs: ['research'],
+        styles: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.css', 'world/monitor.css'],
+        scripts: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.js', CDN + 'cytoscape@3.30.2/dist/cytoscape.min.js', CDN + 'dagre@0.8.5/dist/dagre.min.js', CDN + 'cytoscape-dagre@2.5.0/cytoscape-dagre.js',
+            'world/model.js', 'world/research.js', 'world/monitor.js', 'world/timeline-core.js', 'world/analogues.js', 'world/timeline.js', 'world/impact-graph.js', 'world/impact-map.js'],
+        mount: () => {
+            KutunWorld.mount(document); KutunTimeline.mount(document); KutunImpactMap.mount(document);
+            ['geo', 'impact', 'timeline'].forEach(v => document.getElementById(`world-mode-${v}`).addEventListener('click', () => markMacroView(v)));
+        }
+    }
+};
+const pageLoads = {};
+const assetLoads = {};
+
+function loadAsset(url, isStyle) {
+    if (assetLoads[url]) return assetLoads[url];
+    const local = !url.startsWith('http');
+    assetLoads[url] = new Promise((resolve, reject) => {
+        const node = document.createElement(isStyle ? 'link' : 'script');
+        if (isStyle) node.rel = 'stylesheet';
+        node[isStyle ? 'href' : 'src'] = local ? `${url}?v=${ASSET_VERSION}` : url;
+        node.onload = resolve;
+        // The map and graph libraries have their own fallbacks; a local file that is missing is an error.
+        node.onerror = () => local ? reject(new Error(`${url} could not be loaded`)) : resolve();
+        document.head.insertBefore(node, isStyle ? document.getElementById('kutun-design') : null);
+    });
+    return assetLoads[url];
+}
+
+function loadPage(name) {
+    const page = PAGE_ASSETS[name];
+    if (!page) return Promise.resolve();
+    if (!pageLoads[name]) {
+        pageLoads[name] = (async () => {
+            for (const need of page.needs || []) await loadPage(need);
+            await Promise.all((page.styles || []).map(url => loadAsset(url, true)));
+            if (page.data) {
+                const res = await fetchDataset(page.data);
+                window.KutunSavedEquities = res.ok ? res.data : {};
+            }
+            for (const url of page.scripts) await loadAsset(url, false);
+            await page.mount();
+        })();
+        pageLoads[name].catch(() => { delete pageLoads[name]; });
+    }
+    return pageLoads[name];
+}
+
+// Pages without their own tab sit under the tab they belong to. Retired tabs lead to their replacement.
+const TAB_PARENT = { world: 'macro', research: 'portfolio' };
+const TAB_ALIAS = { equity: 'valuation', digital: 'kutun', overview: 'kutun' };
+
+function showLoadError(tabId, err) {
+    const pane = document.getElementById(tabId);
+    if (!pane) return;
+    const note = document.createElement('p');
+    note.className = 'k-load-error';
+    note.textContent = `This page could not be loaded: ${err.message}. Reload the browser to try again.`;
+    pane.insertBefore(note, pane.firstChild);
+}
+
+// Shows a page and resolves when its code has mounted.
+function switchTab(tabId) {
+    const id = TAB_ALIAS[tabId] || tabId;
+    const parent = TAB_PARENT[id] || id;
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.id === `nav-${parent}`);
+        if (item.setAttribute) item.setAttribute('aria-current', item.id === `nav-${parent}` ? 'page' : 'false');
+    });
+    const subnav = document.getElementById('macro-subnav');
+    if (subnav) subnav.hidden = parent !== 'macro';
     syncTimeframeButtons();
 
-    if (tabId === 'equity' && !activeEquityTicker && equityData['RY.TO']) {
-        selectEquityTicker('RY.TO');
+    if (id !== 'research') {
+        const research = document.getElementById('research');
+        const coverage = document.getElementById('coverage-root');
+        if (research) research.classList.remove('review-open', 'coverage-open');
+        if (coverage) coverage.hidden = true;
     }
-
-    document.body.classList.toggle('world-monitor-active', tabId === 'world');
-    var researchPane = document.getElementById('research');
-    if (researchPane) {
-        researchPane.classList.remove('review-open');
-        if (tabId !== 'research') {
-            researchPane.classList.remove('coverage-open');
-            var coverageRoot = document.getElementById('coverage-root');
-            if (coverageRoot) coverageRoot.hidden = true;
-        }
-    }
-    if (tabId === 'portfolio') {
-        var portfolioPane = document.getElementById('portfolio');
-        if (portfolioPane) portfolioPane.focus();
-    }
-    if (tabId !== 'world') {
-        const statusPanel = document.getElementById('data-status-panel');
-        if (statusPanel) statusPanel.classList.remove('ds-open');
-    }
-    if (tabId === 'world' && typeof KutunWorld !== 'undefined' && KutunWorld.onTabShown) KutunWorld.onTabShown();
+    if (id === 'macro') markMacroView(macroView);
+    if (id === 'fx') { ensureReferenceData(); updateMasterChart(); }
+    return loadPage(id).then(() => {
+        if (id === 'world' && KutunWorld.onTabShown) KutunWorld.onTabShown();
+        if (id === 'portfolio') document.getElementById('portfolio').focus();
+    }).catch(err => { console.error(err); showLoadError(id, err); });
 }
 
-
-// ============================================================
-// 8. EQUITY TERMINAL
-// ============================================================
-let activeEquityRegion = 'ALL';
-let activeEquitySector = 'ALL';
-
-function setEquityRegion(region) {
-    activeEquityRegion = region;
-    ['all', 'us', 'can'].forEach(r => {
-        const btn = document.getElementById(`filter-region-${r}`);
-        if (btn) btn.classList.remove('active');
+// Secondary navigation inside Macro & Geopolitics.
+let macroView = 'news';     // 'news' | 'events'; the map, impact and timeline views belong to the world page
+function markMacroView(view) {
+    ['news', 'events', 'geo', 'impact', 'timeline'].forEach(v => {
+        const b = document.getElementById(`macro-nav-${v}`);
+        if (b) { b.classList.toggle('on', v === view); b.setAttribute('aria-pressed', v === view ? 'true' : 'false'); }
     });
-    const activeBtn = document.getElementById(`filter-region-${region.toLowerCase()}`);
-    if (activeBtn) activeBtn.classList.add('active');
-    renderEquityWatchlist();
+    if (view !== 'news' && view !== 'events') return;
+    macroView = view;
+    document.getElementById('macro-view-news').hidden = view !== 'news';
+    document.getElementById('macro-view-events').hidden = view !== 'events';
+    if (view === 'events') { ensureReferenceData(); renderEventStudy(); }
 }
 
-function setEquitySector(sector) {
-    activeEquitySector = sector;
-    renderEquityWatchlist();
-}
-
-function buildEquityWatchlist() {
-    const sectorSelect = document.getElementById('filter-sector');
-    if (sectorSelect) {
-        const sectors = new Set();
-        if (equityData && typeof equityData === 'object' && !Array.isArray(equityData)) {
-            Object.values(equityData).forEach(data => {
-                if (data && typeof data === 'object' && !Array.isArray(data) && data.metadata?.sector && data.metadata.sector !== 'N/A') {
-                    sectors.add(data.metadata.sector);
-                }
-            });
-        }
-        sectorSelect.innerHTML = '<option value="ALL">All Sectors</option>';
-        Array.from(sectors).sort().forEach(sec => {
-            const opt = document.createElement('option');
-            opt.value = sec; opt.textContent = sec;
-            sectorSelect.appendChild(opt);
-        });
+function showMacroView(view) {
+    if (view === 'news' || view === 'events') {
+        macroView = view;
+        return switchTab('macro');
     }
-    renderEquityWatchlist();
-}
-
-function renderEquityWatchlist() {
-    const container = document.getElementById('equity-watchlist');
-    if (!container) return;
-    container.innerHTML = '';
-
-    if (!equityData || typeof equityData !== 'object' || Array.isArray(equityData) || Object.keys(equityData).length === 0) {
-        container.innerHTML = '<div style="padding:20px;color:#555;font-size:0.75rem;">Equity data invalid or unavailable.</div>';
-        return;
-    }
-
-    let filteredTickers = Object.keys(equityData).filter(symbol => {
-        const data = equityData[symbol];
-        if (!data || typeof data !== 'object' || Array.isArray(data)) return false;
-        const isCan = symbol.endsWith('.TO');
-        if (activeEquityRegion === 'US'  && isCan)  return false;
-        if (activeEquityRegion === 'CAN' && !isCan) return false;
-        if (activeEquitySector !== 'ALL' && data.metadata?.sector !== activeEquitySector) return false;
-        return true;
-    });
-
-    if (filteredTickers.length === 0) {
-        const hasAnyValid = Object.values(equityData).some(d => d && typeof d === 'object' && !Array.isArray(d));
-        if (!hasAnyValid) {
-            container.innerHTML = '<div style="padding:20px;color:#555;font-size:0.75rem;">Equity data invalid or unavailable.</div>';
-        } else {
-            container.innerHTML = '<div style="padding:20px;color:#666;text-align:center;">No tickers match criteria.</div>';
-        }
-        return;
-    }
-
-    filteredTickers.forEach(symbol => {
-        const data = equityData[symbol];
-        const row = document.createElement('div');
-        row.className = 'watchlist-item';
-        if (symbol === activeEquityTicker) row.classList.add('active');
-        row.id = `watchlist-${symbol.replace('.', '-')}`;
-        row.onclick = () => selectEquityTicker(symbol);
-        row.innerHTML = `
-            <span class="watchlist-ticker">${symbol}</span>
-            <span class="watchlist-name">${(data && typeof data === 'object' && data.metadata?.longName) || symbol}</span>
-        `;
-        container.appendChild(row);
-    });
-
-    if (activeEquityTicker && !filteredTickers.includes(activeEquityTicker)) {
-        selectEquityTicker(filteredTickers[0]);
-    } else if (!activeEquityTicker && filteredTickers.length > 0) {
-        selectEquityTicker(filteredTickers[0]);
-    }
-}
-
-function selectEquityTicker(symbol) {
-    activeEquityTicker = symbol;
-    const data = (equityData && typeof equityData === 'object' && !Array.isArray(equityData)) ? equityData[symbol] : null;
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-        const wrap = document.getElementById('equity-canvas-wrap');
-        const canvas = document.getElementById('equity-canvas');
-        if (equityChart) { equityChart.destroy(); equityChart = null; }
-        showChartMessage(wrap, canvas, `No valid equity data for ${symbol || 'selected ticker'}`);
-        return;
-    }
-
-    document.querySelectorAll('.watchlist-item').forEach(el => el.classList.remove('active'));
-    document.getElementById(`watchlist-${symbol.replace('.', '-')}`)?.classList.add('active');
-
-    const tickerEl = document.getElementById('equity-main-ticker');
-    const nameEl   = document.getElementById('equity-main-name');
-    const summaryEl= document.getElementById('equity-summary');
-
-    if (tickerEl)  tickerEl.textContent = symbol;
-    if (nameEl)    nameEl.textContent   = data.metadata?.longName || symbol;
-    if (summaryEl) summaryEl.textContent = data.metadata?.longBusinessSummary || 'No summary available.';
-
-    const format = (val, prefix = '$') => (val === 'N/A' || val == null) ? 'N/A' : `${prefix}${val.toLocaleString()}`;
-
-    const priceEl  = document.getElementById('stat-price');
-    const mcapEl   = document.getElementById('stat-mcap');
-    const peEl     = document.getElementById('stat-pe');
-    const sectorEl = document.getElementById('stat-sector');
-    const h52El    = document.getElementById('stat-52h');
-    const l52El    = document.getElementById('stat-52l');
-
-    if (priceEl)  priceEl.textContent  = format(data.metadata?.currentPrice);
-    if (mcapEl)   mcapEl.textContent   = data.metadata?.marketCap && data.metadata.marketCap !== 'N/A'
-        ? '$' + (data.metadata.marketCap / 1e12).toFixed(2) + 'T' : 'N/A';
-    if (peEl)     peEl.textContent     = data.metadata?.trailingPE ?? 'N/A';
-    if (sectorEl) sectorEl.textContent = data.metadata?.sector || 'N/A';
-    if (h52El)    h52El.textContent    = format(data.metadata?.fiftyTwoWeekHigh);
-    if (l52El)    l52El.textContent    = format(data.metadata?.fiftyTwoWeekLow);
-
-    renderEquityChart(symbol);
-}
-
-function renderEquityChart(symbol) {
-    const data = (equityData && typeof equityData === 'object' && !Array.isArray(equityData)) ? equityData[symbol] : null;
-    const wrap = document.getElementById('equity-canvas-wrap');
-    const canvas = document.getElementById('equity-canvas');
-
-    if (equityChart) { equityChart.destroy(); equityChart = null; }
-
-    if (!data || typeof data !== 'object' || Array.isArray(data) || !data.historical_prices || typeof data.historical_prices !== 'object' || Array.isArray(data.historical_prices)) {
-        showChartMessage(wrap, canvas, `No price history available for ${symbol}`);
-        return;
-    }
-
-    const labels = Object.keys(data.historical_prices);
-    const prices = Object.values(data.historical_prices);
-
-    if (labels.length === 0) {
-        showChartMessage(wrap, canvas, `No price observations for ${symbol}`);
-        return;
-    }
-
-    // Restore canvas if it was hidden
-    if (canvas) canvas.style.display = '';
-    const old = wrap ? wrap.querySelector('.chart-no-data-msg') : null;
-    if (old) old.remove();
-
-    const ctx = canvas.getContext('2d');
-    equityChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels,
-            datasets: [{
-                label: 'Price (snapshot)',
-                data: prices,
-                borderColor: '#00ff00',
-                borderWidth: 1.5,
-                pointRadius: 0,
-                tension: 0,
-                fill: true,
-                backgroundColor: 'rgba(0,255,0,0.05)'
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    mode: 'index', intersect: false,
-                    callbacks: { label: ctx => `Price: $${ctx.parsed.y.toFixed(2)}` }
-                }
-            },
-            scales: {
-                x: { ticks: { color: '#666', maxTicksLimit: 12, font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } },
-                y: { ticks: { color: '#666', font: { family: 'Roboto Mono', size: 10 } }, grid: { color: '#1a1a1a' } }
-            }
-        }
+    markMacroView(view);
+    return switchTab('world').then(() => {
+        const button = document.getElementById(`world-mode-${view}`);
+        if (button) button.click();
     });
 }
 

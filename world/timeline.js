@@ -5,6 +5,7 @@
     var Analogues = root.KutunAnalogues;
     if (!Core) return;
 
+    var LANE_NAMES = { 'monetary-policy': 'Monetary policy', 'elections-policy': 'Elections and policy', geopolitical: 'Geopolitics', 'supply-demand': 'Supply and demand', 'company-catalyst': 'Company catalysts' };
     var catalog = [];
     var filterInstrument = '';
     var horizonMonths = 24;
@@ -77,7 +78,7 @@
             Core.LANES.forEach(function (lane) {
                 var laneEvents = events.filter(function (ev) { return ev.lane === lane; });
                 var row = el(doc, 'div', 'tl-lane');
-                row.appendChild(el(doc, 'h3', '', lane));
+                row.appendChild(el(doc, 'h3', '', LANE_NAMES[lane] || lane));
                 var track = el(doc, 'div', 'tl-track');
                 laneEvents.forEach(function (ev) {
                     var when = ev.expectedStart || ev.officialDate;
@@ -173,7 +174,7 @@
             run.type = 'button';
             run.addEventListener('click', function () {
                 var series = [];
-                var eq = root.equityData && root.equityData['TNZ.TO'];
+                var eq = root.KutunSavedEquities && root.KutunSavedEquities['TNZ.TO'];
                 var prices = eq && eq.historical_prices;
                 if (prices) Object.keys(prices).sort().forEach(function (d) { if (typeof prices[d] === 'number') series.push({ date: d, price: prices[d] }); });
                 var result = Analogues.windowReturn(series, past.value, '1M');

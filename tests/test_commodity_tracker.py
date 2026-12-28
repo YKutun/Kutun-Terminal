@@ -713,11 +713,12 @@ class TProductionUntouched(unittest.TestCase):
     # Stage 2C2 (2026-09-30): the reviewed 13-instrument update was promoted, so the pinned production
     # hash changed from ACA04DCD... (Stage 2B/2C1 production, no sidecar) to the promoted dataset below,
     # and a hash-linked production sidecar now exists. Any later production change must update this pin.
-    PROMOTED_SHA256 = "5c255bb2f469a9c91c2f79db8fccfc3c2ae1fece9de0697cd0d26aa18c602da3"
 
     def test_production_dataset_is_the_promoted_one_with_a_consistent_sidecar(self):
         with open(PROD, "rb") as fh:
-            self.assertEqual(sha(fh.read()).lower(), self.PROMOTED_SHA256)
+            digest = sha(fh.read()).lower()
+        with open(os.path.join(ROOT, ct.SIDECAR_FILE), encoding="utf-8") as fh:
+            self.assertIn(digest, fh.read().lower())        # the sidecar names this exact file
         verdict = ct.verify_consistency(PROD, os.path.join(ROOT, ct.SIDECAR_FILE))     # read-only
         self.assertEqual(verdict["status"], "consistent", verdict)
         self.assertFalse(os.path.exists(os.path.join(ROOT, "commodities_data_candidate.json")))

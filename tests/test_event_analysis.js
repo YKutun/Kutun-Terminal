@@ -289,7 +289,7 @@ async function loadApp(opts = {}) {
         'macro_events.json': opts.events || EVENTS_MAIN,
         'sector_historical.json': opts.sectors || DEFAULT_SECTORS,
         'live_news.json': [],
-        'equity_data.json': {}
+        'cache/refresh_status.json': { datasets: [] }
     };
     const now = opts.now || DEFAULT_NOW;
     const nowMs = Date.parse(now);
@@ -591,7 +591,7 @@ section('3. Latest Snapshot exits event mode and clears custom range', async () 
     check('reset: barometer chart redrawn (live)', app.liveChart('barometer-canvas') !== null);
     const sub = app.byId('master-chart-subtitle');
     check('reset: event subtitle cleared and hidden', sub && sub.textContent === '' && sub.style.display === 'none');
-    check('reset: impact panel shows snapshot placeholder', app.panelHtml().includes('LATEST SNAPSHOT ACTIVE'));
+    check('reset: impact panel shows snapshot placeholder', app.panelHtml().includes('Select an event to see'));
 
     // Snapshot-mode timeframe button clears custom range
     app.run("activeCustomRange = { start: new Date('2015-01-01'), end: new Date('2015-02-01') }");
@@ -607,7 +607,7 @@ section('4. Horizon controls update both charts, buttons and panel', async () =>
     app.click(app.all('.event-btn')[0]);
     app.flush();
     // [horizon, index of the endpoint in the Gold/WTI fixture (baseline idx 1 + n)]
-    const H = [['1W', 6], ['1M', 23], ['3M', 64], ['6M', 127], ['YTD', 260], ['1Y', 253], ['5Y', 1261], ['MAX', 1299]];
+    const H = [['1W', 6], ['1M', 22], ['3M', 64], ['6M', 127], ['YTD', 260], ['1Y', 253], ['5Y', 1261], ['MAX', 1299]];
     H.forEach(([h, endIdx], i) => {
         const control = (i % 2 === 0) ? `master-tf-${h}` : `baro-tf-${h}`; // alternate between tabs
         app.click(control);
@@ -681,7 +681,7 @@ section('5. Pre-event context does not change the return baseline', async () => 
 section('6. Exact baseline, endpoint, price and return values', async () => {
     const app = await mainApp();
     const G = LIN_GOLD;
-    const H = [['1W', 5, 6, '2015-01-09', '4.95'], ['1M', 22, 23, '2015-02-03', '21.78'],
+    const H = [['1W', 5, 6, '2015-01-09', '4.95'], ['1M', 21, 22, '2015-02-02', '20.79'],
         ['3M', 63, 64, '2015-04-01', '62.38'], ['6M', 126, 127, '2015-06-29', '124.75'],
         ['1Y', 252, 253, '2015-12-22', '249.50'], ['5Y', 1260, 1261, '2019-11-01', '1247.52']];
     H.forEach(([h, n, idx, endDate, pct]) => {
@@ -707,17 +707,17 @@ section('6. Exact baseline, endpoint, price and return values', async () => {
     app.flush();
     let rows = parseAudit(app.panelHtml());
     eq('panel Gold baseline', rows.Gold.base, '$101.00');
-    eq('panel Gold returns 1D/1W/1M/1Y', rows.Gold.cells, ['+0.99%', '+4.95%', '+21.78%', '+249.50%']);
+    eq('panel Gold returns 1D/1W/1M/3M', rows.Gold.cells, ['+0.99%', '+4.95%', '+20.79%', '+62.38%']);
     eq('panel WTI baseline', rows['WTI Crude'].base, '$51.00');
-    eq('panel WTI returns 1D/1W/1M/1Y', rows['WTI Crude'].cells, ['+1.96%', '+9.80%', '+43.14%', '+494.12%']);
+    eq('panel WTI returns 1D/1W/1M/3M', rows['WTI Crude'].cells, ['+1.96%', '+9.80%', '+41.18%', '+123.53%']);
     eq('panel Gold 1D tooltip (endpoint date/price + baseline)', rows.Gold.titles[0],
         '1D (T+1): 2015-01-05 @ $102.00 (Baseline: 2015-01-02 @ $101.00)');
     eq('panel Gold 1W tooltip', rows.Gold.titles[1], '1W (T+5): 2015-01-09 @ $106.00 (Baseline: 2015-01-02 @ $101.00)');
-    eq('panel Gold 1M tooltip', rows.Gold.titles[2], '1M (T+22): 2015-02-03 @ $123.00 (Baseline: 2015-01-02 @ $101.00)');
-    eq('panel Gold 1Y tooltip', rows.Gold.titles[3], '1Y (T+252): 2015-12-22 @ $353.00 (Baseline: 2015-01-02 @ $101.00)');
+    eq('panel Gold 1M tooltip', rows.Gold.titles[2], '1M (T+21): 2015-02-02 @ $122.00 (Baseline: 2015-01-02 @ $101.00)');
+    eq('panel Gold 3M tooltip', rows.Gold.titles[3], '3M (T+63): 2015-04-01 @ $164.00 (Baseline: 2015-01-02 @ $101.00)');
     let boxes = parseBoxes(app.panelHtml());
-    eq('1M box winner (WTI 22/51)', boxes.winner, { name: 'WTI CRUDE', stats: '1M RETURN: +43.14%' });
-    eq('1M box loser (Gold 22/101)', boxes.loser, { name: 'GOLD', stats: '1M RETURN: +21.78%' });
+    eq('1M box winner (WTI 21/51)', boxes.winner, { name: 'WTI CRUDE', stats: '1M RETURN: +41.18%' });
+    eq('1M box loser (Gold 21/101)', boxes.loser, { name: 'GOLD', stats: '1M RETURN: +20.79%' });
 
     app.click('master-tf-5Y');
     boxes = parseBoxes(app.panelHtml());
@@ -725,7 +725,7 @@ section('6. Exact baseline, endpoint, price and return values', async () => {
     eq('5Y box loser (Gold 1260/101)', boxes.loser, { name: 'GOLD', stats: '5Y RETURN: +1247.52%' });
     check('5Y box shows endpoint date and price', app.panelHtml().includes('$101.00 (2015-01-02) → $1361.00 (2019-11-01)'));
     rows = parseAudit(app.panelHtml());
-    eq('T+n table is independent of the selected horizon', rows.Gold.cells, ['+0.99%', '+4.95%', '+21.78%', '+249.50%']);
+    eq('T+n table is independent of the selected horizon', rows.Gold.cells, ['+0.99%', '+4.95%', '+20.79%', '+62.38%']);
 
     // Sector backtest table uses the same offsets
     const sectorText = textOf(app.byId('sector-flow-container'));
@@ -880,8 +880,8 @@ const b9 = (mut) => { const p = B9_BASE.map((_, i) => 100 + i); mut(p); return {
 const B9_WTI = { labels: B9_BASE, prices: B9_BASE.map((_, i) => 50 + i) };
 
 section('9b-i. Null price at the horizon endpoint (UI panels and master chart)', async () => {
-    // Gold prices[23] (the 1M endpoint for event 2015-01-05) is null.
-    const app = await loadApp({ commodities: { Gold: b9(p => { p[23] = null; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
+    // Gold prices[22] (the 1M endpoint for event 2015-01-05) is null.
+    const app = await loadApp({ commodities: { Gold: b9(p => { p[22] = null; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
     app.click(app.all('.event-btn')[0]);
     app.flush();
     const errs = app.takeTimerErrors(); // uncaught errors from deferred callbacks, as a browser would report them
@@ -893,7 +893,7 @@ section('9b-i. Null price at the horizon endpoint (UI panels and master chart)',
     const rendered = 'Gold' in rows && 'WTI Crude' in rows;
     check('impact panel is still rendered after a null endpoint (not left blank)', rendered, 'D2');
     if (rows.Gold) {
-        eq('null endpoint: T+22 cell is N/A (not a number)', rows.Gold.cells[2], 'N/A');
+        eq('null endpoint: T+21 cell is N/A (not a number)', rows.Gold.cells[2], 'N/A');
         eq('null endpoint: other offsets unaffected', [rows.Gold.cells[0], rows.Gold.cells[1]], ['+0.99%', '+4.95%']);
     }
     check('null endpoint must not be reported as a -100.00% horizon return', rendered && !/-100\.00%/.test(app.panelHtml()), 'D2');
@@ -901,7 +901,7 @@ section('9b-i. Null price at the horizon endpoint (UI panels and master chart)',
         textOf(app.byId('sector-flow-container')).includes('RETROSPECTIVE PRICE IMPACT'), 'D2');
     const mc = app.liveChart('master-canvas');
     const goldData = mc.config.data.datasets[0].data;
-    eq('null endpoint: master chart leaves a gap (null) at 2015-02-03', goldData[mc.config.data.labels.indexOf('2015-02-03')], null);
+    eq('null endpoint: master chart leaves a gap (null) at 2015-02-02', goldData[mc.config.data.labels.indexOf('2015-02-02')], null);
     eq('null endpoint: master chart spanGaps false', mc.config.data.datasets[0].spanGaps, false);
 });
 
@@ -942,9 +942,9 @@ section('9b-iv. Sector backtest with a null observation', async () => {
     const rowText = row ? stripTags(row._html) : '';
     evidence('D4 XLK row', rowText);
     const pick = (label) => { const m = new RegExp(`${label}:\\s*(\\S+)`).exec(rowText); return m ? m[1] : null; };
-    eq('sector backtest: 1W (T+5 = 56 vs 51) is +9.80%', pick('1W'), '9.80%');
-    eq('sector backtest: 1M (T+22 = 73 vs 51) is +43.14%', pick('1M'), '43.14%');
-    eq('sector backtest: 1Y beyond history is N/A', pick('1Y'), 'N/A');
+    eq('sector backtest: 1W (T+5 = 56 vs 51) is +9.80%', pick('1W'), '+9.80%');
+    eq('sector backtest: 1M (T+21 = 72 vs 51) is +41.18%', pick('1M'), '+41.18%');
+    eq('sector backtest: 3M beyond history is N/A', pick('3M'), 'N/A');
     check('sector backtest: null observation at T+1 is N/A, not -100.00%', pick('1D') === 'N/A', 'D4');
 });
 
@@ -1012,8 +1012,8 @@ section('11. Incomplete horizons are explicit, never silently substituted', asyn
 
     // Slicer level
     const g = slice(short(100).labels, short(100).prices, '2015-01-05', '1M', app);
-    eq('slicer: 1M flagged incomplete with real counts', [g.horizonComplete, g.requestedObs, g.actualPostEventObs, g.endDate], [false, 22, 13, '2015-01-21']);
-    check('slicer: reason states requested vs available', (g.incompleteReason || '').includes('Requested 22 trading obs (1M)') && g.incompleteReason.includes('history ends after 13 obs'));
+    eq('slicer: 1M flagged incomplete with real counts', [g.horizonComplete, g.requestedObs, g.actualPostEventObs, g.endDate], [false, 21, 13, '2015-01-21']);
+    check('slicer: reason states requested vs available', (g.incompleteReason || '').includes('Requested 21 trading obs (1M)') && g.incompleteReason.includes('history ends after 13 obs'));
     const lin = slice(LIN_GOLD.labels.slice(0, 1100), LIN_GOLD.prices.slice(0, 1100), '2015-01-05', '5Y', app);
     eq('slicer: 5Y on 1100 obs incomplete, 1098 post-baseline obs, ends at last obs',
         [lin.horizonComplete, lin.actualPostEventObs, lin.endDate], [false, 1098, LIN_GOLD.labels[1099]]);
@@ -1117,7 +1117,7 @@ section('13. Deferred panel update must not outlive Latest Snapshot', async () =
     check('state is snapshot', app.state().active === false);
     evidence('D8 panel after reset+flush', app.panelHtml().replace(/\s+/g, ' ').slice(0, 160));
     evidence('D8 sector header after reset+flush', textOf(app.byId('sector-flow-container')).replace(/\s+/g, ' ').slice(0, 120));
-    check('impact panel still shows the snapshot placeholder', app.panelHtml().includes('LATEST SNAPSHOT ACTIVE'), 'D8');
+    check('impact panel still shows the snapshot placeholder', app.panelHtml().includes('Select an event to see'), 'D8');
     const sectorText = textOf(app.byId('sector-flow-container'));
     check('sector panel still shows trailing (snapshot) returns, not the event backtest',
         sectorText.includes('TRAILING PRICE RETURNS') && !sectorText.includes('RETROSPECTIVE PRICE IMPACT'), 'D8');
@@ -1140,7 +1140,7 @@ const boxText = (b) => b ? `${b.name} | ${b.stats}` : 'null';
 const noBadTokens = (html) => !/Infinity|NaN|undefined|-100\.00%/.test(html);
 
 section('14a. Undefined endpoint: panels keep rendering, value is unavailable', async () => {
-    const app = await loadApp({ commodities: { Gold: b9(p => { p[23] = undefined; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
+    const app = await loadApp({ commodities: { Gold: b9(p => { p[22] = undefined; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
     app.click(app.all('.event-btn')[0]);
     app.flush();
     check('no uncaught deferred exception', app.takeTimerErrors().length === 0, 'D2');
@@ -1148,8 +1148,8 @@ section('14a. Undefined endpoint: panels keep rendering, value is unavailable', 
     const rows = parseAudit(html);
     check('both instruments rendered', 'Gold' in rows && 'WTI Crude' in rows, 'D2');
     check('panel has no Infinity/NaN/undefined/-100.00%', noBadTokens(html), 'D2');
-    if (rows.Gold) eq('Gold T+22 (undefined endpoint) is N/A', rows.Gold.cells[2], 'N/A');
-    check('Gold T+22 tooltip gives a concise reason', !!rows.Gold && /unavailable \(price missing or invalid\)/.test(rows.Gold.titles[2] || ''), 'D2');
+    if (rows.Gold) eq('Gold T+21 (undefined endpoint) is N/A', rows.Gold.cells[2], 'N/A');
+    check('Gold T+21 tooltip gives a concise reason', !!rows.Gold && /unavailable \(price missing or invalid\)/.test(rows.Gold.titles[2] || ''), 'D2');
     check('Gold horizon cell says N/A with reason', /N\/A \(price missing or invalid\)/.test(stripTags(html)), 'D2');
     const boxes = parseBoxes(html);
     check('winner is the only valid instrument (WTI Crude)', boxes.winner && boxes.winner.name === 'WTI CRUDE' && hasNumericHorizonReturn(boxes.winner.stats, '1M'), 'D3');
@@ -1161,15 +1161,15 @@ section('14a. Undefined endpoint: panels keep rendering, value is unavailable', 
 section('14b. Non-finite / non-numeric values in baseline and endpoint paths', async () => {
     const variants = [['null', null], ['undefined', undefined], ['NaN', NaN], ['Infinity', Infinity], ['-Infinity', -Infinity], ['numeric string', '123']];
     for (const [name, v] of variants) {
-        // Endpoint (Gold prices[23] is the 1M endpoint for 2015-01-05)
-        const e = await loadApp({ commodities: { Gold: b9(p => { p[23] = v; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
+        // Endpoint (Gold prices[22] is the 1M endpoint for 2015-01-05)
+        const e = await loadApp({ commodities: { Gold: b9(p => { p[22] = v; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
         e.run("selectBarometerCommodity('Gold')");
         e.click(e.all('.event-btn')[0]);
         e.flush();
         check(`endpoint ${name}: no uncaught exception`, e.takeTimerErrors().length === 0, 'D2');
         check(`endpoint ${name}: panel has no Infinity/NaN/undefined/-100%`, noBadTokens(e.panelHtml()), name === 'Infinity' || name === '-Infinity' ? 'D1' : 'D2');
         const g = parseAudit(e.panelHtml()).Gold;
-        check(`endpoint ${name}: Gold T+22 is N/A, WTI still rendered`, !!g && g.cells[2] === 'N/A' && 'WTI Crude' in parseAudit(e.panelHtml()), 'D1');
+        check(`endpoint ${name}: Gold T+21 is N/A, WTI still rendered`, !!g && g.cells[2] === 'N/A' && 'WTI Crude' in parseAudit(e.panelHtml()), 'D1');
         const md = e.liveChart('master-canvas').config.data.datasets[0].data;
         check(`endpoint ${name}: master chart points finite or null`, md.every(x => x === null || Number.isFinite(x)), 'D1');
         const bd = e.liveChart('barometer-canvas').config.data.datasets[0].data;
@@ -1202,31 +1202,31 @@ section('14b. Non-finite / non-numeric values in baseline and endpoint paths', a
     const pick = (txt, l) => { const m = new RegExp(`${l}:\\s*(\\S+)`).exec(txt); return m ? m[1] : null; };
     const xlk = rowOf('TECHNOLOGY (XLK)'), xlf = rowOf('FINANCIALS (XLF)'), xle = rowOf('ENERGY (XLE)');
     // CHANGED (requirement B). Old expectation: invalid nearest baseline => every horizon N/A. New: the sector uses the
-    // same policy as the charts and searches past it to idx 0 (50, 4 days before the event): 1W = 55/50, 1M = 72/50.
-    eq('sector: invalid nearest baseline is searched past (same policy as charts): 1W/1M from the earlier baseline', [pick(xlk, '1W'), pick(xlk, '1M')], ['10.00%', '44.00%'], 'D4');
+    // same policy as the charts and searches past it to idx 0 (50, 4 days before the event): 1W = 55/50, 1M = 71/50.
+    eq('sector: invalid nearest baseline is searched past (same policy as charts): 1W/1M from the earlier baseline', [pick(xlk, '1W'), pick(xlk, '1M')], ['+10.00%', '+42.00%'], 'D4');
     const s2 = await loadApp({ events: [EVENTS_MAIN[0]], sectors: { XLK: base.map((r, i) => (i <= 1 ? { x: r.x, y: i === 0 ? null : Infinity } : r)), XLF: base } });
     s2.click(s2.all('.event-btn')[0]);
     s2.flush();
     const xlk2 = (s2.byId('sector-flow-container').children.find(c => c._html.includes('TECHNOLOGY (XLK)')) || { _html: '' });
     check('sector: no usable baseline at all => every horizon of that sector is N/A, row kept with reason, other sector unaffected',
-        ['1D', '1W', '1M', '1Y'].every(h => pick(stripTags(xlk2._html), h) === 'N/A') && /no valid pre-event price/.test(xlk2.title || '') &&
-        (() => { const r = s2.byId('sector-flow-container').children.find(c => c._html.includes('FINANCIALS (XLF)')); return !!r && pick(stripTags(r._html), '1W') === '9.80%'; })(), 'D4');
-    check('sector: valid sector beside it is unaffected', pick(xlf, '1W') === '9.80%' && pick(xlf, '1M') === '43.14%', 'D4');
-    check('sector: invalid endpoint only blanks its own horizon', pick(xle, '1W') === 'N/A' && pick(xle, '1D') !== 'N/A' && pick(xle, '1M') === '43.14%', 'D4');
+        ['1D', '1W', '1M', '3M'].every(h => pick(stripTags(xlk2._html), h) === 'N/A') && /no valid pre-event price/.test(xlk2.title || '') &&
+        (() => { const r = s2.byId('sector-flow-container').children.find(c => c._html.includes('FINANCIALS (XLF)')); return !!r && pick(stripTags(r._html), '1W') === '+9.80%'; })(), 'D4');
+    check('sector: valid sector beside it is unaffected', pick(xlf, '1W') === '+9.80%' && pick(xlf, '1M') === '+41.18%', 'D4');
+    check('sector: invalid endpoint only blanks its own horizon', pick(xle, '1W') === 'N/A' && pick(xle, '1D') !== 'N/A' && pick(xle, '1M') === '+41.18%', 'D4');
     check('sector panel has no Infinity/NaN/-100%', noBadTokens(s.byId('sector-flow-container')._html + xlk + xlf + xle), 'D4');
 
     // Commodity part of the backtest: invalid endpoint / baseline in Gold
-    const c = await loadApp({ commodities: { Gold: b9(p => { p[6] = Infinity; p[23] = null; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
+    const c = await loadApp({ commodities: { Gold: b9(p => { p[6] = Infinity; p[22] = null; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
     c.click(c.all('.event-btn')[0]);
     c.flush();
     const goldRow = stripTags((c.byId('sector-flow-container').children.find(r => r._html.includes('GOLD')) || { _html: '' })._html);
-    check('commodity backtest row: invalid T+5 and T+22 are N/A, T+1 valid', pick(goldRow, '1W') === 'N/A' && pick(goldRow, '1M') === 'N/A' && pick(goldRow, '1D') !== 'N/A' && noBadTokens(goldRow), 'D4');
+    check('commodity backtest row: invalid T+5 and T+21 are N/A, T+1 valid', pick(goldRow, '1W') === 'N/A' && pick(goldRow, '1M') === 'N/A' && pick(goldRow, '1D') !== 'N/A' && noBadTokens(goldRow), 'D4');
 });
 
 section('14c. Incomplete / ineligible instruments are never ranked as completed', async () => {
     // Gold complete, WTI complete, Silver truncated (incomplete), Copper invalid endpoint
     const silver = linear('2015-01-01', 15, 10);
-    const copper = b9(p => { p[23] = NaN; });
+    const copper = b9(p => { p[22] = NaN; });
     const app = await loadApp({
         commodities: { Gold: { labels: B9_BASE, prices: B9_BASE.map((_, i) => 100 + i) }, 'WTI Crude': B9_WTI, Silver: silver, Copper: copper },
         events: [EVENTS_MAIN[0]]
@@ -1236,18 +1236,18 @@ section('14c. Incomplete / ineligible instruments are never ranked as completed'
     const html = app.panelHtml(), txt = stripTags(html);
     const boxes = parseBoxes(html);
     evidence('D3 mixed eligibility boxes', [boxText(boxes.winner), boxText(boxes.loser)]);
-    eq('winner = WTI CRUDE (+43.14%), loser = GOLD among eligible only',
+    eq('winner = WTI CRUDE (+41.18%), loser = GOLD among eligible only',
         [boxes.winner && boxes.winner.name, boxes.loser && boxes.loser.name], ['WTI CRUDE', 'GOLD']);
     check('winner/loser show numeric completed 1M returns', boxes.winner && boxes.loser && hasNumericHorizonReturn(boxes.winner.stats, '1M') && hasNumericHorizonReturn(boxes.loser.stats, '1M'), 'D3');
     check('note: ranking covers 2 of 4, names both exclusions',
         /Ranking covers 2 of 4 instruments/.test(txt) && /Silver \(incomplete horizon\)/.test(txt) && /Copper \(endpoint price missing or invalid\)/.test(txt), 'D3');
     const rows = parseAudit(html);
-    check('Silver row present with INCOMPLETE horizon status, not a percentage', /Silver\s*\$?[\d.]+.*INCOMPLETE \(\d+\/22 obs to 2015-01-21\)/.test(txt), 'D3');
+    check('Silver row present with INCOMPLETE horizon status, not a percentage', /Silver\s*\$?[\d.]+.*INCOMPLETE \(\d+\/21 obs to 2015-01-21\)/.test(txt), 'D3');
     check('partial Silver return is not labelled as a completed 1M return anywhere', !/Silver[^|]*1M RETURN/.test(txt) && !!rows.Silver, 'D3');
     check('no Infinity/NaN/undefined/-100%', noBadTokens(html), 'D3');
 
     // Nobody eligible: both complete-horizon series have an invalid endpoint
-    const none = await loadApp({ commodities: { Gold: b9(p => { p[23] = null; }), 'WTI Crude': b9(p => { p[23] = undefined; }) }, events: [EVENTS_MAIN[0]] });
+    const none = await loadApp({ commodities: { Gold: b9(p => { p[22] = null; }), 'WTI Crude': b9(p => { p[22] = undefined; }) }, events: [EVENTS_MAIN[0]] });
     none.click(none.all('.event-btn')[0]);
     none.flush();
     const nb = parseBoxes(none.panelHtml());
@@ -1280,7 +1280,7 @@ section('14d. Rapid event changes: only the most recent action is reflected', as
         const fresh = () => mainApp({ ignoreClearTimeout: ignoreClear });
         const snapshotOk = (app, tag) => {
             check(`${mode} ${tag}: state is snapshot and inactive`, app.state().active === false && app.run('activeEventMode') === false, 'D8');
-            check(`${mode} ${tag}: impact panel is the snapshot placeholder`, app.panelHtml().includes('LATEST SNAPSHOT ACTIVE'), 'D8');
+            check(`${mode} ${tag}: impact panel is the snapshot placeholder`, app.panelHtml().includes('Select an event to see'), 'D8');
             const st = textOf(app.byId('sector-flow-container'));
             check(`${mode} ${tag}: sector panel is the snapshot view`, st.includes('TRAILING PRICE RETURNS') && !st.includes('RETROSPECTIVE PRICE IMPACT'), 'D8');
             check(`${mode} ${tag}: today-btn active, no event button active, dropdown = snapshot`,
@@ -1518,13 +1518,13 @@ section('15d. Zero and negative baselines, negative endpoints', async () => {
     check('zero baseline: excluded with the percentage reason, no bad tokens', !('Gold' in parseAudit(zero.panelHtml())) && /baseline 0 on 2015-01-02 is not strictly positive/.test(stripTags(zero.panelHtml())) && noBadTokens(zero.panelHtml()));
 
     // Positive baseline, negative endpoint: valid arithmetic price change (Gold 1M endpoint = -10 vs 101)
-    const ne = await loadApp({ commodities: { Gold: b9(p => { p[23] = -10; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
+    const ne = await loadApp({ commodities: { Gold: b9(p => { p[22] = -10; }), 'WTI Crude': B9_WTI }, events: [EVENTS_MAIN[0]] });
     ne.click(ne.all('.event-btn')[0]);
     ne.flush();
     const nb = parseBoxes(ne.panelHtml()), nr = parseAudit(ne.panelHtml());
     eq('negative endpoint: Gold 1M cell is (-10-101)/101 = -109.90%', nr.Gold && nr.Gold.cells[2], '-109.90%');
     eq('negative endpoint: Gold is ranked (worst) with that return', nb.loser, { name: 'GOLD', stats: '1M RETURN: -109.90%' });
-    check('negative endpoint: card shows the negative price without a malformed "$-"', ne.panelHtml().includes('$101.00 (2015-01-02) → -$10.00 (2015-02-03)'));
+    check('negative endpoint: card shows the negative price without a malformed "$-"', ne.panelHtml().includes('$101.00 (2015-01-02) → -$10.00 (2015-02-02)'));
     const gd = ne.liveChart('master-canvas').config.data.datasets[0].data;
     check('negative endpoint: master chart plots the -109.9% point', gd.includes(-109.901));
 });
@@ -1636,9 +1636,9 @@ section('15f. Shared baseline policy across chart, audit table and sector return
     eq('barometer: baseline marker on 2015-01-01', bc.config.data.datasets[0].pointRadius[bc.config.data.labels.indexOf('2015-01-01')], 5);
     const sectorRow = (label) => stripTags(app.byId('sector-flow-container').children.find(c => c._html.includes(label))._html);
     const pick = (txt, l) => { const m = new RegExp(`${l}:\\s*(\\S+)`).exec(txt); return m ? m[1] : null; };
-    eq('audit table T+5 / T+22 (from the shared baseline)', [rows.Gold.cells[1], rows.Gold.cells[2]], ['+5.00%', '+22.00%']);
-    eq('sector XLK returns equal the Gold audit-table returns', [pick(sectorRow('TECHNOLOGY (XLK)'), '1W'), pick(sectorRow('TECHNOLOGY (XLK)'), '1M')], ['5.00%', '22.00%']);
-    eq('commodity backtest GOLD row equals the audit table too', [pick(sectorRow('GOLD'), '1W'), pick(sectorRow('GOLD'), '1M')], ['5.00%', '22.00%']);
+    eq('audit table T+5 / T+21 (from the shared baseline)', [rows.Gold.cells[1], rows.Gold.cells[2]], ['+5.00%', '+21.00%']);
+    eq('sector XLK returns equal the Gold audit-table returns', [pick(sectorRow('TECHNOLOGY (XLK)'), '1W'), pick(sectorRow('TECHNOLOGY (XLK)'), '1M')], ['+5.00%', '+21.00%']);
+    eq('commodity backtest GOLD row equals the audit table too', [pick(sectorRow('GOLD'), '1W'), pick(sectorRow('GOLD'), '1M')], ['+5.00%', '+21.00%']);
 
     // Baselines that differ by instrument are disclosed, not hidden behind one date
     const diff = await loadApp({ commodities: { Gold: { labels: B9_BASE, prices: B9_BASE.map((_, i) => 100 + i) }, 'WTI Crude': { labels: B9_BASE.filter((d, i) => i !== 1), prices: B9_BASE.filter((d, i) => i !== 1).map((_, i) => 50 + i) } }, events: [EVENTS_MAIN[0]] });
@@ -1648,13 +1648,13 @@ section('15f. Shared baseline policy across chart, audit table and sector return
 
     // Observation-based caveats stay visible
     const html = stripTags(app.panelHtml());
-    check('footnote: fixed observation counts are approximations, not verified calendar periods', /fixed observation counts \(5\/22\/63\/126\/252\/1260\) over the records present, not verified calendar periods/.test(html));
+    check('footnote: fixed observation counts are approximations, not verified calendar periods', /fixed observation counts \(5\/21\/63\/126\/252\/1260\) over the records present, not verified calendar periods/.test(html));
     check('footnote: baseline threshold is provisional and not a session check', /at most 7 calendar days old \(provisional quality threshold; it does not verify exchange sessions\)/.test(html));
     check('panel header: per-instrument baselines that differ are flagged, not hidden', /Baseline: varies by instrument/.test(html));
     const plain = await mainApp();
     plain.click(plain.all('.event-btn')[0]);
     plain.flush();
-    check('panel header: a shared baseline shows its date and age', /Baseline: 2015-01-02 \(latest finite price strictly before event; 3 day\(s\) before event\)/.test(stripTags(plain.panelHtml())));
+    check('panel header: a shared baseline shows its date and age', /Baseline: 2015-01-02 \(last close before 2015-01-05; 3 day\(s\) earlier\)/.test(stripTags(plain.panelHtml())));
     check('sector header discloses the baseline rule and limit', textOf(app.byId('sector-flow-container')).includes('at most 7 calendar days old'));
 });
 
@@ -1738,8 +1738,8 @@ section('16b. Latest Snapshot sector and commodity trailing returns (boot path)'
         XLE:  snSeries(i => i === 299 ? null : 100 + i),                // latest observation null
         XLF:  snSeries(i => i === 298 ? null : 100 + i),                // 1D baseline null
         XLV:  snSeries(i => i === 299 ? NaN : 100 + i),                 // latest NaN
-        XLY:  snSeries(i => i === 294 ? '394' : i === 277 ? Infinity : i === 47 ? -Infinity : 100 + i), // string / +Inf / -Inf baselines
-        XLI:  snSeries(i => i === 294 ? 0 : i === 277 ? -377 : 100 + i), // zero 1W baseline, negative 1M baseline
+        XLY:  snSeries(i => i === 294 ? '394' : i === 278 ? Infinity : i === 47 ? -Infinity : 100 + i), // string / +Inf / -Inf baselines
+        XLI:  snSeries(i => i === 294 ? 0 : i === 278 ? -378 : 100 + i), // zero 1W baseline, negative 1M baseline
         XLB:  snSeries(() => 100),                                       // valid, unchanged => 0.00%
         XLU:  snSeries(i => 100 + i).map((r, i) => i === 299 ? null : r), // latest RECORD is null (not just its price)
         XLP:  snSeries(i => i === 299 ? -50 : 100),                      // negative endpoint, positive baseline
@@ -1757,29 +1757,29 @@ section('16b. Latest Snapshot sector and commodity trailing returns (boot path)'
     check('header says trailing price returns (snapshot panel)', textOf(app.byId('sector-flow-container')).includes('TRAILING PRICE RETURNS'));
     check('no Infinity / NaN / undefined / -100.00% anywhere in the snapshot panel', !SNAP_BAD_TOKENS.test(html));
 
-    eq('valid sector XLK: exact trailing returns (0.25 / 1.27 / 5.84 / 171.43)', rows['TECHNOLOGY (XLK)'].cells, ['0.25%', '1.27%', '5.84%', '171.43%']);
+    eq('valid sector XLK: exact trailing returns (0.25 / 1.27 / 5.56 / 171.43)', rows['TECHNOLOGY (XLK)'].cells, ['+0.25%', '+1.27%', '+5.56%', '+171.43%']);
     eq('latest null: every horizon N/A (not -100.00%)', rows['ENERGY (XLE)'].cells, [na, na, na, na]);
-    eq('1D baseline null: only 1D is N/A, the others are computed', rows['FINANCIALS (XLF)'].cells, [na, '1.27%', '5.84%', '171.43%']);
+    eq('1D baseline null: only 1D is N/A, the others are computed', rows['FINANCIALS (XLF)'].cells, [na, '+1.27%', '+5.56%', '+171.43%']);
     eq('latest NaN: every horizon N/A', rows['HEALTHCARE (XLV)'].cells, [na, na, na, na]);
-    eq('numeric-string / +Infinity / -Infinity baselines: each horizon N/A, 1D still valid', rows['CONS. DISC. (XLY)'].cells, ['0.25%', na, na, na]);
-    eq('zero 1W baseline and negative 1M baseline are N/A; 1D and 1Y still valid', rows['INDUSTRIALS (XLI)'].cells, ['0.25%', na, na, '171.43%']);
+    eq('numeric-string / +Infinity / -Infinity baselines: each horizon N/A, 1D still valid', rows['CONS. DISC. (XLY)'].cells, ['+0.25%', na, na, na]);
+    eq('zero 1W baseline and negative 1M baseline are N/A; 1D and 1Y still valid', rows['INDUSTRIALS (XLI)'].cells, ['+0.25%', na, na, '+171.43%']);
     const xli = rows['INDUSTRIALS (XLI)'];
     check('zero / negative baseline reasons are in the tooltips', xli.titles.some(t => /baseline price is zero/.test(t)) && xli.titles.some(t => /baseline price is negative/.test(t)));
     eq('valid unchanged price: four real 0.00% returns, not N/A', rows['MATERIALS (XLB)'].cells, ['0.00%', '0.00%', '0.00%', '0.00%']);
     eq('null latest RECORD: N/A on every horizon and the panel still renders', rows['UTILITIES (XLU)'].cells, [na, na, na, na]);
     eq('negative endpoint with a positive baseline is a valid -150.00% change', rows['CONS. STAPLES (XLP)'].cells, ['-150.00%', '-150.00%', '-150.00%', '-150.00%']);
-    eq('short history: 1D computed (0.99%), longer horizons N/A', rows['REAL ESTATE (XLRE)'].cells, ['0.99%', na, na, na]);
+    eq('short history: 1D computed (0.99%), longer horizons N/A', rows['REAL ESTATE (XLRE)'].cells, ['+0.99%', na, na, na]);
     eq('malformed (non-list) sector series: N/A row with a reason, no exception', rows['COMM. SVCS (XLC)'].cells, [na, na, na, na]);
     check('malformed sector row carries its reason', rows['COMM. SVCS (XLC)'].titles.every(t => /series malformed/.test(t)));
     check('valid rows render alongside the bad ones (11 sector rows present)', Object.keys(rows).filter(k => /\(XL/.test(k)).length === 11);
 
     eq('Gold (latest null, numeric-string baseline): all horizons N/A', rows['GOLD'].cells, [na, na, na, na]);
-    eq('WTI Crude valid: exact trailing returns (0.29 / 1.45 / 6.73 / 259.79)', rows['WTI CRUDE'].cells, ['0.29%', '1.45%', '6.73%', '259.79%']);
+    eq('WTI Crude valid: exact trailing returns (0.29 / 1.45 / 6.40 / 259.79)', rows['WTI CRUDE'].cells, ['+0.29%', '+1.45%', '+6.40%', '+259.79%']);
 
     // Gold with only the 1W baseline stored as a string: other horizons still compute
     const g2 = { labels: SN_DATES, prices: SN_DATES.map((_, i) => i === 294 ? '394' : 100 + i) };
     const app2 = await loadApp({ sectors: { XLK: snSeries(i => 100 + i) }, commodities: { Gold: g2, 'WTI Crude': wtiGood }, events: EVENTS_MAIN });
-    eq('numeric-string baseline is unavailable for that horizon only', sectorRowsOf(app2)['GOLD'].cells, ['0.25%', na, '5.84%', '171.43%']);
+    eq('numeric-string baseline is unavailable for that horizon only', sectorRowsOf(app2)['GOLD'].cells, ['+0.25%', na, '+5.56%', '+171.43%']);
 
     // Negative finite commodity price at the endpoint with a positive baseline
     const wtiNeg = { labels: SN_DATES, prices: SN_DATES.map((_, i) => i === 299 ? -37.63 : 50 + i) };
@@ -1790,7 +1790,7 @@ section('16b. Latest Snapshot sector and commodity trailing returns (boot path)'
     // zero Gold baseline at 1W
     const goldZero = { labels: SN_DATES, prices: SN_DATES.map((_, i) => i === 294 ? 0 : 100 + i) };
     const app4 = await loadApp({ sectors: { XLK: snSeries(i => 100 + i) }, commodities: { Gold: goldZero, 'WTI Crude': wtiGood }, events: EVENTS_MAIN });
-    eq('zero commodity baseline: that horizon N/A, others computed', sectorRowsOf(app4)['GOLD'].cells, ['0.25%', na, '5.84%', '171.43%']);
+    eq('zero commodity baseline: that horizon N/A, others computed', sectorRowsOf(app4)['GOLD'].cells, ['+0.25%', na, '+5.56%', '+171.43%']);
 });
 
 section('16c. Latest Snapshot master chart: invalid values, unavailable series, displays', async () => {
@@ -1930,7 +1930,7 @@ section('16f. Event -> Latest Snapshot: no stale event panels, bad data stays un
         const sector = textOf(app.byId('sector-flow-container'));
         check(`${tag}: event state cleared`, s.active === false && s.archiveDate === null && app.run('activeEventMode') === false);
         check(`${tag}: sector panel is the snapshot view, identical to the boot snapshot`, sector.includes('TRAILING PRICE RETURNS') && !sector.includes('RETROSPECTIVE') && snapshotRows() === before);
-        check(`${tag}: impact panel is the snapshot placeholder, no event table`, app.panelHtml().includes('LATEST SNAPSHOT ACTIVE') && !app.panelHtml().includes('Archive:') && !app.panelHtml().includes('<table'));
+        check(`${tag}: impact panel is the snapshot placeholder, no event table`, app.panelHtml().includes('Select an event to see') && !app.panelHtml().includes('Archive:') && !app.panelHtml().includes('<table'));
         const sub = app.byId('master-chart-subtitle');
         check(`${tag}: event subtitle hidden`, sub && sub.textContent === '' && sub.style.display === 'none');
         const mc = app.liveChart('master-canvas');
@@ -2297,7 +2297,7 @@ section('17i. Sector and commodity trailing returns use validated, date-sorted s
     const app = await loadApp({ sectors, commodities: { Gold: goldDup, 'WTI Crude': wti }, events: EVENTS_MAIN });
     const rows = sectorRowsOf(app);
     const rowEl = (label) => app.byId('sector-flow-container').children.find(c => c._html.includes(label));
-    eq('valid sorted sector: exact trailing returns', rows['TECHNOLOGY (XLK)'].cells, ['0.25%', '1.27%', '5.84%', '171.43%']);
+    eq('valid sorted sector: exact trailing returns', rows['TECHNOLOGY (XLK)'].cells, ['+0.25%', '+1.27%', '+5.56%', '+171.43%']);
     eq('reverse-ordered source gives the same returns (dates and prices stay paired)', rows['ENERGY (XLE)'].cells, rows['TECHNOLOGY (XLK)'].cells);
     eq('source sector records were not reordered or mutated', app.run("JSON.stringify(sectorData.XLE)"), JSON.stringify(sectors.XLE));
     eq('duplicate date: row is N/A on every horizon', rows['FINANCIALS (XLF)'].cells, ['N/A', 'N/A', 'N/A', 'N/A']);
@@ -2307,10 +2307,10 @@ section('17i. Sector and commodity trailing returns use validated, date-sorted s
     eq('null record: row is N/A (no crash)', rows['CONS. DISC. (XLY)'].cells, ['N/A', 'N/A', 'N/A', 'N/A']);
     eq('commodity with a duplicate date: Gold row N/A', rows['GOLD'].cells, ['N/A', 'N/A', 'N/A', 'N/A']);
     check('commodity duplicate reason in the row tooltip', /duplicate date 2018-01-01/.test(rowEl('GOLD').title));
-    eq('valid WTI row unaffected by the rejected rows', rows['WTI CRUDE'].cells, ['0.29%', '1.45%', '6.73%', '259.79%']);
+    eq('valid WTI row unaffected by the rejected rows', rows['WTI CRUDE'].cells, ['+0.29%', '+1.45%', '+6.40%', '+259.79%']);
     const t = rowEl('TECHNOLOGY (XLK)').title;
     check('valid row tooltip discloses the actual latest date and comparison dates',
-        t.includes(`Latest observation ${SN_DATES[299]}`) && t.includes(`1D ${SN_DATES[298]}`) && t.includes(`1W ${SN_DATES[294]}`) && t.includes(`1M ${SN_DATES[277]}`) && t.includes(`1Y ${SN_DATES[47]}`) && /observation counts, not verified calendar periods/.test(t));
+        t.includes(`Latest observation ${SN_DATES[299]}`) && t.includes(`1D ${SN_DATES[298]}`) && t.includes(`1W ${SN_DATES[294]}`) && t.includes(`1M ${SN_DATES[278]}`) && t.includes(`1Y ${SN_DATES[47]}`) && /observation counts, not verified calendar periods/.test(t));
     check('no bad tokens in the panel', !SNAP_BAD_TOKENS.test(app.byId('sector-flow-container').children.map(c => c._html).join('')));
 });
 
@@ -2398,7 +2398,7 @@ section('19. Stage 2E: fetch cache, tooltip date association, single-observation
         app.fetchLog.length >= 5 && app.fetchLog.every(c => c.cache === 'no-store'));
     eq('runtime JSON URLs are the saved files (no collector invocation)',
         app.fetchLog.map(c => c.url).sort(),
-        ['commodities_data.json', 'equity_data.json', 'live_news.json', 'macro_events.json', 'sector_historical.json']);
+        ['cache/refresh_status.json', 'commodities_data.json', 'live_news.json', 'macro_events.json', 'sector_historical.json']);
 
     const fd = app.fn('fetchDataset');
     app.ctx.fetch = async () => ({ ok: false, status: 304 });
@@ -2521,6 +2521,32 @@ section('19. Stage 2E: fetch cache, tooltip date association, single-observation
     check('Lumber-only window explains the unavailable return and stays selectable',
         !!msg && /Single observation 2015-03-15; return unavailable/.test(msg.textContent) &&
         onlyLum.doc.checked.includes('Lumber'));
+});
+
+section('20. Event timing: the baseline is the last close before the first session that could react', async () => {
+    const ev = (name, date, first, extra) => Object.assign({ name, date, first_market_session: first, date_status: 'verified' }, extra);
+    const app = await loadApp({ events: [
+        ev('After close', '2015-02-06', '2015-02-09', { local_time: '20:00', timezone: 'EDT' }),
+        ev('Weekend', '2015-03-07', '2015-03-09', { local_time: '06:30', timezone: 'IDT' }),
+        ev('Holiday', '2015-02-12', '2015-02-13', { local_time: '16:00', timezone: 'CET' }),
+        ev('Same day', '2015-02-10', '2015-02-10'),
+        ev('Bad field', '2015-02-10', '2015-01-01')
+    ] });
+    const pick = (i) => { app.click(app.all('.event-btn')[i]); app.flush(); return app.state(); };
+    const text = (i) => app.run(`eventTimingText(macroEvents[${i}])`);
+    let s = pick(0);
+    eq('after-close Friday event: baseline is Friday close, not Thursday', [s.referenceDate, s.baselineDate, s.firstSessionDate], ['2015-02-09', '2015-02-06', '2015-02-09']);
+    check('after-close event says so', /after the US close/.test(text(0)));
+    s = pick(1);
+    eq('weekend event: Friday baseline, Monday first session', [s.referenceDate, s.baselineDate], ['2015-03-09', '2015-03-06']);
+    check('weekend event says so', /weekend/.test(text(1)));
+    s = pick(2);
+    eq('holiday event: baseline may be a close on the event date in a market that traded', [s.referenceDate, s.baselineDate], ['2015-02-13', '2015-02-12']);
+    check('holiday event says so', /US markets were closed/.test(text(2)));
+    s = pick(3);
+    eq('same-day event: previous close', [s.referenceDate, s.baselineDate], ['2015-02-10', '2015-02-09']);
+    s = pick(4);
+    eq('a first session before the event is ignored', s.referenceDate, '2015-02-10');
 });
 
 // ============================================================

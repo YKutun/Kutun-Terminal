@@ -25,8 +25,8 @@
     "numpy": "2.4.3"
   },
   "last_attempt": {
-    "started_utc": "2026-12-28T01:43:10.356854+00:00",
-    "completed_utc": "2026-12-28T01:43:10.356854+00:00",
+    "started_utc": "2026-12-28T02:23:51.103895+00:00",
+    "completed_utc": "2026-12-28T02:23:51.103895+00:00",
     "outcome": "success",
     "exit_status": 0,
     "batch_error": null,
@@ -68,8 +68,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5701,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "GBP/USD": {
@@ -100,8 +108,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5713,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "AUD/USD": {
@@ -132,8 +148,16 @@
         "first": "2006-05-16",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5361,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "USD/CAD": {
@@ -164,8 +188,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5716,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "USD/JPY": {
@@ -196,8 +228,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5701,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "USD/CHF": {
@@ -228,8 +268,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5714,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "USD/CNY": {
@@ -260,8 +308,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5719,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "EUR/CAD": {
@@ -292,8 +348,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5704,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "US Dollar Index": {
@@ -324,8 +388,16 @@
         "first": "2005-01-03",
         "last": "2026-12-24"
       },
-      "revisions": null,
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "revisions": {
+        "shared_dates": 5536,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     }
   }

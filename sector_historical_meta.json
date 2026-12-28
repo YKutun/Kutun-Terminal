@@ -55,8 +55,8 @@
     "numpy": "2.4.3"
   },
   "last_attempt": {
-    "started_utc": "2026-12-28T01:43:10.356854+00:00",
-    "completed_utc": "2026-12-28T01:43:10.356854+00:00",
+    "started_utc": "2026-12-28T02:23:51.103895+00:00",
+    "completed_utc": "2026-12-28T02:23:51.103895+00:00",
     "outcome": "success",
     "exit_status": 0,
     "batch_error": null,
@@ -112,9 +112,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -128,14 +128,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -146,7 +146,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLF": {
@@ -187,9 +187,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -203,14 +203,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -221,7 +221,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLV": {
@@ -262,9 +262,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -278,14 +278,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -296,7 +296,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLE": {
@@ -337,9 +337,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -353,14 +353,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -371,7 +371,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLI": {
@@ -412,9 +412,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -428,14 +428,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -446,7 +446,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLY": {
@@ -487,9 +487,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -503,14 +503,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -521,7 +521,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLP": {
@@ -562,9 +562,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -578,14 +578,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -596,7 +596,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLU": {
@@ -637,9 +637,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -653,14 +653,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -671,7 +671,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLB": {
@@ -712,9 +712,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 5471,
+          "records": 5530,
           "first": "2005-01-03",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -728,14 +728,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 5471,
+          "shared_dates": 5530,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -746,7 +746,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLRE": {
@@ -787,9 +787,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 2761,
+          "records": 2820,
           "first": "2015-10-08",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -803,14 +803,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 2761,
+          "shared_dates": 2820,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -821,7 +821,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     },
     "XLC": {
@@ -862,9 +862,9 @@
       },
       "comparison_with_prior": {
         "prior": {
-          "records": 2083,
+          "records": 2142,
           "first": "2018-06-19",
-          "last": "2026-10-01",
+          "last": "2026-12-24",
           "leading_identical_run": 1
         },
         "dates_lost": {
@@ -878,14 +878,14 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 59,
-          "first": "2026-10-02",
-          "last": "2026-12-24"
+          "count": 0,
+          "first": null,
+          "last": null
         },
         "starts_later": false,
         "ends_earlier": false,
         "revisions": {
-          "shared_dates": 2083,
+          "shared_dates": 2142,
           "revised_dates": 0,
           "first_revised": null,
           "last_revised": null,
@@ -896,7 +896,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
       "last_successful_refresh_known": true
     }
   }

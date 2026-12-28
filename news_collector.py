@@ -32,6 +32,9 @@ SCHEMA = "kutun_news_v1"
 WINDOW_DAYS = 7
 TIMEOUT_S = 20
 UA = "Mozilla/5.0 (compatible; KutunTerminal/1.0; personal research)"
+# Some publishers refuse one agent string and accept another. Every string names this program.
+UA_FULL = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) KutunTerminal/1.0"
+UA_FOR = {"www.eia.gov": UA_FULL, "www.theguardian.com": "KutunTerminal/1.0 (personal research)"}
 CNBC = "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id="
 
 # id, publisher, official, url
@@ -72,11 +75,11 @@ TOPICS = {
         (3, "Economic or fiscal development", r"\b(econom(y|ic)|retail sales|industrial production|wages?|treasur(y|ies)|bond yields?|debt ceiling|budget|deficit|government shutdown|productivity|personal income|housing starts|dollar|euro|yen|currency|stock market|markets? (fall|slump|rally|tumble)s?)\b"),
     ],
     "Conflict": [
-        (4, "Armed conflict or ceasefire", r"\b(wars?|invasions?|invades?|air ?strikes?|missiles?|drones? (attack|strike)s?|ceasefire|truce|troops?|military (strike|operation|action)s?|shelling|bomb(s|ed|ing|ings)?|strikes on|nuclear (weapon|site|deal|talks|programme|program)s?)\b"),
-        (2, "Geopolitical tension", r"\b(nato|ukraine|russian?|kremlin|putin|israeli?|gaza|hamas|hezbollah|iran(ian)?|houthis?|taiwan|north korea|syria|lebanon|red sea|peace (talks|deal|plan)|security council|coup|peacekeep(ers|ing)|defen[cs]e spending)\b"),
+        (4, "Armed conflict or ceasefire", r"\b(wars?|invasions?|invades?|air ?strikes?|missiles?|drones? (attack|strike)s?|ceasefire|truce|troops? (kill|clash|cross|advance|mass|storm|seize)\w*|military (strike|operation|action)s?|shelling|bomb(s|ed|ing|ings)?|strikes on|nuclear (weapon|site|deal|talks|programme|program)s?)\b"),
+        (2, "Geopolitical tension", r"\b(nato|ukraine|russian?|kremlin|putin|israeli?|gaza|hamas|hezbollah|iran(ian)?|houthis?|taiwan|north korea|syria|lebanon|red sea|peace (talks|deal|plan)|security council|coup|troops?|peacekeep(ers|ing)|defen[cs]e spending)\b"),
     ],
     "Sanctions and trade": [
-        (4, "Sanctions, tariffs or export controls", r"\b(sanction(s|ed|ing)?|tariffs?|export (controls?|bans?|curbs?)|embargo|trade (war|deal|agreement|talks|dispute)|import dut(y|ies)|price cap)\b"),
+        (4, "Sanctions, tariffs or export controls", r"\b(sanction(s|ed|ing)?|tariffs?|export (controls?|bans?|curbs?)|embargo|trade (war|truce|deal|agreement|talks|dispute)|import dut(y|ies)|price cap)\b"),
         (2, "Trade development", r"\b(wto|exports?|imports?|supply chains?|shipping|trade)\b"),
     ],
     "Energy and commodities": [
@@ -92,9 +95,11 @@ PORTFOLIO = [
     (3, "European gas exposure (Tenaz)", r"\b(ttf|dutch|netherlands|north sea|groningen|european? .{0,20}\bgas|eu .{0,20}\bgas|gas storage|lng)\b"),
     (2, "Canadian dollar or energy exposure", r"\b(bank of canada|canad(a|ian).{0,40}\b(econom|rate|inflation|oil|gas|energy|tariff|trade|dollar)|(econom|rate|inflation|oil|gas|energy|tariff|trade|dollar).{0,40}canad(a|ian))"),
 ]
-ROUTINE = (-3, "Routine notice or commentary", r"\b(podcast|opinion|quiz|in pictures|photos?|review:|explainer|appoints?|appointment|vacanc(y|ies)|statistics on|auction results?|result of|weekly .{0,20}report|enforcement action|termination of|approval of application|working papers?|staff papers?|calendar|webcast|obituary|football|cricket|olympics?|recipe|celebrit(y|ies))\b")
+ROUTINE = (-3, "Routine notice or commentary", r"\b(podcast|opinion|quiz|in pictures|photos?|review:|explainer|appoints?|appointment|vacanc(y|ies)|statistics on|auction results?|liquidity indicators|indicators for|bank of japan accounts|bonds held by|result of|weekly .{0,20}report|enforcement action|termination of|approval of application|working papers?|staff papers?|calendar|webcast|obituary|football|cricket|olympics?|recipe|celebrit(y|ies))\b")
 _TOPICS = {t: [(p, why, re.compile(rx, re.I)) for p, why, rx in rules] for t, rules in TOPICS.items()}
 _PORTFOLIO = [(p, why, re.compile(rx, re.I)) for p, why, rx in PORTFOLIO]
+# Figures of speech that are not armed conflict.
+_NOT_WAR = re.compile(r"\b(trade|chip|price|tariff|tech|bidding|culture|currency) (wars?|truce)\b|\bwar (premium|chest)\b", re.I)
 _ROUTINE = re.compile(ROUTINE[2], re.I)
 _STOP = set("a an the of to in on at for and or as by with from after over amid is are was be its it that this says say said new will has have".split())
 
@@ -103,7 +108,8 @@ _STOP = set("a an the of to in on at for and or as by with from after over amid 
 
 def fetch(url: str) -> bytes:
     import requests
-    res = requests.get(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}, timeout=TIMEOUT_S)
+    agent = UA_FOR.get(re.sub(r"^https?://([^/]+).*$", r"\1", url), UA)
+    res = requests.get(url, headers={"User-Agent": agent, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, */*"}, timeout=TIMEOUT_S)
     res.raise_for_status()
     return res.content
 
@@ -177,7 +183,7 @@ def classify(headline: str):
     topics, hits = [], []
     for topic, rules in _TOPICS.items():
         for points, why, rx in rules:
-            if rx.search(headline):
+            if rx.search(_NOT_WAR.sub(" ", headline) if topic == "Conflict" else headline):
                 topics.append(topic)
                 hits.append((points, why))
                 break
@@ -205,7 +211,7 @@ def score(headline: str, official: bool, other_publishers: int) -> dict:
 # ------------------------------------------------------------ deduplication --
 
 def _tokens(headline):
-    words = re.findall(r"[a-z0-9]+", headline.lower())
+    words = re.findall(r"[a-z0-9]+", re.sub(r"\bu\.s\.?", "us", headline.lower()))
     return frozenset(w[:-1] if len(w) > 4 and w.endswith("s") else w for w in words if w not in _STOP)
 
 
@@ -215,7 +221,8 @@ def same_story(a, b):
     if abs((a["_w"] - b["_w"]).total_seconds()) > 48 * 3600:
         return False
     small = min(len(a["_t"]), len(b["_t"]))
-    return small >= 4 and len(a["_t"] & b["_t"]) / len(a["_t"] | b["_t"]) >= 0.6
+    shared = len(a["_t"] & b["_t"])
+    return small >= 4 and (shared / len(a["_t"] | b["_t"]) >= 0.6 or (shared >= 5 and shared / small >= 0.8))
 
 
 def _link_key(link):
@@ -359,10 +366,20 @@ COMPANY_OUT = os.path.join("cache", "company_news.json")
 COMPANY_DAYS = 120
 
 
+def yahoo_rss(symbol):
+    rows = parse_feed(fetch("https://feeds.finance.yahoo.com/rss/2.0/headline?s=%s&region=US&lang=en-US" % symbol))
+    return [{"symbol": symbol, "headline": r["headline"], "publisher": "Yahoo Finance feed", "published_at": iso(r["when"]), "link": r["link"]} for r in rows]
+
+
 def yahoo_company_news(symbol):
+    """The Yahoo news API, or Yahoo's RSS feed when the API is refused."""
     import yfinance as yf
+    try:
+        listed = yf.Ticker(symbol).news or []
+    except Exception:  # noqa: BLE001 - the RSS feed is the second attempt and reports its own error
+        return yahoo_rss(symbol)
     out = []
-    for item in yf.Ticker(symbol).news or []:
+    for item in listed:
         c = item.get("content") or {}
         when, _ = parse_time(c.get("pubDate") or "")
         link = (c.get("canonicalUrl") or {}).get("url") or (c.get("clickThroughUrl") or {}).get("url") or ""
@@ -372,7 +389,7 @@ def yahoo_company_news(symbol):
     return out
 
 
-def refresh_company(root, symbols, now=None, fetcher=yahoo_company_news) -> dict:
+def refresh_company(root, symbols, now=None, fetcher=yahoo_company_news, extra=()) -> dict:
     now = now or datetime.now(timezone.utc)
     path = os.path.join(root, COMPANY_OUT)
     old = load(path)
@@ -391,6 +408,9 @@ def refresh_company(root, symbols, now=None, fetcher=yahoo_company_news) -> dict
             providers.append({"symbol": sym, "status": "ok" if rows else "empty", "received": len(rows), "error": ""})
         except Exception as exc:  # noqa: BLE001
             providers.append({"symbol": sym, "status": "failed", "received": 0, "error": "%s: %s" % (type(exc).__name__, str(exc)[:160])})
+    for row in extra:
+        if cutoff <= row["published_at"] <= iso(now):
+            items[_link_key(row["link"]) + row["symbol"]] = row
     doc = {"schema": "kutun_company_news_v1", "fetchedAt": iso(now), "providers": providers,
            "items": sorted(items.values(), key=lambda r: r["published_at"], reverse=True)}
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -1,7 +1,7 @@
 {
  "source": "equity_engine.refresh_prices (yfinance raw close, completed sessions, saved dates kept)",
  "methodology_version": "stage1b_v1",
- "utc_retrieval_timestamp": "2026-12-28T01:43:10.356854+00:00",
+ "utc_retrieval_timestamp": "2026-12-28T02:23:51.103895+00:00",
  "production_replaced": true,
  "dataset_sha256": "51dc86655d2a969ab16ecc7f9e423d089013b50fd39a6c022e43aec5531b8fd7",
  "counts": {

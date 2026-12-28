@@ -10,7 +10,18 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE (authoritative — read this first; Stage 4 research workspace and Tenaz valuation)
+## CURRENT STATE, 27 Dec 2026 (authoritative; overrides anything older below)
+
+- **Five tabs:** Overview, Macro & Geopolitics (News, Historical events, World map, Impact map, Timeline), FX & Commodities, Valuation, Portfolio. The Equity Terminal and Digital Assets pages are gone. Company notes and coverage open from Portfolio. Pages load on first use.
+- **Start:** `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`.
+- **Refresh:** `py refresh_daily.py` is the only regular data command. Do not run `macro_engine.py`; it rewrites `macro_events.json`. `refresh_market_data.py` no longer exists.
+- **Valuation:** Overview, Financials, Assumptions, Valuation Models, Sources. Store `kutun.valuation.v1` and model economics are unchanged.
+- **Private records:** `data/private/` (holdings, thesis, coverage, reviews, and watchlist once a name is added). Gitignored.
+- **Event windows:** baseline is the last close before the first session that could react; 1, 5, 21 and 63 sessions.
+- **Suspended:** Portfolio Management Phase.
+- Details, measurements and open items: `DEVELOPMENT_HANDOFF.md`.
+
+## EARLIER STATE (history — superseded where it differs; Stage 4 research workspace and Tenaz valuation)
 
 **Operations (uncommitted, after `aab0fb3`):** Personal holdings are read from gitignored `data/private/holdings.json`. Browser storage is only a one-time import when that file is missing or empty. `py refresh_market_data.py --validate-only` checks commodities and sectors without writing. A full refresh does not run `macro_engine.py`. World Monitor has a Timeline for expected dates. FX history still has no collector. Peer enterprise-value bridges, LTM comparability, the WACC worksheet, and the Netherlands opening tax base remain unfinished.
 
