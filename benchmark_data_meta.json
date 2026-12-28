@@ -1,0 +1,204 @@
+{
+  "schema": "commodities_meta_v1",
+  "collector": "refresh_daily.py",
+  "collector_version": "stage2b_v1",
+  "dataset_file": "benchmark_data.json",
+  "dataset_sha256": "b4ebaf5fbc75b61756755b7a9e87ad136550197aef932f335f40eab1d3445561",
+  "dataset_replaced_by_this_attempt": true,
+  "atomicity_note": "Dataset and sidecar are written as two separate atomic file replacements, not one transaction. Compare dataset_sha256 with the dataset (py commodity_tracker.py --verify).",
+  "provider": "yfinance (Yahoo Finance)",
+  "request": {
+    "start": "2005-01-01",
+    "end": "2026-12-28",
+    "end_convention": "passed to the provider as given",
+    "interval": "not passed (provider default)",
+    "auto_adjust": "not passed (provider/library default)",
+    "price_field_rule": "'Adj Close' if present for the symbol, else 'Close'",
+    "download_options": {},
+    "timeout_seconds": 30,
+    "as_of_utc_date": "2026-12-28"
+  },
+  "dependencies": {
+    "python": "3.12.3",
+    "yfinance": "1.2.0",
+    "pandas": "3.0.1",
+    "numpy": "2.4.3"
+  },
+  "last_attempt": {
+    "started_utc": "2026-12-28T01:43:10.356854+00:00",
+    "completed_utc": "2026-12-28T01:43:10.356854+00:00",
+    "outcome": "success",
+    "exit_status": 0,
+    "batch_error": null,
+    "dataset_error": null,
+    "counts": {
+      "requested": 5,
+      "refreshed": 5,
+      "retained": 0,
+      "unavailable": 0
+    }
+  },
+  "historical_provenance": "unknown for any record not listed as refreshed with a last_successful_refresh_utc by a sidecar-writing run; no provider, symbol, price field, adjustment or time is attributed to older records",
+  "instruments": {
+    "S&P 500": {
+      "symbol": "^GSPC",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5530,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5530,
+        "first": "2005-01-03",
+        "last": "2026-12-24",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5530,
+        "first": "2005-01-03",
+        "last": "2026-12-24"
+      },
+      "revisions": null,
+      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_known": true
+    },
+    "S&P/TSX Composite": {
+      "symbol": "^GSPTSE",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5519,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5519,
+        "first": "2005-01-04",
+        "last": "2026-12-24",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5519,
+        "first": "2005-01-04",
+        "last": "2026-12-24"
+      },
+      "revisions": null,
+      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_known": true
+    },
+    "US 10Y Yield": {
+      "symbol": "^TNX",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5525,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5525,
+        "first": "2005-01-03",
+        "last": "2026-12-24",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5525,
+        "first": "2005-01-03",
+        "last": "2026-12-24"
+      },
+      "revisions": null,
+      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_known": true
+    },
+    "VIX": {
+      "symbol": "^VIX",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5533,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5533,
+        "first": "2005-01-03",
+        "last": "2026-12-24",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5533,
+        "first": "2005-01-03",
+        "last": "2026-12-24"
+      },
+      "revisions": null,
+      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_known": true
+    },
+    "TTF Gas (EUR/MWh)": {
+      "symbol": "TTF=F",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 2308,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 2308,
+        "first": "2017-10-23",
+        "last": "2026-12-24",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 2308,
+        "first": "2017-10-23",
+        "last": "2026-12-24"
+      },
+      "revisions": null,
+      "last_successful_refresh_utc": "2026-12-28T01:43:10.356854+00:00",
+      "last_successful_refresh_known": true
+    }
+  }
+}
