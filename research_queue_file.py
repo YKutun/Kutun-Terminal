@@ -9,7 +9,7 @@ import os
 
 SCHEMA = "kutun_research_queue_v1"
 RELATIVE = os.path.join("data", "private", "research-queue.json")
-ALLOWED = {"TNZ", "SU", "CNQ", "LNG", "CCO"}
+ALLOWED = {"TNZ", "SU", "CNQ", "CVE", "LNG", "CCO"}
 
 
 def empty() -> dict:

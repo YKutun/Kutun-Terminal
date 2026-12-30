@@ -1,5 +1,31 @@
 # Development handoff, 30 Dec 2026
 
+## Cenovus valuation and CVE/CNQ research, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `0dba6b4`. Working tree was clean. This pass is committed at the user's request.
+
+Cenovus is now a full Valuation model: `model/cve-data.json`, `model/cve-model.js`, `model/cve-market.json`. Selecting CVE opens its Overview. Tenaz, Suncor and Canadian Natural are unchanged. Cheniere and Cameco remain research profiles.
+
+Observed price: TSX:CVE CAD 38.22 on 2026-12-29, Yahoo CVE.TO raw close, corroborated by TMX. The 30 Dec session was incomplete at retrieval.
+
+Present values at CAD 38.22: Stress C$-5.76, Bear C$27.96, Base C$61.58, Bull C$93.65. WACC about 7.70%. Values at 10%: Stress C$-5.73, Bear C$22.51, Base C$50.67, Bull C$77.51. Base 3-year annualized return 33.4%. Base 5-year annualized return 28.5%. These are estimates, not predicted market prices. The valuation is provisional.
+
+Base uses WTI US$80, WCS discount US$14, US$/C$ 0.73 and refining margin C$32/bbl, held through the explicit forecast and terminal. Stress/Bear/Bull use WTI US$50/65/95, WCS US$18/16/12 and refining margins C$18/24/40. 2027 volumes use Q3 2026 rates plus 45,000 bbl/d Athabasca because no 2027 budget is published. Opening cash after the labelled Q4 stub and Athabasca close is about C$3,357 million. Debt remains C$8,547 million. Listed shares are 1,838.933 million. Terminal value is a 20-year sustaining-capital annuity from remaining 2P plus an Athabasca company estimate. Lease principal and decommissioning cash stay in the forecast and are not deducted again. MEG and Athabasca purchase prices are not deducted again.
+
+External comparison: Peter Lukacs Research figures at 10% are treated as external. Kutun 10% values are lower in all three oil cases. Unknown external assumptions are marked unknown. The model was not fitted to those targets.
+
+Landing page: identical-commodity CVE versus CNQ comparison, defined-risk options research, and hypothetical allocations. Company pages do not repeat that comparison. Original CNQ Base remains C$62.48.
+
+Options: MX lists CVE, CVE1 and CNQ. Standard multiplier 100, American, physical. Quotes stored from 30 Dec 2026 12:57 p.m. Delta and implied volatility were not published. Contract counts require a user-entered portfolio value. No execution, naked selling or margin loans.
+
+Unresolved: Q4 2026 actuals, no 2027 budget, Athabasca short-term borrowings, buybacks after 30 Oct 2026, diluted shares after the close, sustaining versus growth capital after Athabasca, reserve-life terminal, peer bridges.
+
+Tests: `node tests/test_cve.js`, plus the existing valuation tests.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p16`. Restart the server after this pass so CVE research-queue notes can be saved.
+
+---
+
 ## Valuation research queue, 30 Dec 2026
 
 Verified starting point: branch `main`, HEAD `71ff726`. Working tree was clean. This pass is committed at the user's request.

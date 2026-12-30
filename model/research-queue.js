@@ -35,6 +35,14 @@
             catalyst: { label: 'Q4 2026 results and 2027 budget', kind: 'estimated', window: 'early March 2027', note: 'Q4 2025 results were published 5 Mar 2026. The 2026 date is not confirmed. No 2027 budget date is known.' }
         },
         {
+            id: 'CVE',
+            name: 'Cenovus Energy',
+            question: 'What Q4 2026 actuals, Athabasca financing and 2027 budget will the company publish after the 3 Dec 2026 close?',
+            evidence: 'Q4 2026 results, post-close cash, debt and share count, and a 2027 capital budget.',
+            action: 'Replace the labelled Q4 stub, Athabasca borrowing estimate and 2027 volume assumptions when those disclosures are published.',
+            catalyst: { label: 'Q4 2026 results', kind: 'estimated', window: 'mid-February 2027', note: 'Calendar estimates cluster around 18 Feb 2027. Cenovus has not confirmed the date. No 2027 budget date is known.' }
+        },
+        {
             id: 'LNG',
             name: 'Cheniere Energy',
             question: 'How much of 2027 cash flow is contracted fixed fee versus merchant margin, and when is a Sabine Pass expansion FID?',

@@ -2507,14 +2507,14 @@ function calculateImpactMetrics(targetDateStr) {
 // ============================================================
 // 7. NAVIGATION AND LAZY LOADING
 // ============================================================
-const ASSET_VERSION = 'p15';
+const ASSET_VERSION = 'p16';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 
 // Code and data for each page. Read once, the first time the page (or a page that needs it) opens.
 const PAGE_ASSETS = {
     portfolio: { scripts: ['model/quote-rule.js', 'portfolio-core.js', 'holdings.js'], mount: () => KutunHoldings.mount(document) },
     valuation: {
-        scripts: ['model/quote-rule.js', 'model/fin-core.js', 'model/tenaz-model.js', 'model/tenaz-growth.js', 'model/company-output.js', 'model/valuation-quality.js', 'model/suncor-model.js', 'model/cnq-model.js', 'model/dcf-schedule.js', 'model/opportunity.js', 'model/research-queue.js', 'model/wacc.js', 'model/case-screen.js', 'model/peer-screen.js', 'model/valuation-core.js', 'model/decision-core.js', 'model/decision-ui.js', 'model/valuation-ui.js'],
+        scripts: ['model/quote-rule.js', 'model/fin-core.js', 'model/tenaz-model.js', 'model/tenaz-growth.js', 'model/company-output.js', 'model/valuation-quality.js', 'model/suncor-model.js', 'model/cnq-model.js', 'model/cve-model.js', 'model/dcf-schedule.js', 'model/opportunity.js', 'model/cve-cnq-compare.js', 'model/options-research.js', 'model/research-queue.js', 'model/wacc.js', 'model/case-screen.js', 'model/peer-screen.js', 'model/valuation-core.js', 'model/decision-core.js', 'model/decision-ui.js', 'model/valuation-ui.js'],
         mount: () => KutunValuationUI.mount(document)
     },
     research: {

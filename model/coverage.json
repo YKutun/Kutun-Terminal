@@ -81,6 +81,37 @@
       }
     },
     {
+      "id": "CVE",
+      "name": "Cenovus Energy Inc.",
+      "listings": [
+        { "exchange": "TSX", "ticker": "CVE", "currency": "CAD" },
+        { "exchange": "NYSE", "ticker": "CVE", "currency": "USD" }
+      ],
+      "status": "full-model",
+      "reportingCurrency": "CAD",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-04",
+      "nextModel": false,
+      "sources": [
+        { "title": "Cenovus Q3 2026 results", "date": "2026-11-04", "url": "https://www.cenovus.com/News-and-Stories/News-releases/2026/3395090" },
+        { "title": "Cenovus Q3 2026 MD&A", "date": "2026-11-03", "url": "https://www.sec.gov/Archives/edgar/data/1475260/000147526026000041/q32026managementsdiscussio.htm" },
+        { "title": "Cenovus Athabasca closing release", "date": "2026-12-03", "url": "https://www.cenovus.com/News-and-Stories/News-releases/2026/3415068" }
+      ],
+      "profile": {
+        "exposure": "Integrated oil sands, conventional, offshore and Canadian and US refining.",
+        "drivers": "WTI, WCS differentials, refining margins, Athabasca integration and capital returns after the net-debt target.",
+        "risks": "Heavy-oil differentials, refining crack cycles, acquisition integration and post-close leverage.",
+        "periodFact": "Q3 2026 upstream production 1,023,500 BOE/d; adjusted funds flow C$5.023 billion; net debt C$2.999 billion before the Athabasca close. Company disclosure, 2026-11-04."
+      },
+      "research": {
+        "assetQuality": { "text": "Long-life oil sands plus conventional, offshore and downstream integration. MEG volumes are already in Q3 2026 Christina Lake results.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "Quarterly dividend C$0.22. October 2026 buybacks 9.2 million shares for C$415 million. Long-term net-debt target C$4.0 billion.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "2026 sustaining capital guidance C$3.5-3.6 billion excluding turnarounds. Total 2026 capital guidance C$5.0-5.3 billion.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "Athabasca closed 3 Dec 2026 and adds about 45,000 BOE/d. No 2027 budget is published.", "kind": "Company disclosure" },
+        "balanceSheet": { "text": "Cash C$5.548 billion and long-term debt C$8.547 billion at 2026-09-30. Athabasca cash consideration C$4.3 billion closed after that date.", "kind": "Company disclosure" },
+        "valuation": { "text": "Independent integrated operating cash-flow DCF. Not fitted to the share price or to external research targets. Comparables and asset NAV are unavailable.", "kind": "Analyst assumption" }
+      }
+    },
+    {
       "id": "LNG",
       "name": "Cheniere Energy, Inc.",
       "listings": [{ "exchange": "NYSE", "ticker": "LNG", "currency": "USD" }],

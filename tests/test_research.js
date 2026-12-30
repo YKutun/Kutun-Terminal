@@ -33,7 +33,10 @@ assert('comparison is rendered from the landing page only', (function () {
     return /opportunityComparison\(pane\)/.test(body('landingPage', 'tenazChecks'))
         && !/opportunityComparison/.test(body('sectionOverview', 'justifyPrice'))
         && !/opportunityComparison/.test(body('suncorOverview', 'suncorGrowth'))
-        && !/opportunityComparison/.test(body('cnqOverview', 'cnqGrowth'));
+        && !/opportunityComparison/.test(body('cnqOverview', 'cnqGrowth'))
+        && !/opportunityComparison/.test(body('cveOverview', 'cveGrowth'))
+        && !/cveCnqLanding/.test(body('cveOverview', 'cveGrowth'))
+        && !/cveCnqLanding/.test(body('cnqOverview', 'cnqGrowth'));
 })());
 assert('company pages have an All valuations return', /All valuations/.test(val) && /showLanding/.test(val));
 assert('direct company routes and back navigation are wired', /#valuation\//.test(val) && /popstate/.test(app) && /applyRoute/.test(val));
@@ -50,7 +53,7 @@ assert('Tenaz price-only return is labelled separately from total return', opp.T
 assert('Suncor and CNQ five-year total returns remain available', opp.SU.returnsComplete && opp.CNQ.returnsComplete && opp.SU.returns[5].base.annualized != null && opp.CNQ.returns[5].base.annualized != null);
 assert('missing Tenaz price leaves price-only return uncalculated', Opp.build({ tenazData: TD, tenazGrowth: GS, suncorData: SD, cnqData: CD }).TNZ.priceOnly[5].base.annualized == null);
 
-assert('research queue covers the five existing companies', Q.items.map(function (i) { return i.id; }).join(',') === 'TNZ,SU,CNQ,LNG,CCO');
+assert('research queue covers the six current companies', Q.items.map(function (i) { return i.id; }).join(',') === 'TNZ,SU,CNQ,CVE,LNG,CCO');
 assert('queue dates distinguish estimated windows from confirmed dates', Q.items.every(function (i) { return i.catalyst && (i.catalyst.kind === 'estimated' || i.catalyst.kind === 'confirmed' || i.catalyst.kind === 'unknown'); }));
 assert('queue text is not a buy or sell recommendation', Q.items.every(function (i) { return !/buy|sell/i.test(i.action + i.question); }) && !/buy or sell recommendation/.test(Q.screen.recommendation));
 const noted = Q.setItem(Q.emptyDoc(), 'TNZ', { reviewed: true, note: 'Wait for the reserve report.' }, '2026-12-30T16:00:00.000Z');

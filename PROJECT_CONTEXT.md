@@ -10,7 +10,15 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, Valuation research queue (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, Cenovus valuation and CVE/CNQ research (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Clicking Valuation opens Opportunity Comparison. Company Overview and Model details remain. Tenaz, Suncor, Canadian Natural and Cenovus are full models. Cheniere and Cameco remain research profiles.
+- **Cenovus:** present Base DCF is C$61.58 against the 29 Dec 2026 TSX close of CAD 38.22. Stress C$-5.76, Bear C$27.96, Bull C$93.65. WACC about 7.70%. The valuation is labelled provisional. Independent WTI cases are US$50, US$65, US$80 and US$95, held through 2027-2031 and the 20-year sustaining terminal. MEG is already in Q3 2026 volumes. Athabasca cash of C$4.3 billion and 31.7 million shares are applied once after the 3 Dec 2026 close. The model is not fitted to the share price or to Peter Lukacs Research values.
+- **External comparison:** at 10%, Kutun Bear/Base/Bull values are C$22.51, C$50.67 and C$77.51 against external C$58.97, C$90.56 and C$134.52. External WCS, FX, refining margins, sustaining capital, terminal method, Athabasca treatment, share count and tax rate are unknown.
+- **CVE versus CNQ** appears only on the Valuation landing page. Both companies are run at the same WTI, WCS and FX. The original Canadian Natural Base of C$62.48 at WTI US$70 is unchanged. Options research uses Montreal Exchange bid/ask quotes timestamped 30 Dec 2026 at 12:57 p.m. Research allocations are hypothetical and do not create transactions.
+- Present values otherwise unchanged: Tenaz Base C$7.55, Suncor Base C$89.38, Canadian Natural Base C$62.48. Holdings were not changed.
+
+## EARLIER STATE, 30 Dec 2026, Valuation research queue (superseded where it differs)
 
 - **Five tabs unchanged.** Clicking Valuation opens Opportunity Comparison. Company Overview and Model details remain. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles.
 - **Opportunity comparison** appears once, on the Valuation landing page, with a compact table and a collapsed limits section. Tenaz total returns stay incomplete; a price-only figure is labelled separately. Suncor and Canadian Natural show five-year annualized total returns.

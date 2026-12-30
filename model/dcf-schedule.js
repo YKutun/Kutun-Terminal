@@ -278,5 +278,88 @@
         };
     }
 
-    return { tenaz: tenaz, suncor: suncor, cnq: cnq };
+    function cve(run) {
+        if (!run || !run.ok) return { ok: false, reason: 'Cenovus scenario is missing.' };
+        var built = annualCash(run, 2027);
+        var years = built.map(function (x) {
+            var r = x.row;
+            return {
+                year: String(r.year),
+                oilSandsRevenue: r.oilSandsRevenue,
+                royalties: r.royalties,
+                oilSandsCash: r.oilSandsCash,
+                conventionalCash: r.conventionalCash,
+                offshoreCash: r.offshoreCash,
+                refiningCash: r.refiningCash,
+                synergies: r.synergies,
+                corporate: r.corporate,
+                abandonment: r.abandonment,
+                workingCapital: r.workingCapital,
+                cashBeforeTax: r.cashBeforeTax,
+                tax: r.tax,
+                affo: r.affo,
+                capex: r.capex,
+                leasePrincipal: r.leasePrincipal,
+                ufcf: r.ufcf,
+                discountFactor: x.df,
+                pv: x.pv
+            };
+        });
+        var pvExplicit = years.reduce(function (s, y) { return s + y.pv; }, 0);
+        return {
+            ok: true,
+            companyId: 'CVE',
+            currency: 'CAD',
+            unit: 'C$ millions',
+            shareUnit: 'millions',
+            note: 'Cenovus cash flow is built from oil-sands netbacks, conventional and offshore cash, and refining margins after operating costs. Accounting depreciation, EBIT and NOPAT are not model lines. MEG volumes are already in the Q3 2026 base. Athabasca cash and notes are applied once in the opening bridge.',
+            lines: [
+                { key: 'oilSandsRevenue', label: 'Oil Sands revenue' },
+                { key: 'royalties', label: 'Oil Sands royalties' },
+                { key: 'oilSandsCash', label: 'Oil Sands cash' },
+                { key: 'conventionalCash', label: 'Conventional cash' },
+                { key: 'offshoreCash', label: 'Offshore cash' },
+                { key: 'refiningCash', label: 'Refining cash' },
+                { key: 'synergies', label: 'Athabasca synergies' },
+                { key: 'corporate', label: 'Corporate cash' },
+                { key: 'abandonment', label: 'Decommissioning cash' },
+                { key: 'workingCapital', label: 'Working capital use' },
+                { key: 'cashBeforeTax', label: 'Cash before tax' },
+                { key: 'tax', label: 'Cash tax' },
+                { key: 'affo', label: 'Unlevered cash earnings' },
+                { key: 'capex', label: 'Capital expenditures' },
+                { key: 'leasePrincipal', label: 'Lease principal' },
+                { key: 'ufcf', label: 'Unlevered free cash flow' },
+                { key: 'discountFactor', label: 'Discount factor', digits: 4 },
+                { key: 'pv', label: 'Present value of UFCF' }
+            ],
+            years: years,
+            bridge: {
+                pvExplicit: run.pvExplicit,
+                terminal: run.terminal,
+                pvTerminal: run.pvTerminal,
+                terminalShare: run.enterprise ? run.pvTerminal / run.enterprise : null,
+                enterprise: run.enterprise,
+                cash: run.opening.cash,
+                debt: run.opening.debt,
+                adjustments: [
+                    { label: 'Cash after Q4 stub and Athabasca close', amount: run.opening.cash, note: 'Estimated Q4 roll plus Athabasca cash of C$4.3 billion and C$200 million note redemption, applied once.' },
+                    { label: 'Total debt', amount: -run.opening.debt, note: 'Debt is subtracted once. Interest stays out of unlevered cash flow. MEG cash is not deducted again.' },
+                    { label: 'Lease liability', amount: 0, note: 'Not deducted. Lease principal is already in UFCF.' },
+                    { label: 'Decommissioning provision', amount: 0, note: 'Not deducted. Settlements are already in cash flow.' }
+                ],
+                equity: run.equity,
+                shares: run.shares,
+                perShare: run.perShare,
+                presentNote: 'Present intrinsic value uses listed shares after the Athabasca close. Horizon values after buybacks are future estimates.'
+            },
+            reconcile: {
+                ufcfOk: years.every(function (y) { return near(y.ufcf, y.affo - y.capex - y.leasePrincipal, 1e-6); }),
+                pvOk: near(pvExplicit, run.pvExplicit, 1e-4) && near(run.pvExplicit + run.pvTerminal, run.enterprise, 1e-4),
+                bridgeOk: near(run.enterprise + run.opening.cash - run.opening.debt, run.equity, 1e-6) && near(run.equity / run.shares, run.perShare, 1e-9)
+            }
+        };
+    }
+
+    return { tenaz: tenaz, suncor: suncor, cnq: cnq, cve: cve };
 });

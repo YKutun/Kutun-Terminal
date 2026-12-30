@@ -1,4 +1,4 @@
-/* Comparison snapshots for Tenaz, Suncor and Canadian Natural. No ranking dashboard. */
+/* Comparison snapshots for Tenaz, Suncor, Canadian Natural and Cenovus. No ranking dashboard. */
 (function (root, factory) {
     var api = factory(
         root.KutunCompanyOutput || (typeof require === 'function' ? require('./company-output.js') : null),
@@ -6,11 +6,12 @@
         root.KutunFin || (typeof require === 'function' ? require('./fin-core.js') : null),
         root.KutunTenazGrowth || (typeof require === 'function' ? require('./tenaz-growth.js') : null),
         root.KutunSuncor || (typeof require === 'function' ? require('./suncor-model.js') : null),
-        root.KutunCnq || (typeof require === 'function' ? require('./cnq-model.js') : null)
+        root.KutunCnq || (typeof require === 'function' ? require('./cnq-model.js') : null),
+        root.KutunCve || (typeof require === 'function' ? require('./cve-model.js') : null)
     );
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.KutunOpportunity = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (Out, Tenaz, Fin, Growth, Suncor, Cnq) {
+})(typeof window !== 'undefined' ? window : globalThis, function (Out, Tenaz, Fin, Growth, Suncor, Cnq, Cve) {
     'use strict';
 
     var TENAZ_OPS = {
@@ -159,10 +160,14 @@
             researchStatus: 'Provisional',
             methodology: id === 'SU'
                 ? 'Suncor uses WACC, a 2027-2031 explicit forecast and a 14-year sustaining-capital terminal. Dividends are modelled.'
-                : 'Canadian Natural uses WACC, a 2027-2031 explicit forecast and a 21-year sustaining-capital terminal. Dividends are modelled.',
+                : id === 'CVE'
+                    ? 'Cenovus uses WACC, a 2027-2031 explicit forecast and a 20-year sustaining-capital terminal. Dividends are modelled.'
+                    : 'Canadian Natural uses WACC, a 2027-2031 explicit forecast and a 21-year sustaining-capital terminal. Dividends are modelled.',
             materialGap: id === 'SU'
                 ? 'The offshore sale has not closed and post-2027 buybacks are assumptions.'
-                : 'No 2027 budget is published and the share count after 3 Nov 2026 is incomplete.'
+                : id === 'CVE'
+                    ? 'No 2027 budget is published and Athabasca financing after 3 Dec 2026 is incomplete.'
+                    : 'No 2027 budget is published and the share count after 3 Nov 2026 is incomplete.'
         });
     }
 
@@ -171,7 +176,8 @@
         return {
             TNZ: tenazSnapshot(spec.tenazData, spec.tenazGrowth, spec.tenazPrice, spec.tenazDate),
             SU: fromPacked('SU', 'Suncor Energy Inc.', Suncor.runAll(spec.suncorData, spec.suncorPrice), spec.suncorPrice, spec.suncorDate, ['WTI', 'WCS', 'SYN', 'refining crack'], null),
-            CNQ: fromPacked('CNQ', 'Canadian Natural Resources Limited', Cnq.runAll(spec.cnqData, spec.cnqPrice), spec.cnqPrice, spec.cnqDate, ['WTI', 'WCS differential', 'SCO premium', 'AECO'], null)
+            CNQ: fromPacked('CNQ', 'Canadian Natural Resources Limited', Cnq.runAll(spec.cnqData, spec.cnqPrice), spec.cnqPrice, spec.cnqDate, ['WTI', 'WCS differential', 'SCO premium', 'AECO'], null),
+            CVE: spec.cveData && Cve ? fromPacked('CVE', 'Cenovus Energy Inc.', Cve.runAll(spec.cveData, spec.cvePrice), spec.cvePrice, spec.cveDate, ['WTI', 'WCS differential', 'refining margins', 'CAD'], null) : null
         };
     }
 
