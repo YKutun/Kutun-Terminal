@@ -1,5 +1,23 @@
 # Development handoff, 30 Dec 2026
 
+## Suncor valuation quality, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `5cb5879`. Working tree was clean. This pass is committed at the user's request.
+
+Audit: the old five-year Bull value of about C$427.51 came from buying back residual free cash flow after 2027 at the observed C$99.65 price, which collapsed the share count. Present value did not use that share-count path. Reported Suncor AFFO is after interest; the forecast is now labelled unlevered, with unlevered tax and WACC. Terminal value is a 14-year sustaining-capital annuity from remaining GLJ 2P life, not a perpetuity of growth-capex cash flow. Lease principal and decommissioning settlements stay in cash flow and are not deducted again. Offshore proceeds of C$1.2 billion are added once; 2027 E&P guidance already excludes the held-for-sale assets.
+
+Updated Suncor present values at CAD 99.65: Bear C$20.09, Base C$89.38, Bull C$152.45. Five-year Base future estimate C$114.54. These remain provisional.
+
+Reusable checks: `model/valuation-quality.js`. Tests: `node tests/test_suncor.js` and `node tests/test_valuation_quality.js`.
+
+Canadian Natural next: `model/cnq-architecture.json`. Reuse company-output, valuation-quality, quote-rule, the WACC worksheet, cash/debt/share rolls and the Valuation Overview. Build CNQ-specific oil-sands mining and upgrading, thermal in situ, conventional oil, NGLs, natural gas, SCO differentials, carbon costs and the net-debt buyback framework. Do not reuse the Tenaz TTF DCF, the Suncor refining crack, or the Suncor C$12 billion 2027 buyback plan. Do not build the full CNQ model in this phase.
+
+Unresolved: Q4 2026 actuals, share count after 29 Oct 2026, offshore closing, post-2027 buyback amounts and prices, E&P netback, refining capture, downstream value after 2P depletion, confirmed peer bridges. Tenaz still has the Netherlands tax-base and lease-presentation items.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p9`.
+
+---
+
 ## Suncor valuation model, 30 Dec 2026
 
 Verified starting point: branch `main`, HEAD `94283b1`, clean working tree. This pass is committed at the user's request.

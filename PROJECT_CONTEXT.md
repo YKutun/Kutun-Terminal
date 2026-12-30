@@ -10,7 +10,14 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, Suncor valuation model (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, Suncor valuation quality (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz and Suncor are full models. Canadian Natural, Cheniere and Cameco remain research profiles with no target prices.
+- **Suncor:** present Base DCF is C$89.38 against the 29 Dec 2026 TSX close of CAD 99.65. Bear C$20.09. Bull C$152.45. The valuation is labelled provisional. Buybacks after 2027 are explicit scenario spending at assumed repurchase prices, not residual cash at the market price. Terminal value uses sustaining capital and a 14-year remaining 2P life. Comparables and asset NAV are unavailable and are not invented. The model is not fitted to the share price.
+- **Tenaz:** Base DCF remains C$7.55. Shared valuation checks are applied without changing Tenaz assumptions or frozen baselines. The Tenaz valuation is labelled provisional.
+- Holdings, saved scenarios and private records were not changed.
+
+## EARLIER STATE, 30 Dec 2026, Suncor valuation model (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz and Suncor are full models. Canadian Natural, Cheniere and Cameco remain research profiles with no target prices.
 - **Suncor:** integrated operating cash-flow DCF using Q3 2026 statements and 2 Dec 2026 guidance. Base DCF is C$93.11 against the 29 Dec 2026 TSX close of CAD 99.65. Comparables and asset NAV are unavailable and are not invented. The model is not fitted to the share price.

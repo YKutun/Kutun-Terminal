@@ -716,10 +716,11 @@
             cards.appendChild(c);
         }
         card('Observed price', p ? money(p.value) : 'None', p ? p.date + ' · ' + (p.currency || 'CAD') : 'No eligible close');
-        card('DCF range', money(m.dcf.low) + ' to ' + money(m.dcf.high), 'Bear to Bull, Base ' + money(m.values.dcf), V.gap(m.values.dcf, p && p.value));
+        card('DCF range', money(m.dcf.low) + ' to ' + money(m.dcf.high), 'Provisional Bear to Bull, Base ' + money(m.values.dcf), V.gap(m.values.dcf, p && p.value));
         card('NAV range', money(m.nav.low) + ' to ' + money(m.nav.high), 'After tax, Base ' + money(m.values.nav), V.gap(m.values.nav, p && p.value));
         card('Comparables', isNum(m.values.comps) ? money(m.values.comps) : 'n/a', m.points.length === 1 ? 'One eligible peer' : 'Eligible peers', V.gap(m.values.comps, p && p.value));
         pane.appendChild(cards);
+        confidenceLine(pane, { label: 'Provisional', note: 'Opening Netherlands tax base and the IFRS versus MD&A lease presentation remain unresolved.' }, true);
         footballField(pane, m);
         growthOutlook(pane, p);
         var active = scenarioRun(st.active);
@@ -786,6 +787,7 @@
             if (root.KutunDecisionUI) root.KutunDecisionUI.renderImplied(doc, body, decisionContext());
         });
         fold(pane, 'growth', 'Growth forecast', growthDetails);
+        fold(pane, 'checks', 'Valuation checks', tenazChecks);
         fold(pane, 'sources', 'Sources and reconciliation', sectionSources);
         var quotes = st.options || {};
         var fresh = (quotes.contracts || []).filter(function (c) { return root.KutunDecision && root.KutunDecision.quoteUsable(c, new Date().toISOString(), quotes.maxAgeDays).ok; });
@@ -1674,6 +1676,61 @@
         var target = doc.getElementById('val-model-' + name);
         if (target) target.scrollIntoView({ block: 'start' });
     }
+    function confidenceLine(pane, confidence, provisional) {
+        if (!confidence) return;
+        var text = 'Valuation confidence · ' + (confidence.label || (provisional ? 'Provisional' : 'Checks passed')) + '. ' + (confidence.note || '');
+        pane.appendChild(el('p', provisional ? 'val-warn' : 'val-note', text));
+    }
+    function tenazChecks(body) {
+        var Ql = root.KutunValuationQuality;
+        if (!Ql) { body.appendChild(el('p', 'val-warn', 'Quality checks did not load.')); return; }
+        var packed = scenarioRun(st.active);
+        var run = packed.result;
+        if (!run || !run.bridge) { body.appendChild(el('p', 'val-warn', 'The Tenaz bridge did not load.')); return; }
+        var applied = run.bridge.lines.reduce(function (s, l) { return s + l.applied; }, 0);
+        var lease = run.bridge.lines.filter(function (l) { return l.label === 'Lease liabilities'; })[0];
+        var growth = growthRun();
+        var funded = growth && growth.scenarios.funded;
+        var spec = {
+            bridge: { enterprise: run.dcf.enterpriseValue, cash: 0, debt: 0, other: applied, equity: run.bridge.equityValue, tol: 1e-4 },
+            discount: { unlevered: true, rateKind: 'hurdle', rate: run.inputs.scalars.discountRate, note: 'Tenaz Base uses a labelled hurdle on unlevered cash flow. It is not the Suncor WACC.' },
+            liabilities: [
+                { name: 'Lease liability', duplicate: !!(lease && lease.applied && lease.inForecast) },
+                { name: 'Decommissioning liability', duplicate: false },
+                { name: 'Derivative liability', duplicate: false }
+            ],
+            distribution: { buybackCashToRetainedHolder: 0 },
+            missing: methods().price ? [] : ['No eligible observed price is loaded.'],
+            valuationDate: '2026-12-15',
+            provisional: [
+                'Opening Netherlands tax base is undisclosed and set to zero.',
+                'IFRS lease presentation and the MD&A capex treatment remain a disclosure conflict.',
+                'Q4 2026 actuals are unreported.'
+            ]
+        };
+        if (funded) {
+            spec.openingCash = funded.stub.cash;
+            var priorDebt = funded.stub.debt;
+            spec.cashRows = funded.rows.filter(function (r) { return r.year >= 2027; }).map(function (r) {
+                var financing = priorDebt - r.debt;
+                priorDebt = r.debt;
+                return { year: r.year, cashFlow: r.fcf, dividend: 0, buyback: 0, financing: financing > 0 ? financing : 0, cash: r.cash };
+            });
+            spec.shareRows = funded.rows.filter(function (r) { return r.year >= 2027; }).map(function (r) {
+                return { year: r.year, sharesStart: GSShares(), shares: r.shares, buyback: 0, repurchasePrice: 1 };
+            });
+        }
+        var q = Ql.run(spec);
+        body.appendChild(el('p', '', q.ok ? 'Relevant Tenaz checks passed.' : 'One or more Tenaz checks failed.'));
+        body.appendChild(table(['Check', 'Result', 'Detail'], q.checks.map(function (c) {
+            return { cells: [c.id, c.ok ? 'Pass' : 'Fail', c.detail] };
+        })));
+        body.appendChild(el('p', 'val-note', 'These checks reuse the shared framework. They do not convert Tenaz into the Suncor operating model. Tenaz Base assumptions and frozen baselines are unchanged.'));
+        (q.provisionalReasons || []).forEach(function (r) { body.appendChild(el('p', 'val-note', r)); });
+    }
+    function GSShares() {
+        return st.growthSpec && st.growthSpec.opening ? st.growthSpec.opening.shares : null;
+    }
     function suncorPrice() {
         if (st.suncorQuote && st.suncorQuote.ok && isNum(st.suncorQuote.value)) return st.suncorQuote;
         return null;
@@ -1701,10 +1758,11 @@
             cards.appendChild(c);
         }
         card('Observed price', p ? money(p.value) : 'None', p ? p.date + ' · CAD · TSX:SU' : 'No eligible close');
-        card('Base valuation', money(all.methods.dcf.base), 'Operating cash-flow DCF', V.gap(all.methods.dcf.base, p && p.value));
-        card('Bear to Bull', money(all.methods.dcf.low) + ' to ' + money(all.methods.dcf.high), 'Independent operating cases');
-        card('Potential return', p && all.scenarios.base.presentReturn.ok ? signedPct(all.scenarios.base.presentReturn.total, 1) : 'n/a', 'Base DCF versus observed price');
+        card('Base valuation', money(all.methods.dcf.base), all.provisional ? 'Provisional operating cash-flow DCF' : 'Operating cash-flow DCF', V.gap(all.methods.dcf.base, p && p.value));
+        card('Bear to Bull', money(all.methods.dcf.low) + ' to ' + money(all.methods.dcf.high), all.provisional ? 'Provisional independent operating cases' : 'Independent operating cases');
+        card('Potential return', p && all.scenarios.base.presentReturn.ok ? signedPct(all.scenarios.base.presentReturn.total, 1) : 'n/a', 'Present Base DCF versus observed price');
         pane.appendChild(cards);
+        confidenceLine(pane, all.confidence, all.provisional);
         footballField(pane, {
             price: p,
             dcf: { low: all.methods.dcf.low, base: all.methods.dcf.base, high: all.methods.dcf.high },
@@ -1760,7 +1818,7 @@
             var ret = h.returns && h.returns.ok ? signedPct(h.returns.total, 1) : 'n/a';
             return { cells: [run.label, num(fmt(h.productionBblD) + ' bbl/d'), num(money(h.perShare)), num(ret)] };
         })));
-        pane.appendChild(el('p', 'val-note', 'Estimates, not observed results. Horizon equity is remaining asset cash flows plus cash, minus debt, at that date. Total return includes dividends and the change in share count. Accumulated cash is not counted twice.' + (price ? ' Returns use ' + money(price.value) + ' on ' + price.date + '.' : '')));
+        pane.appendChild(el('p', 'val-note', 'Estimates, not observed results. Present intrinsic value is separate from these future estimates. Horizon equity is remaining asset cash flows plus cash, minus debt, divided by shares at that date. Total return includes dividends received by a holder who keeps their shares. Buybacks change the share count and are not also paid as cash to that holder.' + (price ? ' Returns use ' + money(price.value) + ' on ' + price.date + '.' : '')));
     }
     function suncorDetails(pane) {
         var all = suncorRun();
@@ -1792,24 +1850,48 @@
             body.appendChild(el('p', 'val-note', data.assumptions.terminalNote));
             body.appendChild(el('p', 'val-note', data.assumptions.post2027Production));
             body.appendChild(el('p', 'val-note', data.assumptions.buybackAfter2027));
-            body.appendChild(el('p', 'val-note', 'Lease principal is deducted in cash flow because 2027 capital guidance excludes lease payments. The lease liability is not deducted again. Decommissioning settlements are in cash flow, so the provision is not deducted again.'));
+            body.appendChild(el('p', 'val-note', data.assumptions.affoNote));
+            body.appendChild(el('p', 'val-note', 'Lease principal is deducted in cash flow because 2027 capital guidance excludes lease payments. The lease liability is not deducted again. Decommissioning settlements are in cash flow, so the provision is not deducted again. Offshore production is already excluded from 2027 guidance; C$1.2 billion of proceeds are added once and contingent consideration is excluded.'));
             ['bear', 'base', 'bull'].forEach(function (id) {
                 var s = data.scenarios[id];
                 body.appendChild(el('p', 'val-sum', s.label + ' · WTI US$' + s.wtiUsd + ', crack C$' + s.crackIndexCad + '/bbl. ' + s.note));
             });
         });
         fold(pane, 'su-dcf', 'DCF', function (body) {
-            body.appendChild(el('p', '', 'Unlevered free cash flow is AFFO minus capital expenditures and lease principal. Present value discounts 2027-2031 cash flow and a zero-growth terminal value, then adds cash after the Q4 stub and offshore proceeds and subtracts debt.'));
+            body.appendChild(el('p', '', 'Unlevered free cash flow is unlevered cash earnings minus capital expenditures and lease principal. Present value discounts 2027-2031 cash flow and a finite sustaining-capital terminal value at WACC, then adds cash after the Q4 stub and offshore proceeds and subtracts debt. Future horizon values are estimates after buybacks and are not the present intrinsic value.'));
             ['bear', 'base', 'bull'].forEach(function (id) {
                 var run = all.scenarios[id];
                 fold(body, 'su-dcf-' + id, run.label, function (inner) {
                     inner.appendChild(el('p', 'val-note', run.note));
-                    inner.appendChild(table(['Year', numHead('Upstream bbl/d'), numHead('AFFO'), numHead('Capex'), numHead('UFCF'), numHead('Cash'), numHead('Shares m')], run.rows.map(function (r) {
-                        return { cells: [String(r.year), num(fmt(r.upstreamBblD)), num(fmt(r.affo)), num(fmt(r.capex)), num(fmt(r.ufcf)), num(fmt(r.cash)), num(fmt(r.shares, 1))] };
+                    inner.appendChild(table(['Year', numHead('Upstream bbl/d'), numHead('UFCF'), numHead('Dividend'), numHead('Buyback'), numHead('Cash'), numHead('Shares m')], run.rows.map(function (r) {
+                        return { cells: [String(r.year), num(fmt(r.upstreamBblD)), num(fmt(r.ufcf)), num(fmt(r.dividend)), num(fmt(r.buyback)), num(fmt(r.cash)), num(fmt(r.shares, 1))] };
                     })));
-                    inner.appendChild(el('p', '', 'Enterprise value ' + fmt(run.enterprise) + '. Equity ' + fmt(run.equity) + '. Per share ' + money(run.perShare) + '.'));
+                    inner.appendChild(el('p', '', 'Enterprise value ' + fmt(run.enterprise) + '. Equity ' + fmt(run.equity) + '. Present per share ' + money(run.perShare) + '. Discount rate ' + pct(run.rate) + '.'));
                 });
             });
+        });
+        fold(pane, 'su-checks', 'Valuation checks', function (body) {
+            var q = all.quality;
+            if (!q) { body.appendChild(el('p', 'val-warn', 'Quality checks did not load.')); return; }
+            body.appendChild(el('p', '', q.ok ? 'Base checks passed.' : 'One or more Base checks failed.'));
+            body.appendChild(table(['Check', 'Result', 'Detail'], q.checks.map(function (c) {
+                return { cells: [c.id, c.ok ? 'Pass' : 'Fail', c.detail] };
+            })));
+            body.appendChild(el('p', 'val-note', 'Verified items are arithmetic or definition errors. Remaining items below are assumptions, not confirmed errors.'));
+            (q.provisionalReasons || []).forEach(function (r) { body.appendChild(el('p', 'val-note', r)); });
+            if (all.sensitivities) {
+                body.appendChild(el('p', '', 'Base sensitivities. Present value is independent of the repurchase price.'));
+                body.appendChild(table(['Case', numHead('Present / share'), numHead('5-year / share'), numHead('5-year return')], [
+                    { cells: ['Base', num(money(all.sensitivities.base.present)), num(money(all.sensitivities.base.horizon5)), num(signedPct(all.sensitivities.base.return5, 1))] },
+                    { cells: ['WTI, SYN and WCS −US$10', num(money(all.sensitivities.wtiDown.present)), num(money(all.sensitivities.wtiDown.horizon5)), num(signedPct(all.sensitivities.wtiDown.return5, 1))] },
+                    { cells: ['Crack −C$5/bbl', num(money(all.sensitivities.crackDown.present)), num(money(all.sensitivities.crackDown.horizon5)), num(signedPct(all.sensitivities.crackDown.return5, 1))] },
+                    { cells: ['Discount rate +1%', num(money(all.sensitivities.discountUp.present)), num(money(all.sensitivities.discountUp.horizon5)), num(signedPct(all.sensitivities.discountUp.return5, 1))] },
+                    { cells: ['Capex +10%', num(money(all.sensitivities.capexUp.present)), num(money(all.sensitivities.capexUp.horizon5)), num(signedPct(all.sensitivities.capexUp.return5, 1))] }
+                ]));
+                body.appendChild(table(['Repurchase price', numHead('Present / share'), numHead('5-year shares m'), numHead('5-year / share'), numHead('5-year return')], all.sensitivities.buybackPrices.map(function (r) {
+                    return { cells: [num(money(r.repurchasePrice)), num(money(r.present)), num(fmt(r.shares5, 1)), num(money(r.horizon5)), num(signedPct(r.return5, 1))] };
+                })));
+            }
         });
         fold(pane, 'su-bridge', 'Enterprise to equity', function (body) {
             var run = all.scenarios.base;

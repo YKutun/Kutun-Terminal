@@ -1,0 +1,40 @@
+{
+  "schema": "kutun_cnq_architecture_v1",
+  "status": "planned",
+  "issuer": "Canadian Natural Resources Limited",
+  "listings": [
+    { "exchange": "TSX", "ticker": "CNQ", "currency": "CAD" },
+    { "exchange": "NYSE", "ticker": "CNQ", "currency": "USD" }
+  ],
+  "reportingCurrency": "CAD",
+  "latestPeriod": "Q3 2026, published 2026-11-05",
+  "whyNext": "Canadian Natural is the next full model because it is a CAD reporter with a primary TSX listing, a long-life oil-sands and conventional production base, and a disclosed net-debt and buyback framework.",
+  "reuse": [
+    "model/company-output.js for the shared result shape",
+    "model/valuation-quality.js for enterprise-to-equity, cash, share, dividend, discount, terminal, liability and missing-data checks",
+    "model/quote-rule.js for the eligible TSX close",
+    "model/wacc.js worksheet structure, with CNQ-specific beta, debt cost and weights",
+    "Valuation Overview football field, Growth outlook and Model details folds",
+    "Cash, debt and share-count roll-forward with explicit buyback spending and a repurchase price"
+  ],
+  "companySpecific": [
+    "Oil sands mining and upgrading, including SCO differentials",
+    "Thermal in situ pad additions at assets such as Pike and Primrose",
+    "Conventional crude, NGLs and natural gas, which Suncor does not model",
+    "No Suncor-style refining crack model unless a later disclosure shows material merchant refining",
+    "Carbon costs and heavy-oil differentials",
+    "Net-debt target and the disclosed buyback policy after that target",
+    "CNQ adjusted funds flow definition, which must be checked against interest and cash tax before any unlevered conversion"
+  ],
+  "doNotReuse": [
+    "Tenaz TTF production DCF",
+    "Suncor 5-2-2-1 refining capture",
+    "Suncor 2027 C$12 billion buyback plan"
+  ],
+  "missingBeforeValuation": [
+    "Primary Q3 2026 statements and the latest annual reserve report",
+    "Sustaining versus growth capital",
+    "Share count and buybacks after the latest reported date",
+    "Confirmed peer bridges if comparables are to be used"
+  ]
+}

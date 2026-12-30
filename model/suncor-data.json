@@ -32,6 +32,8 @@
       "nineMonthCapexIncludingInterest": 3975,
       "nineMonthLeasePrincipal": 531,
       "nineMonthDecommissioningSettlements": 433,
+      "nineMonthInterestPaid": 602,
+      "nineMonthFinancingExpenses": 1193,
       "nineMonthDividends": 2116,
       "nineMonthBuybacks": 3225,
       "cash": 8001,
@@ -143,18 +145,27 @@
     "leasePrincipal": 710,
     "ddaProxy": 7000,
     "interestProxy": 800,
+    "interestNote": "Nine-month 2026 interest paid was C$602 million. The C$800 million annual figure is that run-rate, labelled as an assumption.",
+    "riskFree": 0.0356,
+    "riskFreeDate": "2026-12-15",
+    "erp": 0.0423,
+    "erpDate": "2026-01-05",
+    "beta": 1.05,
     "discountRate": 0.08,
-    "discountRateNote": "Canada 10-year 3.56% on 2026-12-15 plus a labelled beta of 1.05 times Damodaran Canada ERP 4.23%. Debt is a small share of capital. Not a fitted WACC.",
+    "discountRateNote": "Unlevered cash flow is discounted at WACC. Cost of equity is Canada 10-year 3.56% on 2026-12-15 plus a labelled beta of 1.05 times Damodaran Canada ERP 4.23%. Cost of debt is the C$800 million interest proxy divided by Q3 total debt. Market-value weights use the observed TSX close and are not a fit of cash flows to the share price. If no price is loaded, the cost of equity is used.",
     "terminalGrowth": 0,
-    "terminalNote": "Year-6 unlevered cash flow with zero growth, discounted as a perpetuity. Oil-sands mine life is longer than five years; zero growth is a conservative fade, not a reserve-life model.",
-    "post2027Production": "Hold the 2027 guidance midpoint. Later-year volumes are not disclosed.",
-    "buybackAfter2027": "After the 2027 plan, buy back residual free cash flow after the dividend if cash remains positive. This is an assumption, not a company plan.",
-    "includeOffshoreProceeds": true
+    "terminalLifeYears": 14,
+    "terminalNote": "After 2031, unlevered cash flow uses sustaining capital only and runs for 14 years. That life is remaining GLJ 2P net reserves of 6,265 million barrels at 31 Dec 2025, less about six years of production. It is not a perpetuity. Downstream franchise value after reserve depletion is not modelled.",
+    "post2027Production": "Hold the 2027 guidance midpoint. Later-year volumes are not disclosed. Holding that rate requires sustaining capital.",
+    "minimumCash": 2000,
+    "buybackAfter2027": "2027 uses the company plan, limited by cash after the dividend and a C$2 billion minimum cash balance. Later years use explicit scenario spending, not residual free cash flow and not an extension of the C$12 billion 2027 plan. Repurchase prices are scenario assumptions.",
+    "includeOffshoreProceeds": true,
+    "affoNote": "Reported Suncor AFFO starts from earnings before tax and is after financing. The forecast cash earnings are unlevered: interest is not deducted, unlevered tax adds the interest tax shield, and debt is subtracted once in the equity bridge."
   },
   "scenarios": {
     "bear": {
       "label": "Bear",
-      "note": "Lower oil prices, weaker cracks and operating disruption. Production and throughput at the low end of 2027 guidance. Buybacks limited to residual cash after the dividend.",
+      "note": "Lower oil prices, weaker cracks and operating disruption. Production and throughput at the low end of 2027 guidance. Buybacks stop after 2027.",
       "wtiUsd": 55,
       "wcsUsd": 42,
       "synUsd": 55,
@@ -165,6 +176,8 @@
       "royaltyRate": 0.06,
       "taxRate": 0.24,
       "buyback2027": 4000,
+      "buybackLater": 0,
+      "repurchasePrice": 80,
       "includeGrowthCapex": true
     },
     "base": {
@@ -180,6 +193,8 @@
       "royaltyRate": 0.075,
       "taxRate": 0.245,
       "buyback2027": 12000,
+      "buybackLater": 3000,
+      "repurchasePrice": 100,
       "includeGrowthCapex": true
     },
     "bull": {
@@ -195,6 +210,8 @@
       "royaltyRate": 0.09,
       "taxRate": 0.25,
       "buyback2027": 12000,
+      "buybackLater": 5000,
+      "repurchasePrice": 120,
       "includeGrowthCapex": true,
       "capexOverride": 5800
     }
