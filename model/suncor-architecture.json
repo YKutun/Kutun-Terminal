@@ -1,6 +1,6 @@
 {
   "schema": "kutun_suncor_architecture_v1",
-  "status": "prepared-not-implemented",
+  "status": "implemented",
   "issuer": "Suncor Energy Inc.",
   "listings": [
     { "exchange": "TSX", "ticker": "SU", "currency": "CAD" },
@@ -19,10 +19,12 @@
     "Cash, debt and share-count roll-forward",
     "No reuse of the Tenaz TTF DCF"
   ],
-  "missingBeforeValuation": [
-    "Loaded quarterly statements and net-debt bridge",
-    "Sustaining capital split",
-    "Share count on the price date",
-    "Observed TSX close stored under the same quote rule as TNZ"
+  "missingBeforeValuation": [],
+  "implementedIn": ["model/suncor-data.json", "model/suncor-model.js", "model/suncor-market.json"],
+  "stillOpen": [
+    "Q4 2026 actuals",
+    "Confirmed integrated peer bridges for comparables",
+    "Downstream asset value separate from GLJ reserve NPV",
+    "Share count after 29 Oct 2026"
   ]
 }

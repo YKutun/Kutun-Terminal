@@ -189,5 +189,45 @@
         };
     }
 
-    return { select: select, torontoParts: torontoParts, barEligible: barEligible, holidays: function (y) { return Object.keys(holidays(y)).sort(); }, CALENDAR: CALENDAR };
+    function selectListing(doc, expect, filed, today, nowIso) {
+        expect = expect || {};
+        var clock = nowIso || (today && today.indexOf('T') >= 0 ? today : null) || new Date().toISOString();
+        var now = torontoParts(clock);
+        var fallback = filed && isNum(filed.value) && filed.date ? {
+            ok: true, eligible: true, fallback: true, value: filed.value, date: filed.date,
+            currency: filed.currency || expect.currency || 'CAD', source: filed.source || 'filed observation',
+            status: 'last-good filed observation', instrument: expect.instrument, calendarNote: CALENDAR
+        } : { ok: false, eligible: false, status: 'unavailable', value: null, calendarNote: CALENDAR };
+        if (!doc || doc.instrument !== expect.instrument || doc.currency !== expect.currency || doc.providerSymbol !== expect.providerSymbol) {
+            fallback.reason = 'The retrieved observation is not ' + (expect.instrument || 'the requested listing') + '.';
+            return fallback;
+        }
+        var candidates = [];
+        (doc.sessions || []).forEach(function (row) {
+            if (barEligible(row, doc.retrievedAt, clock)) {
+                candidates.push({ date: row.date, rawClose: row.rawClose, adjustedClose: row.adjustedClose, source: 'Yahoo Finance ' + expect.providerSymbol + ' raw close' });
+            }
+        });
+        var corr = doc.corroborated;
+        if (corr && corr.currency === expect.currency && isNum(corr.rawClose) && barEligible({ date: corr.date, rawClose: corr.rawClose }, null, clock)) {
+            if (!candidates.some(function (row) { return row.date === corr.date; })) {
+                candidates.push({ date: corr.date, rawClose: corr.rawClose, source: corr.source, url: corr.url || '' });
+            }
+        }
+        candidates.sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+        if (!candidates.length) {
+            fallback.reason = 'No completed session is eligible at ' + now.date + ' ' + now.time + ' America/Toronto.';
+            return fallback;
+        }
+        var last = candidates[candidates.length - 1];
+        return {
+            ok: true, eligible: true, fallback: false, value: last.rawClose, date: last.date,
+            currency: expect.currency, source: last.source, url: last.url || '', basis: 'raw close',
+            instrument: expect.instrument, providerSymbol: expect.providerSymbol,
+            status: 'completed session, not a live quote', retrievedAt: doc.retrievedAt,
+            calendarNote: doc.calendarNote || CALENDAR
+        };
+    }
+
+    return { select: select, selectListing: selectListing, torontoParts: torontoParts, barEligible: barEligible, holidays: function (y) { return Object.keys(holidays(y)).sort(); }, CALENDAR: CALENDAR };
 });

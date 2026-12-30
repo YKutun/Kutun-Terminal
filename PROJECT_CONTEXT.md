@@ -10,7 +10,14 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 29 Dec 2026, Tenaz growth valuation and coverage (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, Suncor valuation model (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz and Suncor are full models. Canadian Natural, Cheniere and Cameco remain research profiles with no target prices.
+- **Suncor:** integrated operating cash-flow DCF using Q3 2026 statements and 2 Dec 2026 guidance. Base DCF is C$93.11 against the 29 Dec 2026 TSX close of CAD 99.65. Comparables and asset NAV are unavailable and are not invented. The model is not fitted to the share price.
+- **Tenaz:** unchanged this pass. Base DCF remains C$7.55.
+- Holdings, saved scenarios and private records were not changed.
+
+## EARLIER STATE, 29 Dec 2026, Tenaz growth valuation and coverage (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation still has Overview and Model details. A company selector adds Tenaz, Suncor, Canadian Natural, Cheniere and Cameco. Only Tenaz has a full model. The other four are research profiles with no target prices.
 - **Lease fix:** guided capex includes net rig and barge cash, so the Base bridge no longer deducts the C$249.8M lease liability. Base common equity is C$7.55. The old deduction remains a sensitivity. Frozen baselines were not overwritten.

@@ -1,4 +1,22 @@
-# Development handoff, 29 Dec 2026
+# Development handoff, 30 Dec 2026
+
+## Suncor valuation model, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `94283b1`, clean working tree. This pass is committed at the user's request.
+
+Suncor is now a full Valuation model: `model/suncor-data.json`, `model/suncor-model.js`, `model/suncor-market.json`. Shared output shape: `model/company-output.js`. Selecting Suncor opens its Overview. Tenaz is unchanged. CNQ, LNG and CCO remain research profiles.
+
+Observed price: TSX:SU CAD 99.65 on 2026-12-29, Yahoo SU.TO raw close, corroborated by TMX. The 30 Dec session was incomplete at retrieval.
+
+Base DCF C$93.11. Bear C$8.24. Bull C$170.69. These are estimates, not predicted market prices. Comparables and asset NAV are unavailable.
+
+Unresolved: Q4 2026 actuals, share count after 29 Oct 2026, confirmed peer bridges, downstream value outside GLJ reserves, E&P netback, refining capture, Q4 stub, future buyback price, offshore-sale closing.
+
+Tests: `node tests/test_suncor.js` and the existing Tenaz, growth, holdings and portfolio tests.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p8`.
+
+---
 
 ## Tenaz growth valuation and initial coverage, 29 Dec 2026
 

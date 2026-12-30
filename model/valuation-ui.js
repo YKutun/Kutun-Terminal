@@ -459,9 +459,9 @@
     }
 
     // ── overview ──
-    function footballField(pane, m) {
+    function footballField(pane, m, customRows) {
         var p = m.price ? m.price.value : null;
-        var rows = [
+        var rows = customRows || [
             { key: 'dcf', name: 'DCF', r: m.dcf, how: 'Bear to Bull scenario', active: m.active && m.active.dcf },
             { key: 'nav', name: 'Reserve NAV', r: m.nav, how: 'After tax, evaluator rates 15% to 5%', active: m.active && m.active.nav },
             { key: 'comps', name: 'Comparables', r: m.comps, how: m.points.length === 1 ? 'One eligible peer: ' + m.points[0].name + ', EV/FFO ' + fmt(m.points[0].multiple, 2) + 'x' : m.points.length ? m.points.length + ' eligible peers, EV/FFO' : 'No eligible peer' }
@@ -1674,6 +1674,176 @@
         var target = doc.getElementById('val-model-' + name);
         if (target) target.scrollIntoView({ block: 'start' });
     }
+    function suncorPrice() {
+        if (st.suncorQuote && st.suncorQuote.ok && isNum(st.suncorQuote.value)) return st.suncorQuote;
+        return null;
+    }
+    function suncorRun() {
+        if (!root.KutunSuncor || !st.suncorData) return null;
+        var price = suncorPrice();
+        return root.KutunSuncor.runAll(st.suncorData, price && price.value);
+    }
+    function suncorOverview(pane) {
+        var all = suncorRun();
+        var p = suncorPrice();
+        if (!all) {
+            pane.appendChild(el('p', 'val-warn', 'The Suncor model did not load.'));
+            return;
+        }
+        var cards = el('div', 'val-cards');
+        function card(k, v, s, g) {
+            var c = el('div', 'val-card');
+            c.appendChild(el('div', 'k', k));
+            c.appendChild(el('div', 'v', v));
+            var line = el('div', 's', s || '');
+            if (isNum(g)) { line.textContent = ''; line.appendChild(el('span', tone(g), signedPct(g, 1))); line.appendChild(doc.createTextNode(' vs price')); }
+            c.appendChild(line);
+            cards.appendChild(c);
+        }
+        card('Observed price', p ? money(p.value) : 'None', p ? p.date + ' · CAD · TSX:SU' : 'No eligible close');
+        card('Base valuation', money(all.methods.dcf.base), 'Operating cash-flow DCF', V.gap(all.methods.dcf.base, p && p.value));
+        card('Bear to Bull', money(all.methods.dcf.low) + ' to ' + money(all.methods.dcf.high), 'Independent operating cases');
+        card('Potential return', p && all.scenarios.base.presentReturn.ok ? signedPct(all.scenarios.base.presentReturn.total, 1) : 'n/a', 'Base DCF versus observed price');
+        pane.appendChild(cards);
+        footballField(pane, {
+            price: p,
+            dcf: { low: all.methods.dcf.low, base: all.methods.dcf.base, high: all.methods.dcf.high },
+            nav: { low: null, base: null, high: null },
+            comps: { low: null, base: null, high: null },
+            points: [],
+            blend: { ok: false, value: null, sum: 0 },
+            active: null
+        }, [
+            { key: 'dcf', name: 'DCF', r: { low: all.methods.dcf.low, base: all.methods.dcf.base, high: all.methods.dcf.high }, how: 'Bear to Bull operating cash flow' },
+            { key: 'nav', name: 'Asset NAV', r: { low: null, base: null, high: null }, how: 'Not used: GLJ reserves exclude downstream' },
+            { key: 'comps', name: 'Comparables', r: { low: null, base: null, high: null }, how: 'No confirmed integrated peer bridge' }
+        ]);
+        suncorGrowth(pane, all, p);
+        pane.appendChild(el('h3', '', 'Key valuation drivers'));
+        all.drivers.forEach(function (d) { pane.appendChild(el('p', 'val-sum', d)); });
+        pane.appendChild(el('p', 'val-sum', 'Main downside · ' + all.downside));
+        pane.appendChild(el('p', 'val-note', 'Model values are estimates, not predicted market prices. The forecast is independent of the observed close. Comparables and asset NAV are unavailable and are not filled with invented figures.'));
+        if (all.missing.length) pane.appendChild(el('p', 'val-warn', all.missing.join(' ')));
+    }
+    function suncorGrowth(pane, all, price) {
+        pane.appendChild(el('h3', '', 'Growth outlook'));
+        var horizon = st.growthHorizon || 3;
+        var bar = el('div', 'val-row');
+        [1, 3, 5].forEach(function (n) {
+            bar.appendChild(btn(n + '-year', function () { st.growthHorizon = n; persist(); render(); }, horizon === n ? 'on' : ''));
+        });
+        pane.appendChild(bar);
+        var ids = ['bear', 'base', 'bull'];
+        var maxEq = 1;
+        ids.forEach(function (id) {
+            var h = all.scenarios[id].horizons[horizon];
+            if (h && isNum(h.perShare)) maxEq = Math.max(maxEq, Math.abs(h.perShare));
+        });
+        var chart = el('div', 'val-growth-chart');
+        ids.forEach(function (id) {
+            var run = all.scenarios[id];
+            var h = run.horizons[horizon];
+            var row = el('div', 'val-growth-row');
+            row.appendChild(el('span', 'val-growth-name', run.label));
+            var track = el('span', 'val-growth-track');
+            var fill = el('span', 'val-growth-fill');
+            fill.style.width = Math.max(2, Math.abs(h.perShare) / maxEq * 100) + '%';
+            track.appendChild(fill);
+            row.appendChild(track);
+            row.appendChild(el('span', 'num', money(h.perShare)));
+            chart.appendChild(row);
+        });
+        pane.appendChild(chart);
+        pane.appendChild(table(['Scenario', numHead('Production'), numHead('Equity / share'), numHead('Total return')], ids.map(function (id) {
+            var run = all.scenarios[id];
+            var h = run.horizons[horizon];
+            var ret = h.returns && h.returns.ok ? signedPct(h.returns.total, 1) : 'n/a';
+            return { cells: [run.label, num(fmt(h.productionBblD) + ' bbl/d'), num(money(h.perShare)), num(ret)] };
+        })));
+        pane.appendChild(el('p', 'val-note', 'Estimates, not observed results. Horizon equity is remaining asset cash flows plus cash, minus debt, at that date. Total return includes dividends and the change in share count. Accumulated cash is not counted twice.' + (price ? ' Returns use ' + money(price.value) + ' on ' + price.date + '.' : '')));
+    }
+    function suncorDetails(pane) {
+        var all = suncorRun();
+        var data = st.suncorData;
+        if (!all || !data) {
+            pane.appendChild(el('p', 'val-warn', 'The Suncor model did not load.'));
+            return;
+        }
+        fold(pane, 'su-statements', 'Financial statements', function (body) {
+            var q = data.reported.q3_2026;
+            body.appendChild(el('p', '', 'Q3 2026, published 2026-11-03. Amounts in C$ millions.'));
+            body.appendChild(table(['Item', numHead('Q3 2026'), numHead('Nine months')], [
+                { cells: ['Adjusted funds from operations', num(fmt(q.affo)), num(fmt(q.nineMonthAffo))] },
+                { cells: ['Oil Sands AFFO', num(fmt(q.affoBySegment.oilSands)), num(fmt(q.nineMonthAffoBySegment.oilSands))] },
+                { cells: ['E&P AFFO', num(fmt(q.affoBySegment.ep)), num(fmt(q.nineMonthAffoBySegment.ep))] },
+                { cells: ['Refining and Marketing AFFO', num(fmt(q.affoBySegment.rm)), num(fmt(q.nineMonthAffoBySegment.rm))] },
+                { cells: ['Corporate AFFO', num(fmt(q.affoBySegment.corporate)), num(fmt(q.nineMonthAffoBySegment.corporate))] },
+                { cells: ['Cash tax in AFFO', num(fmt(q.affoBySegment.tax)), num(fmt(q.nineMonthAffoBySegment.tax))] },
+                { cells: ['Cash', num(fmt(q.cash)), '—'] },
+                { cells: ['Total debt', num(fmt(q.totalDebt)), '—'] },
+                { cells: ['Lease liabilities', num(fmt(q.leaseCurrent + q.leaseLongTerm)), '—'] }
+            ]));
+            body.appendChild(el('p', 'val-note', 'Segment AFFO plus corporate and cash tax equals reported AFFO. These are company non-GAAP figures.'));
+        });
+        fold(pane, 'su-assumptions', 'Assumptions', function (body) {
+            body.appendChild(el('p', '', data.assumptions.note));
+            body.appendChild(el('p', 'val-note', data.assumptions.q4_2026.note));
+            body.appendChild(el('p', 'val-note', data.assumptions.discountRateNote));
+            body.appendChild(el('p', 'val-note', data.assumptions.terminalNote));
+            body.appendChild(el('p', 'val-note', data.assumptions.post2027Production));
+            body.appendChild(el('p', 'val-note', data.assumptions.buybackAfter2027));
+            body.appendChild(el('p', 'val-note', 'Lease principal is deducted in cash flow because 2027 capital guidance excludes lease payments. The lease liability is not deducted again. Decommissioning settlements are in cash flow, so the provision is not deducted again.'));
+            ['bear', 'base', 'bull'].forEach(function (id) {
+                var s = data.scenarios[id];
+                body.appendChild(el('p', 'val-sum', s.label + ' · WTI US$' + s.wtiUsd + ', crack C$' + s.crackIndexCad + '/bbl. ' + s.note));
+            });
+        });
+        fold(pane, 'su-dcf', 'DCF', function (body) {
+            body.appendChild(el('p', '', 'Unlevered free cash flow is AFFO minus capital expenditures and lease principal. Present value discounts 2027-2031 cash flow and a zero-growth terminal value, then adds cash after the Q4 stub and offshore proceeds and subtracts debt.'));
+            ['bear', 'base', 'bull'].forEach(function (id) {
+                var run = all.scenarios[id];
+                fold(body, 'su-dcf-' + id, run.label, function (inner) {
+                    inner.appendChild(el('p', 'val-note', run.note));
+                    inner.appendChild(table(['Year', numHead('Upstream bbl/d'), numHead('AFFO'), numHead('Capex'), numHead('UFCF'), numHead('Cash'), numHead('Shares m')], run.rows.map(function (r) {
+                        return { cells: [String(r.year), num(fmt(r.upstreamBblD)), num(fmt(r.affo)), num(fmt(r.capex)), num(fmt(r.ufcf)), num(fmt(r.cash)), num(fmt(r.shares, 1))] };
+                    })));
+                    inner.appendChild(el('p', '', 'Enterprise value ' + fmt(run.enterprise) + '. Equity ' + fmt(run.equity) + '. Per share ' + money(run.perShare) + '.'));
+                });
+            });
+        });
+        fold(pane, 'su-bridge', 'Enterprise to equity', function (body) {
+            var run = all.scenarios.base;
+            body.appendChild(table(['Item', numHead('C$ millions')], [
+                { cells: ['PV of explicit UFCF', num(fmt(run.pvExplicit))] },
+                { cells: ['PV of terminal value', num(fmt(run.pvTerminal))] },
+                { cells: ['Enterprise value', num(fmt(run.enterprise))] },
+                { cells: ['Cash after Q4 stub and offshore proceeds', num(fmt(run.opening.cash + 1200))] },
+                { cells: ['Total debt', num(fmt(-run.opening.debt))] },
+                { cells: ['Lease liability', 'Not deducted; principal is in UFCF'] },
+                { cells: ['Decommissioning provision', 'Not deducted; settlements are in AFFO'] },
+                { cells: ['Equity value', num(fmt(run.equity))] },
+                { cells: ['Shares after Q4 stub, millions', num(fmt(run.shares, 1))] },
+                { cells: ['Equity per share', num(money(run.perShare))] }
+            ]));
+        });
+        fold(pane, 'su-comps', 'Comparables and asset value', function (body) {
+            body.appendChild(el('p', '', data.compsNote));
+            body.appendChild(el('p', '', data.navNote));
+        });
+        fold(pane, 'su-sources', 'Sources and reconciliation', function (body) {
+            body.appendChild(el('p', '', all.reconcile.q3AffoOk ? 'Q3 2026 segment AFFO reconciles to the reported total.' : 'Q3 AFFO does not reconcile.'));
+            (data.sources || []).forEach(function (s) {
+                var a = el('a', '', s.title + ' · ' + s.date);
+                a.href = s.url;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                body.appendChild(a);
+                body.appendChild(el('br'));
+            });
+        });
+        coverageDetails(pane);
+    }
+
     function render() {
         if (!host) return;
         var old = host.querySelector('.val-pane');
@@ -1710,6 +1880,13 @@
         var pane = el('section', 'val-pane');
         pane.id = 'val-pane';
         host.appendChild(pane);
+        if ((st.company || 'TNZ') === 'SU') {
+            try { st.section === 'details' ? suncorDetails(pane) : suncorOverview(pane); }
+            catch (e) { pane.appendChild(el('p', 'val-bad', 'This section failed to render: ' + e.message)); }
+            if (st.keepScroll !== false) pane.scrollTop = scrollKeep;
+            st.keepScroll = true;
+            return;
+        }
         if ((st.company || 'TNZ') !== 'TNZ') {
             try { st.section === 'details' ? coverageDetails(pane) : coverageOverview(pane); }
             catch (e) { pane.appendChild(el('p', 'val-bad', 'This section failed to render: ' + e.message)); }
@@ -1792,7 +1969,7 @@
             openSection(l.magnitude ? 'scenarios' : 'assumptions');
         });
         root.addEventListener('kutun-open-valuation', function (ev) { if (st) openSection((ev.detail || {}).section || 'overview'); });
-        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json', 'model/exposure-matrix.json', 'model/options-quotes.json', 'model/forecasts.json', 'model/tenaz-decision.json', 'model/tenaz-growth-data.json', 'model/coverage.json', 'model/suncor-architecture.json'].map(read)).then(function (f) {
+        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json', 'model/exposure-matrix.json', 'model/options-quotes.json', 'model/forecasts.json', 'model/tenaz-decision.json', 'model/tenaz-growth-data.json', 'model/coverage.json', 'model/suncor-architecture.json', 'model/suncor-data.json', 'model/suncor-market.json'].map(read)).then(function (f) {
             if (!f[0]) throw new Error('model/tenaz-data.json is missing');
             data = f[0];
             installForwardScenario(data.ttfForwards);
@@ -1819,6 +1996,9 @@
             st.growthSpec = f[12];
             st.coverage = f[13];
             st.suncorArch = f[14];
+            st.suncorData = f[15];
+            st.suncorMarket = f[16];
+            st.suncorQuote = root.KutunQuote && root.KutunQuote.selectListing ? root.KutunQuote.selectListing(f[16], { instrument: 'tsx:SU', currency: 'CAD', providerSymbol: 'SU.TO' }, null, null, new Date().toISOString()) : null;
             render();
         }).catch(function (e) {
             clear(host);

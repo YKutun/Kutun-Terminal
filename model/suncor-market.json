@@ -1,0 +1,58 @@
+{
+  "schema": "kutun_market_observation_v1",
+  "instrument": "tsx:SU",
+  "providerSymbol": "SU.TO",
+  "provider": "Yahoo Finance chart API",
+  "currency": "CAD",
+  "exchange": "Toronto Stock Exchange",
+  "exchangeCode": "TOR",
+  "timezone": "America/Toronto",
+  "sessionCloseLocal": "16:00",
+  "retrievedAt": "2026-12-30T14:47:46Z",
+  "pricePrecision": "daily bar, date only, not a timestamped print",
+  "calendarNote": "Weekends and TSX holidays are closed; 24 December closes at 13:00. Unscheduled closures are not known.",
+  "corroborated": {
+    "date": "2026-12-29",
+    "rawClose": 99.65,
+    "adjustedClose": 99.65,
+    "currency": "CAD",
+    "complete": true,
+    "source": "TMX Money and stockanalysis.com TSX:SU close CAD 99.65 on 2026-12-29. Yahoo SU.TO raw close matches.",
+    "url": "https://money.tmx.com/en/quote/SU",
+    "basis": "raw close"
+  },
+  "adjustment": {
+    "rawField": "Close",
+    "adjustedField": "adjclose",
+    "rawEqualsAdjusted": false,
+    "note": "Suncor paid dividends in the retrieved window, so adjusted closes can differ from raw closes. Valuation uses the raw close."
+  },
+  "incomplete": {
+    "date": "2026-12-30",
+    "rawClose": 98.92,
+    "reason": "Retrieved during the 30 Dec 2026 Toronto session, before the 16:00 close."
+  },
+  "sessions": [
+    { "date": "2026-11-30", "rawClose": 94.24, "adjustedClose": 93.5989 },
+    { "date": "2026-12-01", "rawClose": 95.41, "adjustedClose": 94.7610 },
+    { "date": "2026-12-02", "rawClose": 97.02, "adjustedClose": 96.3600 },
+    { "date": "2026-12-03", "rawClose": 96.81, "adjustedClose": 96.81 },
+    { "date": "2026-12-04", "rawClose": 96.55, "adjustedClose": 96.55 },
+    { "date": "2026-12-07", "rawClose": 96.78, "adjustedClose": 96.78 },
+    { "date": "2026-12-08", "rawClose": 97.63, "adjustedClose": 97.63 },
+    { "date": "2026-12-09", "rawClose": 98.99, "adjustedClose": 98.99 },
+    { "date": "2026-12-10", "rawClose": 97.45, "adjustedClose": 97.45 },
+    { "date": "2026-12-11", "rawClose": 92.33, "adjustedClose": 92.33 },
+    { "date": "2026-12-14", "rawClose": 92.87, "adjustedClose": 92.87 },
+    { "date": "2026-12-15", "rawClose": 91.02, "adjustedClose": 91.02 },
+    { "date": "2026-12-16", "rawClose": 90.74, "adjustedClose": 90.74 },
+    { "date": "2026-12-17", "rawClose": 92.44, "adjustedClose": 92.44 },
+    { "date": "2026-12-18", "rawClose": 95.19, "adjustedClose": 95.19 },
+    { "date": "2026-12-21", "rawClose": 95.72, "adjustedClose": 95.72 },
+    { "date": "2026-12-22", "rawClose": 97.31, "adjustedClose": 97.31 },
+    { "date": "2026-12-23", "rawClose": 97.04, "adjustedClose": 97.04 },
+    { "date": "2026-12-24", "rawClose": 97.20, "adjustedClose": 97.20 },
+    { "date": "2026-12-29", "rawClose": 99.65, "adjustedClose": 99.65 },
+    { "date": "2026-12-30", "rawClose": 98.92, "adjustedClose": 98.92 }
+  ]
+}

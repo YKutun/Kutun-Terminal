@@ -25,10 +25,10 @@
         { "exchange": "TSX", "ticker": "SU", "currency": "CAD" },
         { "exchange": "NYSE", "ticker": "SU", "currency": "USD" }
       ],
-      "status": "research-profile",
+      "status": "full-model",
       "reportingCurrency": "CAD",
       "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-03",
-      "nextModel": true,
+      "nextModel": false,
       "sources": [
         { "title": "Suncor Q3 2026 news release", "date": "2026-11-03", "url": "https://www.suncor.com/-/media/project/suncor/files/news-releases/2026/2026-11-03-news-release-earnings-q3-2026-en.pdf" },
         { "title": "Suncor investor FAQs, listings", "url": "https://www.suncor.com/en-ca/investors/investor-faqs" }
@@ -41,11 +41,11 @@
       },
       "research": {
         "assetQuality": { "text": "Long-life oil sands mining and in situ plus a downstream hedge.", "kind": "Company disclosure" },
-        "capitalAllocation": { "text": "Q3 free funds flow C$5.196 billion. Dividend and buyback amounts need the full quarterly report before a capital-return conclusion.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "Q3 returned more than C$2.0 billion, including nearly C$1.4 billion of buybacks. The quarterly dividend was later raised to C$0.66. 2027 guidance plans C$12 billion of buybacks.", "kind": "Company disclosure" },
         "cashAfterSustaining": { "text": "Q3 capital expenditures excluding capitalized interest C$1.468 billion against adjusted funds from operations C$6.705 billion.", "kind": "Company disclosure" },
-        "growthInvestment": { "text": "No independent Suncor growth forecast is in this terminal yet.", "kind": "Unknown" },
-        "balanceSheet": { "text": "Canadian reporting currency. Net debt figure is not restated here until the quarterly statements are loaded.", "kind": "Unknown" },
-        "valuation": { "text": "Research profile only. No target price and no Tenaz DCF applied.", "kind": "Personal judgment" }
+        "growthInvestment": { "text": "2027 guidance includes in situ pads, Firebag debottlenecking and Fort Hills North Pit 2. The model holds later-year volumes at the 2027 midpoint.", "kind": "Company disclosure" },
+        "balanceSheet": { "text": "Cash C$8.001 billion and total debt C$9.752 billion at 2026-09-30. Net debt C$1.751 billion.", "kind": "Company disclosure" },
+        "valuation": { "text": "Independent operating cash-flow DCF. Not fitted to the share price. Comparables and asset NAV are unavailable.", "kind": "Analyst assumption" }
       }
     },
     {
