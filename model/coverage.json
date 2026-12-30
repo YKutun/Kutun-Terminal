@@ -1,0 +1,139 @@
+{
+  "schema": "kutun_coverage_v1",
+  "asOf": "2026-12-29",
+  "framework": [
+    "Asset quality and durability",
+    "Management and capital allocation",
+    "Cash generation after sustaining investment",
+    "Growth investment and expected returns",
+    "Balance sheet and jurisdiction risk",
+    "Valuation and downside"
+  ],
+  "companies": [
+    {
+      "id": "TNZ",
+      "name": "Tenaz Energy Corp.",
+      "listings": [{ "exchange": "TSX", "ticker": "TNZ", "currency": "CAD" }],
+      "status": "full-model",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-04",
+      "nextModel": false
+    },
+    {
+      "id": "SU",
+      "name": "Suncor Energy Inc.",
+      "listings": [
+        { "exchange": "TSX", "ticker": "SU", "currency": "CAD" },
+        { "exchange": "NYSE", "ticker": "SU", "currency": "USD" }
+      ],
+      "status": "research-profile",
+      "reportingCurrency": "CAD",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-03",
+      "nextModel": true,
+      "sources": [
+        { "title": "Suncor Q3 2026 news release", "date": "2026-11-03", "url": "https://www.suncor.com/-/media/project/suncor/files/news-releases/2026/2026-11-03-news-release-earnings-q3-2026-en.pdf" },
+        { "title": "Suncor investor FAQs, listings", "url": "https://www.suncor.com/en-ca/investors/investor-faqs" }
+      ],
+      "profile": {
+        "exposure": "Integrated Canadian oil sands, upgrading, refining and Petro-Canada marketing.",
+        "drivers": "Oil Sands reliability, SCO and crack margins, downstream utilization, capital returns.",
+        "risks": "Oil-price and crack-spread cycles, turnaround execution, carbon and Alberta policy, integration downtime.",
+        "periodFact": "Q3 2026 upstream production 852,500 bbl/d; adjusted funds from operations C$6.705 billion. Company disclosure, 2026-11-03."
+      },
+      "research": {
+        "assetQuality": { "text": "Long-life oil sands mining and in situ plus a downstream hedge.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "Q3 free funds flow C$5.196 billion. Dividend and buyback amounts need the full quarterly report before a capital-return conclusion.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 capital expenditures excluding capitalized interest C$1.468 billion against adjusted funds from operations C$6.705 billion.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "No independent Suncor growth forecast is in this terminal yet.", "kind": "Unknown" },
+        "balanceSheet": { "text": "Canadian reporting currency. Net debt figure is not restated here until the quarterly statements are loaded.", "kind": "Unknown" },
+        "valuation": { "text": "Research profile only. No target price and no Tenaz DCF applied.", "kind": "Personal judgment" }
+      }
+    },
+    {
+      "id": "CNQ",
+      "name": "Canadian Natural Resources Limited",
+      "listings": [
+        { "exchange": "TSX", "ticker": "CNQ", "currency": "CAD" },
+        { "exchange": "NYSE", "ticker": "CNQ", "currency": "USD" }
+      ],
+      "status": "research-profile",
+      "reportingCurrency": "CAD",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-05",
+      "nextModel": false,
+      "sources": [
+        { "title": "Canadian Natural Q3 2026 results", "date": "2026-11-05", "url": "https://www.sec.gov/Archives/edgar/data/1017413/000101741326000049/a09302026q3pressrelease.htm" },
+        { "title": "Canadian Natural stock information", "url": "https://www.cnrl.com/investors/stock-information/" }
+      ],
+      "profile": {
+        "exposure": "Oil sands mining and upgrading, thermal in situ, conventional crude, NGLs and natural gas.",
+        "drivers": "Low-decline base production, SCO differentials, thermal pad additions, free-cash-flow returns after the net-debt target.",
+        "risks": "Heavy-oil differentials, turnaround timing, acquisition integration, carbon costs.",
+        "periodFact": "Q3 2026 production about 1,652,000 BOE/d; adjusted funds flow about C$5.5 billion; net debt C$12.1 billion. Company disclosure, 2026-11-05."
+      },
+      "research": {
+        "assetQuality": { "text": "Company describes a long-life, low-decline asset base.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "After reaching the C$13 billion net-debt target, the company said 100% of free cash flow is targeted to buybacks.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 adjusted funds flow about C$5.5 billion. Sustaining capital is not isolated in this profile.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "Thermal records at Pike and Primrose are disclosed. No independent CNQ forecast is built here.", "kind": "Company disclosure" },
+        "balanceSheet": { "text": "Net debt C$12.1 billion at 2026-09-30, below the stated C$13 billion target.", "kind": "Company disclosure" },
+        "valuation": { "text": "Research profile only. No target price.", "kind": "Personal judgment" }
+      }
+    },
+    {
+      "id": "LNG",
+      "name": "Cheniere Energy, Inc.",
+      "listings": [{ "exchange": "NYSE", "ticker": "LNG", "currency": "USD" }],
+      "status": "research-profile",
+      "reportingCurrency": "USD",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-10-29",
+      "nextModel": false,
+      "sources": [
+        { "title": "Cheniere Q3 2026 results", "date": "2026-10-29", "url": "https://lngir.cheniere.com/news-events/press-releases/detail/349/cheniere-reports-third-quarter-2026-results-raises-full" },
+        { "title": "Cheniere Form 10-Q for the quarter ended 2026-09-30", "date": "2026-10-29", "url": "https://lngir.cheniere.com/sec-filings/all-sec-filings/content/0000003570-26-000038/0000003570-26-000038.pdf" }
+      ],
+      "profile": {
+        "exposure": "US LNG liquefaction, marketing and related infrastructure.",
+        "drivers": "Contracted liquefaction volumes, cargo margins, expansion trains, distributable cash flow.",
+        "risks": "Construction and commissioning, offtake counterparties, US gas supply and policy, shipping.",
+        "periodFact": "Q3 2026 revenues US$6.17 billion; Consolidated Adjusted EBITDA US$1.90 billion; 188 cargoes. Company disclosure, 2026-10-29."
+      },
+      "research": {
+        "assetQuality": { "text": "Large contracted Gulf Coast liquefaction platform.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "Quarterly dividend raised to US$0.625. Q3 buybacks about 2.8 million shares.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 distributable cash flow US$1.23 billion. Sustaining versus growth capital is not split in this profile.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "No independent Cheniere expansion model is built here.", "kind": "Unknown" },
+        "balanceSheet": { "text": "US-dollar reporter. Debt balances are in the 10-Q and are not restated in this compact profile.", "kind": "Company disclosure" },
+        "valuation": { "text": "Research profile only. No target price. A Tenaz upstream DCF is not applicable.", "kind": "Personal judgment" }
+      }
+    },
+    {
+      "id": "CCO",
+      "name": "Cameco Corporation",
+      "listings": [
+        { "exchange": "TSX", "ticker": "CCO", "currency": "CAD" },
+        { "exchange": "NYSE", "ticker": "CCJ", "currency": "USD" }
+      ],
+      "status": "research-profile",
+      "reportingCurrency": "CAD",
+      "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-10-30",
+      "nextModel": false,
+      "sources": [
+        { "title": "Cameco Q3 2026 results", "date": "2026-10-30", "url": "https://www.cameco.com/media/news/cameco-reports-2026-third-quarter-results" },
+        { "title": "Cameco Q3 2026 MD&A and financial statements", "date": "2026-10-30", "url": "https://www.cameco.com/sites/default/files/documents/2026%20Q3%20MD%26A%2C%20FS%20%26%20Notes.pdf" }
+      ],
+      "profile": {
+        "exposure": "Uranium mining, fuel services and a share of Westinghouse.",
+        "drivers": "Contracted uranium deliveries, realized prices, mill reliability, Westinghouse earnings.",
+        "risks": "Delivery timing, Key Lake maintenance, jurisdictional permitting, nuclear policy.",
+        "periodFact": "Q3 2026 revenue C$619 million; cash C$860 million; total debt C$1.0 billion. Company disclosure, 2026-10-30."
+      },
+      "research": {
+        "assetQuality": { "text": "Tier-one uranium assets plus fuel services. Quarterly deliveries vary with customer timing.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "2026 annual dividend C$0.24 per share, payable 2026-12-15.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 cash from operations C$3 million after the planned Key Lake outage.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "No independent Cameco mine-life model is built here.", "kind": "Unknown" },
+        "balanceSheet": { "text": "Cash C$860 million, debt C$1.0 billion, undrawn revolver C$1.0 billion at 2026-09-30.", "kind": "Company disclosure" },
+        "valuation": { "text": "Research profile only. No target price.", "kind": "Personal judgment" }
+      }
+    }
+  ]
+}

@@ -57,7 +57,7 @@ assert.ok(Math.abs(boe * 365 - years[1].parts.reduce((s, r) => s + r.totalBoe * 
 assert.strictEqual(V.rollup(years[1].parts, (r) => r.nlLossClose, 'end'), years[1].parts[3].nlLossClose);
 
 // Unchanged model outputs: the values recorded before the page was redesigned.
-assert.ok(Math.abs(run.perShare - -0.009252510122829438) < 1e-9);
-assert.strictEqual(run.bridge.commonPerShare, 0);
-assert.ok(Math.abs(T.navTable(data, inputs, true).perShare - 17.61788828337567) < 1e-9);
+assert.ok(Math.abs(run.perShare - 7.545856073749895) < 1e-9);
+assert.ok(Math.abs(run.bridge.commonPerShare - 7.545856073749895) < 1e-9);
+assert.ok(Math.abs(T.navTable(data, inputs, true).perShare - 25.172996867248393) < 1e-9);
 console.log('valuation core tests passed');

@@ -2,6 +2,14 @@
 
 This audit reviews the existing Base model. Assumptions were not changed to match the share price. Passing tests do not prove the valuation is correct. The frozen baseline files were not overwritten.
 
+## Update, 29 Dec 2026, lease double count
+
+The Q3 2026 MD&A, published 2026-11-04, states that net cash payments on the Triton 10 barge and Shelf Drilling Winner contracts are included in capital expenditures. The same report’s May 6 guidance update added capital for the long-term workover barge. Forecast capex in the Base DCF is taken from that company capex measure. Deducting the C$249.787M lease liability as well counted remaining lease cash twice.
+
+Verified fix: `deductLeases` now defaults to 0. The prior deduction remains a sensitivity. After the fix, Base common equity is C$7.55 and Reserve NAV after tax is C$25.17. The frozen C$7.07 reconstruction still deducts leases, because that was the frozen setting. IFRS cash flow still classifies lease principal as financing; nine-month 2026 principal was C$3.356M. That presentation conflict is disclosed. The liability is 100% of the contracts; partners are billed for their share.
+
+Other unresolved items were not changed to match CAD 46.72: opening Netherlands tax base remains zero; a C$500M tax-base sensitivity raises Base common equity to about C$11.34 and is not adopted. Basic shares remain 33,062 thousand at 2026-09-30. Diluted average shares remain unused. Decline rates and the Q4 production add remain assumptions. An independent growth forecast is in `model/tenaz-growth.js` and is not the Base DCF.
+
 ## Observation used
 
 - TNZ raw close: CAD 46.72 on 2026-12-29, Yahoo Finance TNZ.TO, retrieved 2026-12-30T00:40:38Z. Source file: `model/tnz-market.json`.

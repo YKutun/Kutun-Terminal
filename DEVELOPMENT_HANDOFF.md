@@ -1,5 +1,23 @@
 # Development handoff, 29 Dec 2026
 
+## Tenaz growth valuation and initial coverage, 29 Dec 2026
+
+Verified starting point: branch `main`, HEAD `c67a774`, clean working tree. This pass is committed at the user's request.
+
+Lease review: Q3 2026 MD&A says net barge and rig cash is in capital expenditures. The Base DCF now leaves `deductLeases` at 0. Base common equity is C$7.55. Deducting leases again is a sensitivity and returns the prior C$0.00 floor. Frozen C$7.07 settings still deduct leases.
+
+Growth forecast: `model/tenaz-growth.js` and `model/tenaz-growth-data.json`. Four scenarios, independent of the share price. Overview shows a 1/3/5-year Growth outlook under the football field.
+
+Coverage: `model/coverage.json`. Suncor architecture: `model/suncor-architecture.json`. Research profiles only for SU, CNQ, LNG and CCO.
+
+Unresolved: opening Netherlands tax base, decline rates, Q4 2026 actuals, Base TTF path, 2C economics, year-end 2026 reserves, IFRS versus MD&A lease presentation, partner recoveries on the 100% lease liability.
+
+Tests: `node tests/test_growth.js` and the existing Tenaz, audit, decision, holdings and portfolio tests.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p7`.
+
+---
+
 ## Decision-focused redesign and Tenaz audit, 29 Dec 2026
 
 Verified starting point: branch `main`, HEAD `642a325`. This pass is committed at the user's request.

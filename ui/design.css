@@ -711,3 +711,10 @@ a.nw-title:hover { color: var(--focus); text-decoration: underline; }
 
 #portfolio .pf-table td.pf-pos { color: #5fd08a; }
 #portfolio .pf-table td.pf-neg { color: #ef7d7d; }
+
+.val-growth-chart { margin: 8px 0 10px; }
+.val-growth-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 80px; gap: 10px; align-items: center; margin: 4px 0; }
+.val-growth-name { color: var(--ink-2); font-size: var(--fs-sm); }
+.val-growth-track { display: block; height: 10px; background: #151515; border: 1px solid var(--line); }
+.val-growth-fill { display: block; height: 100%; background: #8aa4b5; }
+.val-btn.on { outline: 1px solid var(--amber); }

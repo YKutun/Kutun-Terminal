@@ -224,7 +224,7 @@
         fold(doc, pane, 'Tenaz brief', function (body) {
             var nav = T.navTable(ctx.data, base.inputs, true).perShare;
             var lines = [
-                'The valuation range is wide because Base DCF common equity is floored at zero when claims exceed asset value, Reserve NAV is an evaluator figure at 31 Dec 2025 prices, and Bull adds higher TTF, better capital efficiency, full probable development and risked 2C.',
+                'The valuation range is wide because Base DCF uses a finite booked-reserve forecast and a declining TTF path, Reserve NAV is an evaluator figure at 31 Dec 2025 prices, and Bull adds higher TTF, better capital efficiency, full probable development and risked 2C.',
                 price ? 'The observed close can be matched in this model by a constant TTF shift. Other one-variable solves on the tested ranges do not reach the price.' : 'No eligible price is loaded.',
                 price ? 'Unexplained difference versus Bull common equity: ' + money(price.value - bull.commonPerShare) + ' per share.' : '',
                 'A production-growth rate is not a model input. The decline solve is reported in Market implied.',

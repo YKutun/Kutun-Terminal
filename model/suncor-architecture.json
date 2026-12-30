@@ -1,0 +1,28 @@
+{
+  "schema": "kutun_suncor_architecture_v1",
+  "status": "prepared-not-implemented",
+  "issuer": "Suncor Energy Inc.",
+  "listings": [
+    { "exchange": "TSX", "ticker": "SU", "currency": "CAD" },
+    { "exchange": "NYSE", "ticker": "SU", "currency": "USD" }
+  ],
+  "reportingCurrency": "CAD",
+  "latestPeriod": "Q3 2026, published 2026-11-03",
+  "whyNext": "Suncor is the next full model because it is a CAD reporter with a primary TSX listing, integrated upstream and downstream cash flows, and a disclosed quarterly capital and production record.",
+  "plannedModules": [
+    "Oil Sands mining, in situ and Syncrude working-interest production",
+    "Upgrader utilization and SCO yield",
+    "Exploration and Production",
+    "Refining throughput, utilization and crack margins",
+    "Retail and wholesale marketing",
+    "Sustaining versus growth capital",
+    "Cash, debt and share-count roll-forward",
+    "No reuse of the Tenaz TTF DCF"
+  ],
+  "missingBeforeValuation": [
+    "Loaded quarterly statements and net-debt bridge",
+    "Sustaining capital split",
+    "Share count on the price date",
+    "Observed TSX close stored under the same quote rule as TNZ"
+  ]
+}

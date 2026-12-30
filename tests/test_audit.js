@@ -53,12 +53,12 @@ assert('abandonment relief is limited to one carry-back year', tails.length >= 2
 const old = T.evaluate(D, F.applyOverrides(inputs, {
     'scalars.taxCapexDeduction': 1, 'scalars.caCashTaxRate': 0, 'scalars.nlLossOpen': 0, 'scalars.caLossOpen': 0,
     'scalars.nlCarrybackYears': 0, 'scalars.caCarrybackYears': 0, 'scalars.spsDepletionOn': 0,
-    'scalars.dilutedShares': 34861, 'scalars.includeStubCoupon': 0
+    'scalars.dilutedShares': 34861, 'scalars.includeStubCoupon': 0, 'scalars.deductLeases': 1
 }));
 assert('the frozen audit settings still produce C$7.07', near(old.commonPerShare, 7.066825933124961, 0.02));
 
 const bridge = T.changeFromFrozen(D);
-assert('attribution starts at the frozen C$7.07 residual', near(bridge.start, 7.07, 0.02) && bridge.steps.length === 7);
+assert('attribution starts at the frozen C$7.07 residual', near(bridge.start, 7.07, 0.02) && bridge.steps.length === 8);
 
 const bear = T.evaluate(D, F.applyOverrides(inputs, { 'scalars.nlBaseDecline': 0.9, 'scalars.discountRate': 0.25 }));
 if (bear.bridge.equityValue < 0) {

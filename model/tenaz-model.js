@@ -119,7 +119,7 @@
             { key: 'dilutedShares', group: 'Valuation', label: 'Shares for per-share value', unit: '000', kind: 'scalar', basis: 'sourced', value: 33062, note: 'Basic shares outstanding at 2026-09-30. The 14 Dec 2026 release did not update the count. This is a point-in-time basic count, not diluted.', source: 'q3-2026' },
             { key: 'dilutedProxy', group: 'Valuation', label: 'Q3 diluted weighted-average proxy', unit: '000', kind: 'scalar', basis: 'sourced', value: 34861, note: 'Weighted average diluted shares for the three months ended 2026-09-30. Not used in the per-share value. Nine-month diluted average was 34,239.', source: 'q3-2026 MD&A share table' },
             { key: 'includeStubCoupon', group: 'Valuation', label: 'Deduct November note coupon in the stub', unit: '1 = yes', kind: 'scalar', basis: 'sourced', value: 1, note: 'The 12% notes pay on 14 May and 14 November. The 14 Nov 2026 coupon falls after the balance sheet and before the valuation date. Set to 0 to match the frozen C$7.07 bridge.', source: 'q3-2026 debt note' },
-            { key: 'deductLeases', group: 'Valuation', label: 'Deduct lease liabilities', unit: '1 = yes', kind: 'scalar', basis: 'assumption', value: 1, note: 'Rig and barge lease payments are financing cash flows, not in the capex measure, so they are deducted as debt-like.', source: 'q3-2026 p. 24' },
+            { key: 'deductLeases', group: 'Valuation', label: 'Deduct lease liabilities', unit: '1 = yes', kind: 'scalar', basis: 'sourced', value: 0, note: 'Default 0 after the 29 Dec 2026 lease review. The Q3 2026 MD&A says net cash payments on the Triton 10 barge and Shelf Drilling Winner contracts are included in capital expenditures, and forecast capex is taken from that company measure. Deducting the C$249.8M liability as well counts remaining lease cash twice. Set to 1 to show the prior bridge as a sensitivity. IFRS cash flow still classifies lease principal as financing; that presentation conflict is disclosed. Partners are billed for 40% to 54.4% of the 100% liability.', source: 'q3-2026 MD&A lease obligations; cash flow statement' },
             { key: 'mwhPerMcf', group: 'Conversion', label: 'MWh per Mcf', unit: 'MWh/Mcf', kind: 'scalar', basis: 'calibrated', value: F.impliedMwhPerMcf(data.conversions.pairs, seg.benchmarks.eurcad), note: 'Implied by Tenaz Q3 2026 EUR/MWh to C$/Mcf conversions at EUR/CAD 1.61. A 1 Mcf = 1 MMBtu basis would be 0.2931.', source: 'q3-2026 p. 6' },
             { key: 'gjPerMcf', group: 'Conversion', label: 'GJ per Mcf', unit: 'GJ/Mcf', kind: 'scalar', basis: 'assumption', value: 1.055, note: '', source: '' },
             { key: 'nlBaseRate', group: 'Production', label: 'Netherlands base rate at 2026-10-01', unit: 'boe/d', kind: 'scalar', basis: 'calibrated', value: seg.netherlands.boe + 3000, note: 'Q3 2026 average 19,771 boe/d plus 3,000 boe/d assumed from K17-FA-103 and K17-FA-102B (platform at about 24 MMcf/d net per the 2026-12-14 update).', source: 'q3-2026 p. 13; pr-2026-12-14' },
@@ -242,7 +242,7 @@
         return [
             { label: 'Working capital surplus (deficit), excluding derivatives and current leases', amount: wc, note: 'Company net debt components at 2026-09-30.' },
             { label: 'Senior unsecured notes (carrying value)', amount: -d.notes.carrying, note: 'Principal $305M at 12%, due 2029-11-14. Interest is excluded from unlevered cash flow.' },
-            { label: 'Lease liabilities', amount: inputs.scalars.deductLeases ? -(d.leases.current + d.leases.nonCurrent) : 0, inForecast: !inputs.scalars.deductLeases, note: 'Rig and barge leases.' },
+            { label: 'Lease liabilities', amount: inputs.scalars.deductLeases ? -(d.leases.current + d.leases.nonCurrent) : 0, inForecast: !inputs.scalars.deductLeases, note: inputs.scalars.deductLeases ? 'Sensitivity: deduct the liability even though guided capex already includes net lease cash.' : 'Not deducted. Net lease cash is treated as already inside forecast capital expenditures.' },
             { label: 'TEN contingent consideration', amount: -d.contingentConsideration.balance, inForecast: true, note: 'The forecast pays the 2027 earn-out in Q1 2028, so the balance is not deducted again.' },
             { label: 'Net derivative liability', amount: -d.derivativesNetLiabilityQ3, inForecast: true, note: 'Hedge settlements are in the forecast cash flows, so the mark-to-market is not deducted again.' },
             { label: 'Decommissioning liability', amount: -d.decommissioningLiabilityQ3, inForecast: true, note: 'Abandonment spending is in the forecast, so the discounted liability is not deducted again.' },
@@ -291,6 +291,7 @@
             'scalars.spsDepletionOn': 0,
             'scalars.dilutedShares': 34861,
             'scalars.includeStubCoupon': 0,
+            'scalars.deductLeases': 1,
             'scalars.nlOpeningTaxBase': 0
         };
         function value(overrides) {
@@ -304,7 +305,8 @@
             { label: 'Netherlands one-year carry-back on abandonment losses', overrides: { 'scalars.nlCarrybackYears': 1 } },
             { label: 'Canada at 23% with the disclosed loss pool and a 30% pool rate', overrides: { 'scalars.caCashTaxRate': 0.23, 'scalars.caLossOpen': 45200, 'scalars.caCarrybackYears': 3 } },
             { label: 'Basic shares at 30 Sep 2026 instead of the Q3 diluted average', overrides: { 'scalars.dilutedShares': 33062 } },
-            { label: 'November note coupon in the stub', overrides: { 'scalars.includeStubCoupon': 1 } }
+            { label: 'November note coupon in the stub', overrides: { 'scalars.includeStubCoupon': 1 } },
+            { label: 'Stop deducting lease liabilities already inside guided capital expenditures', overrides: { 'scalars.deductLeases': 0 } }
         ];
         var bridge = F.valuationBridge(value, old, steps);
         return bridge;

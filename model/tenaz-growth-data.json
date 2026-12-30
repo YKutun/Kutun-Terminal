@@ -1,0 +1,124 @@
+{
+  "schema": "kutun_tenaz_growth_v1",
+  "asOf": "2026-12-29",
+  "valuationDate": "2026-12-15",
+  "note": "Independent five-year operating forecast. Not fitted to the share price. Amounts in C$ thousands unless noted.",
+  "sources": [
+    { "id": "q3-2026", "title": "Tenaz Q3 2026 report", "date": "2026-11-04", "url": "https://www.tenazenergy.com/s/Q3-2026-Report.pdf" },
+    { "id": "pr-2026-12-14", "title": "Operational update and increased credit facility", "date": "2026-12-14", "url": "https://www.tenazenergy.com/s/Operational-Update-and-Increased-Credit-Facility-December-14-2026.pdf" },
+    { "id": "aif2025", "title": "Tenaz 2025 AIF reserve figures stored in tenaz-data.json", "date": "2026-03-11" }
+  ],
+  "opening": {
+    "date": "2026-09-30",
+    "cash": 71030,
+    "notesPrincipal": 305000,
+    "notesCarrying": 311505,
+    "coupon": 0.12,
+    "notesMaturity": "2029-11-14",
+    "rblSize": 300000,
+    "rblDrawn": 0,
+    "workingCapitalDeficit": 28545,
+    "shares": 33062,
+    "associate": 23665,
+    "basis": "Q3 2026 report. Cash, notes and share count are reported. Working-capital deficit excludes derivatives and current leases, matching the company net-debt bridge."
+  },
+  "q4_2026": {
+    "productionBoeD": 23000,
+    "capex": 63351,
+    "basis": "assumption",
+    "note": "Q4 2026 actuals are not yet reported. Production 23,000 boe/d is an assumption consistent with Q3 22,122 boe/d, expected Q4 growth, and full-year guidance toward the lower end of 19,500-22,500. Capex is the 2026 guidance midpoint C$312.5M less nine-month actual C$249.1M."
+  },
+  "reserves": {
+    "effective": "2025-12-31",
+    "twoP": 91729,
+    "pdp": 32328,
+    "pdnp": 5168,
+    "pud": 19893,
+    "probable": 34340,
+    "c2": 38005,
+    "chanceOfDevelopment": 0.63,
+    "produced9M2026Mboe": 5.05,
+    "note": "2P, PUD, probable and 2C are McDaniel figures at 31 Dec 2025. Nine-month 2026 production is 18,498 boe/d times 273 days. Contingent resources are not reserves. The 63% chance of development is not a guaranteed conversion rate."
+  },
+  "prices": {
+    "basis": "assumption",
+    "eurcad": 1.61,
+    "usdcad": 1.38,
+    "nlRealizedFactor": 0.83,
+    "mwhPerMcf": 0.2931,
+    "ttf": { "2026": 85, "2027": 71.25, "2028": 43.1, "2029": 35.5, "2030": 33.5, "2031": 34.2, "2032": 34.9, "2033": 35.6, "2034": 36.3, "2035": 37.0, "2036": 37.8 },
+    "wti": { "2026": 88.5, "2027": 77.5, "2028": 72, "2029": 70, "2030": 70, "2031": 71, "2032": 72, "2033": 73, "2034": 74, "2035": 75, "2036": 76 },
+    "aeco": { "2026": 2.0, "2027": 2.4, "2028": 2.6, "2029": 2.7, "2030": 2.8, "2031": 2.8, "2032": 2.9, "2033": 2.9, "2034": 3.0, "2035": 3.0, "2036": 3.1 },
+    "note": "TTF path is the same hypothesis family as the Base DCF, averaged to years. It is not the forward screen and is not chosen to match CAD 46.72."
+  },
+  "costs": {
+    "nlShare": 0.89,
+    "nlRoyalty": 0.009,
+    "caRoyalty": 0.18,
+    "nlOpexPerBoe": 28.20,
+    "caOpexPerBoe": 11.94,
+    "nlTransport": 1.96,
+    "caTransport": 2.95,
+    "gaPerYear": 9000,
+    "abandonmentPerYear": 14000,
+    "wcPctSales": 0.10,
+    "nlTaxRate": 0.45,
+    "caTaxRate": 0.23,
+    "nlLossOpen": 187100,
+    "caLossOpen": 45200,
+    "basis": "Unit costs are Q3 2026 reported rates. Combined Netherlands cash-tax rate 45% is an assumption covering CIT and state profit share after uplifts; the opening tax base remains undisclosed and is not credited. Loss pools are 31 Dec 2025 disclosed gross amounts."
+  },
+  "discountRate": 0.12,
+  "tailYears": 5,
+  "tailNote": "After 2031 the long-range plan ends. Tail years keep declining remaining booked volumes and a labelled C$100M sustaining capital assumption. This is not company guidance.",
+  "scenarios": {
+    "shortfall": {
+      "id": "shortfall",
+      "label": "Execution shortfall",
+      "note": "Drilling and workovers miss the 2027 guidance range. Contingent resources stay undeveloped.",
+      "years": {
+        "2027": { "producing": 19000, "development": 2500, "probable": 1000, "contingent": 0, "capex": 280000 },
+        "2028": { "producing": 16500, "development": 4000, "probable": 2000, "contingent": 0, "capex": 260000 },
+        "2029": { "producing": 14500, "development": 5000, "probable": 2500, "contingent": 0, "capex": 240000 },
+        "2030": { "producing": 12800, "development": 5500, "probable": 3000, "contingent": 0, "capex": 220000 },
+        "2031": { "producing": 11200, "development": 5500, "probable": 3000, "contingent": 0, "capex": 200000 }
+      }
+    },
+    "funded": {
+      "id": "funded",
+      "label": "Funded development",
+      "note": "2027 production at the 28,000 boe/d guidance midpoint and capex at the C$325M midpoint. Later years follow the preliminary LRP capital range without using the 40,000 boe/d upper case. Contingent resources excluded.",
+      "years": {
+        "2027": { "producing": 20000, "development": 5500, "probable": 2500, "contingent": 0, "capex": 325000 },
+        "2028": { "producing": 17500, "development": 8500, "probable": 6000, "contingent": 0, "capex": 375000 },
+        "2029": { "producing": 15500, "development": 11000, "probable": 8500, "contingent": 0, "capex": 400000 },
+        "2030": { "producing": 13800, "development": 13000, "probable": 11200, "contingent": 0, "capex": 400000 },
+        "2031": { "producing": 12200, "development": 13000, "probable": 11800, "contingent": 0, "capex": 350000 }
+      }
+    },
+    "successful": {
+      "id": "successful",
+      "label": "Successful development",
+      "note": "Funded plan plus GEMS Phase 2 first gas in 2029 and a risked contingent slice. The 63% chance is applied as a risk weight, not as certain conversion.",
+      "years": {
+        "2027": { "producing": 20500, "development": 6000, "probable": 3000, "contingent": 0, "capex": 340000 },
+        "2028": { "producing": 18000, "development": 9500, "probable": 6500, "contingent": 0, "capex": 400000 },
+        "2029": { "producing": 16000, "development": 12000, "probable": 8000, "contingent": 2000, "capex": 430000 },
+        "2030": { "producing": 14200, "development": 13500, "probable": 9300, "contingent": 3000, "capex": 430000 },
+        "2031": { "producing": 12600, "development": 13500, "probable": 9900, "contingent": 4000, "capex": 380000 }
+      }
+    },
+    "exceptional": {
+      "id": "exceptional",
+      "label": "Exceptional outcome",
+      "note": "Hypothetical case above the preliminary LRP. Extra volumes after 2029 are labelled hypothetical projects, not company guidance. Contingent conversion remains partial.",
+      "years": {
+        "2027": { "producing": 21000, "development": 6000, "probable": 3000, "contingent": 0, "capex": 350000 },
+        "2028": { "producing": 18500, "development": 10000, "probable": 7500, "contingent": 0, "capex": 430000 },
+        "2029": { "producing": 16500, "development": 13000, "probable": 8500, "contingent": 2000, "capex": 450000 },
+        "2030": { "producing": 14800, "development": 14000, "probable": 9200, "contingent": 4000, "capex": 450000 },
+        "2031": { "producing": 13200, "development": 14000, "probable": 9800, "contingent": 6000, "capex": 420000 }
+      }
+    }
+  }
+}

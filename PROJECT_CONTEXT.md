@@ -10,7 +10,14 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 29 Dec 2026, decision-focused redesign (authoritative; overrides anything older below)
+## CURRENT STATE, 29 Dec 2026, Tenaz growth valuation and coverage (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation still has Overview and Model details. A company selector adds Tenaz, Suncor, Canadian Natural, Cheniere and Cameco. Only Tenaz has a full model. The other four are research profiles with no target prices.
+- **Lease fix:** guided capex includes net rig and barge cash, so the Base bridge no longer deducts the C$249.8M lease liability. Base common equity is C$7.55. The old deduction remains a sensitivity. Frozen baselines were not overwritten.
+- **Growth outlook:** independent 2027-2031 scenarios sit under the football field. Estimates are not fitted to the share price. Assumptions and annual schedules are in Model details.
+- Holdings, saved scenarios and private records were not changed.
+
+## EARLIER STATE, 29 Dec 2026, decision-focused redesign (superseded where it differs)
 
 - **Five tabs unchanged.** Macro & Geopolitics: News, Historical events, World map, Impact map, Scenarios. World map is the default. Timeline is gone from the interface; `world/timeline.js`, `world/timeline-core.js` and the stored research records remain. Volatility lives only under FX & Commodities. Old Macro volatility links open that view. Old Timeline links open World map.
 - **Scenarios:** default view is a decision tree for the existing Cuba case. Probabilities are subjective estimates. Branch details update on click. Sources, historical comparisons and full market tables stay collapsed. Case JSON and versions are unchanged. Company impact is stated once: not modelled.

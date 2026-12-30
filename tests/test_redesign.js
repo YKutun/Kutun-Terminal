@@ -31,11 +31,11 @@ assert('scenario branches are clickable buttons', /sc-branch/.test(scenarios) &&
 const base = T.buildDefaultInputs(D);
 const R = T.evaluate(D, base);
 assert('Base model assumptions are unchanged: discount rate 12%', base.scalars.discountRate === 0.12);
-assert('Base common equity remains floored at zero on the current bridge', R.commonPerShare === 0);
-assert('derivative, decommissioning and earn-out liabilities stay out of the bridge because they are in the forecast', R.bridge.lines.filter(function (l) { return l.inForecast; }).every(function (l) { return l.applied === 0; }));
-assert('lease deduction is an explicit assumption, not a silent change', base.scalars.deductLeases === 1);
-const noLease = T.evaluate(D, F.applyOverrides(base, { 'scalars.deductLeases': 0 }));
-assert('turning the lease assumption off changes value, so the audit can separate it from a calculation fix', noLease.perShare > R.perShare);
+assert('Base common equity is positive after the lease double-count fix', R.commonPerShare > 7 && R.commonPerShare < 8);
+assert('derivative, decommissioning and earn-out liabilities stay out of the bridge because they are in the forecast', R.bridge.lines.filter(function (l) { return l.inForecast && l.label !== 'Lease liabilities'; }).every(function (l) { return l.applied === 0; }));
+assert('lease liability is not deducted while guided capex includes net lease cash', base.scalars.deductLeases === 0);
+const withLease = T.evaluate(D, F.applyOverrides(base, { 'scalars.deductLeases': 1 }));
+assert('deducting leases again remains available as a sensitivity and lowers value', withLease.perShare < R.perShare);
 
 const graph = G.fromImpactCase(require('../world/tenaz-gas-case.json'));
 const chain = ['e-imports', 'c-ttf', 'i-hedges', 'co-tenaz', 'f-ffo', 'v-ttf'];
