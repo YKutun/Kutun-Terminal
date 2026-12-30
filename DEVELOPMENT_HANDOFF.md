@@ -1,5 +1,21 @@
 # Development handoff, 30 Dec 2026
 
+## DCF transparency and opportunity comparison, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `6b4fa7a`. Working tree was clean. This pass is committed at the user's request.
+
+DCF schedules: `model/dcf-schedule.js`. Tenaz shows sales, royalties, costs, EBITDA, hedges, tax depreciation, cash tax, capital, working capital, abandonment, earn-out, UFCF, discount factor and present value. Suncor and Canadian Natural show their product cash lines rather than an invented EBIT template. Each bridge reconciles to the Overview per-share value. No calculation error was found in the existing engines.
+
+Scenario controls: the Overview Tenaz dropdown is removed. Bear, Base and Bull, plus Tenaz TTF forwards and saved custom cases, sit in Model details > DCF. Overview still shows the full range.
+
+Opportunity comparison is on Valuation Overview. Tenaz shareholder dividends are not disclosed in the stored data, so its 3-year and 5-year total returns are marked incomplete. Suncor and Canadian Natural returns include modelled dividends. The three models remain provisional and are not equally probable.
+
+Tests: `node tests/test_transparency.js`, plus the existing Tenaz, Suncor, growth and quality tests.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p11`.
+
+---
+
 ## Canadian Natural valuation, 30 Dec 2026
 
 Verified starting point: branch `main`, HEAD `97bb55e`. Working tree was clean. This pass is committed at the user's request.

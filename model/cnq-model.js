@@ -92,9 +92,15 @@
         };
         var segmentCash = 0;
         var royalties = 0;
+        var revenue = 0;
+        var transport = 0;
+        var opex = 0;
         Object.keys(streams).forEach(function (k) {
             segmentCash += streams[k].cash;
             royalties += streams[k].royalty;
+            revenue += streams[k].revenue;
+            transport += streams[k].transport;
+            opex += streams[k].opex;
         });
         var liquidsBblD = sco + thermal + heavy + pelican + light + intl;
         var boeD = liquidsBblD + gas * 1000 / 6;
@@ -118,7 +124,10 @@
             liquidsBblD: liquidsBblD,
             boeD: boeD,
             segmentCash: segmentCash,
+            revenue: revenue,
             royalties: royalties,
+            transport: transport,
+            opex: opex,
             corporate: a.corporateCash,
             abandonment: a.abandonmentCash,
             cashBeforeTax: cashBeforeTax,

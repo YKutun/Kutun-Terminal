@@ -83,9 +83,10 @@ const opp = Opp.build({
     cnqData: D, cnqPrice: 67.25, cnqDate: '2026-12-29'
 });
 assert('opportunity snapshots exist for Tenaz, Suncor and CNQ', opp.TNZ.companyId === 'TNZ' && opp.SU.companyId === 'SU' && opp.CNQ.companyId === 'CNQ');
-assert('each snapshot has present values and 3-year and 5-year returns', ['TNZ', 'SU', 'CNQ'].every(function (id) {
-    return opp[id].present.base != null && opp[id].returns[3].base.total != null && opp[id].returns[5].base.annualized != null && opp[id].currency === 'CAD';
+assert('Suncor and CNQ snapshots have present values and annualized returns', ['SU', 'CNQ'].every(function (id) {
+    return opp[id].present.base != null && opp[id].returns[3].base.total != null && opp[id].returns[5].base.annualized != null && opp[id].currency === 'CAD' && opp[id].returnsComplete === true;
 }));
+assert('Tenaz total return stays incomplete while dividends are unknown', opp.TNZ.present.base != null && opp.TNZ.returnsComplete === false && opp.TNZ.returns[5].base.total == null);
 assert('Tenaz Base present value in the snapshot matches the DCF', Math.abs(opp.TNZ.present.base - tenaz.commonPerShare) < 1e-9);
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

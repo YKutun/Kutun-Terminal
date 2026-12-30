@@ -52,11 +52,12 @@
 
     function growthReturns(run, n) {
         var h = run && run.horizons && run.horizons[n];
-        var r = h && h.returns;
         return {
-            total: r && r.ok ? r.total : null,
-            annualized: r && r.ok ? r.annualized : null,
-            perShare: h ? h.perShare : null
+            total: null,
+            annualized: null,
+            perShare: h ? h.perShare : null,
+            incomplete: true,
+            reason: 'Tenaz shareholder dividends are not disclosed in the stored model data, so total return is incomplete.'
         };
     }
 
@@ -95,17 +96,20 @@
             exposures: ['TTF', 'European gas', 'Netherlands and Central European production'],
             assumptions: [
                 'Base DCF uses the hedge-anchored TTF path and guided capex.',
-                'Growth returns use the funded, shortfall and successful development cases.',
-                'Tenaz growth returns currently exclude dividends.'
+                'Present Bear and Bull use the Valuation scenario set.',
+                'No Tenaz shareholder dividend is modelled because none is disclosed in the stored data.'
             ],
             downside: 'A weaker TTF path, faster Netherlands decline and weaker capital efficiency are the main modelled downside.',
             confidence: { label: 'Provisional', note: 'Netherlands tax base, decline rates and Q4 2026 actuals remain unresolved.' },
             gaps: [
-                'Tenaz 1/3/5-year growth returns exclude dividends.',
+                'Tenaz total returns are incomplete because shareholder dividends are unknown.',
                 'Present Bear and Bull use the Valuation scenario set, which is not the same as the growth cases.',
                 'Q4 2026 actuals are unreported.'
             ],
-            readyForComparison: true
+            readyForComparison: true,
+            returnsComplete: false,
+            methodology: 'Tenaz uses a 12% hurdle on unlevered cash flow and a finite reserve forecast with no terminal annuity.',
+            materialGap: 'Opening Netherlands tax base is undisclosed and set to zero.'
         });
     }
 
@@ -134,7 +138,14 @@
             downside: packed.downside,
             confidence: packed.confidence,
             gaps: (packed.quality && packed.quality.provisionalReasons) || extraGaps || packed.missing,
-            readyForComparison: true
+            readyForComparison: true,
+            returnsComplete: true,
+            methodology: id === 'SU'
+                ? 'Suncor uses WACC, a 2027-2031 explicit forecast and a 14-year sustaining-capital terminal. Dividends are modelled.'
+                : 'Canadian Natural uses WACC, a 2027-2031 explicit forecast and a 21-year sustaining-capital terminal. Dividends are modelled.',
+            materialGap: id === 'SU'
+                ? 'The offshore sale has not closed and post-2027 buybacks are assumptions.'
+                : 'No 2027 budget is published and the share count after 3 Nov 2026 is incomplete.'
         });
     }
 

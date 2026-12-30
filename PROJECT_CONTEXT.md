@@ -10,7 +10,15 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, Canadian Natural valuation (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, DCF transparency and opportunity comparison (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles.
+- **DCF schedules** in Model details show the actual annual lines used by each engine, then the enterprise-to-equity bridge. Tenaz has no accounting EBIT or terminal annuity. Suncor and Canadian Natural show product cash, unlevered tax, capital, lease principal and a finite sustaining terminal.
+- **Scenario controls.** The Tenaz Overview dropdown is gone. Bear, Base, Bull and saved Tenaz cases, including TTF forwards, live inside Model details > DCF. The football field still shows the full range.
+- **Opportunity comparison** sits on Valuation Overview. Tenaz total returns are incomplete because no shareholder dividend is disclosed. Suncor and Canadian Natural returns include modelled dividends. No ranking or recommendation.
+- Present values are unchanged: Tenaz Base C$7.55, Suncor Base C$89.38, Canadian Natural Base C$62.48. Holdings were not changed.
+
+## EARLIER STATE, 30 Dec 2026, Canadian Natural valuation (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles with no target prices.
 - **Canadian Natural:** present Base DCF is C$62.48 against the 29 Dec 2026 TSX close of CAD 67.25. Bear C$21.11. Bull C$99.28. The valuation is labelled provisional. Product cash flows separate SCO, thermal bitumen, conventional crude, NGLs, gas and international volumes. No 2027 budget is published, so 2027-2031 volumes are model estimates from the latest 2026 guidance and disclosed pads. Comparables and asset NAV are unavailable. The model is not fitted to the share price.

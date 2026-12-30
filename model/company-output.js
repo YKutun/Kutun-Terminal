@@ -79,7 +79,10 @@
             downside: spec.downside || '',
             confidence: spec.confidence || null,
             gaps: spec.gaps || [],
-            readyForComparison: spec.readyForComparison !== false
+            readyForComparison: spec.readyForComparison !== false,
+            returnsComplete: spec.returnsComplete !== false,
+            methodology: spec.methodology || '',
+            materialGap: spec.materialGap || ''
         };
     }
 
