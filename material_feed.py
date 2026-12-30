@@ -422,6 +422,20 @@ def serve(port: int) -> None:
                 result = coverage_file.write_validated(coverage_file.RELATIVE, doc)
                 self._json(200 if result["ok"] else 409, result)
                 return
+            if path == "/save-private-research-queue":
+                length = int(self.headers.get("Content-Length") or 0)
+                if length <= 0 or length > 100000:
+                    self._json(400, {"ok": False, "error": "research-queue body is empty or too large"})
+                    return
+                try:
+                    doc = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._json(400, {"ok": False, "error": "research-queue body is not JSON"})
+                    return
+                import research_queue_file
+                result = research_queue_file.write_validated(research_queue_file.RELATIVE, doc)
+                self._json(200 if result["ok"] else 409, result)
+                return
             if path == "/save-private-reviews":
                 length = int(self.headers.get("Content-Length") or 0)
                 if length <= 0 or length > 2000000:

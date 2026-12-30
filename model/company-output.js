@@ -82,7 +82,9 @@
             readyForComparison: spec.readyForComparison !== false,
             returnsComplete: spec.returnsComplete !== false,
             methodology: spec.methodology || '',
-            materialGap: spec.materialGap || ''
+            materialGap: spec.materialGap || '',
+            priceOnly: spec.priceOnly || null,
+            researchStatus: spec.researchStatus || (spec.confidence && spec.confidence.label) || 'Provisional'
         };
     }
 

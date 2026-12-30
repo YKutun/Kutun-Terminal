@@ -551,7 +551,13 @@
             });
         }
         function openHolding(row) {
-            if (row.valuationModel && typeof root.switchTab === 'function') root.switchTab('valuation');
+            if (row.valuationModel && typeof root.switchTab === 'function') {
+                if (history && history.pushState) history.pushState({ valuation: 'TNZ' }, '', '#valuation/TNZ');
+                else location.hash = '#valuation/TNZ';
+                Promise.resolve(root.switchTab('valuation')).then(function () {
+                    if (root.KutunValuationUI && root.KutunValuationUI.openCompany) root.KutunValuationUI.openCompany('TNZ');
+                });
+            }
             else openNotes(row);
         }
         function marketOf(lot) {

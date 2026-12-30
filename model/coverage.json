@@ -92,19 +92,25 @@
         { "title": "Cheniere Q3 2026 results", "date": "2026-10-29", "url": "https://lngir.cheniere.com/news-events/press-releases/detail/349/cheniere-reports-third-quarter-2026-results-raises-full" },
         { "title": "Cheniere Form 10-Q for the quarter ended 2026-09-30", "date": "2026-10-29", "url": "https://lngir.cheniere.com/sec-filings/all-sec-filings/content/0000003570-26-000038/0000003570-26-000038.pdf" }
       ],
+      "observation": {
+        "date": "2026-12-29",
+        "value": 318.12,
+        "currency": "USD",
+        "source": "Yahoo LNG raw close. The 30 Dec 2026 session was incomplete at retrieval."
+      },
       "profile": {
-        "exposure": "US LNG liquefaction, marketing and related infrastructure.",
-        "drivers": "Contracted liquefaction volumes, cargo margins, expansion trains, distributable cash flow.",
-        "risks": "Construction and commissioning, offtake counterparties, US gas supply and policy, shipping.",
-        "periodFact": "Q3 2026 revenues US$6.17 billion; Consolidated Adjusted EBITDA US$1.90 billion; 188 cargoes. Company disclosure, 2026-10-29."
+        "exposure": "US Gulf Coast LNG liquefaction and marketing. Contracted SPA fees, Henry Hub-linked variable fees and residual merchant volumes.",
+        "drivers": "Contracted volumes, fixed SPA fees, marketing margins, Stage 3 ramp and later expansion trains.",
+        "risks": "FID and construction timing, counterparties, US gas supply, shipping, CQP non-controlling interest and derivative marks.",
+        "periodFact": "Q3 2026 revenues US$6.17 billion; Consolidated Adjusted EBITDA US$1.90 billion; distributable cash flow US$1.23 billion; 188 cargoes. Company disclosure, 2026-10-29."
       },
       "research": {
-        "assetQuality": { "text": "Large contracted Gulf Coast liquefaction platform.", "kind": "Company disclosure" },
-        "capitalAllocation": { "text": "Quarterly dividend raised to US$0.625. Q3 buybacks about 2.8 million shares.", "kind": "Company disclosure" },
-        "cashAfterSustaining": { "text": "Q3 distributable cash flow US$1.23 billion. Sustaining versus growth capital is not split in this profile.", "kind": "Company disclosure" },
-        "growthInvestment": { "text": "No independent Cheniere expansion model is built here.", "kind": "Unknown" },
-        "balanceSheet": { "text": "US-dollar reporter. Debt balances are in the 10-Q and are not restated in this compact profile.", "kind": "Company disclosure" },
-        "valuation": { "text": "Research profile only. No target price. A Tenaz upstream DCF is not applicable.", "kind": "Personal judgment" }
+        "assetQuality": { "text": "About 56 mtpa in operation. About 95% of anticipated SPL and CCL production is contracted through the mid-2030s. CCL Stage 3 Train 7 reached substantial completion in August 2026.", "kind": "Company disclosure" },
+        "capitalAllocation": { "text": "Q3 buybacks about 2.8 million shares for US$731 million. Quarterly dividend raised to US$0.625. Q3 growth capital about US$740 million.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 distributable cash flow US$1.23 billion. 2026 DCF guidance raised to US$6.05-6.55 billion. Sustaining versus growth capital still needs a full model split.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "CCL Midscale Trains 8 and 9 were 58.6% complete, with expected substantial completion in 2H 2028. SPL Expansion Phase 1 still needs FID. No independent expansion model is built here.", "kind": "Company disclosure" },
+        "balanceSheet": { "text": "Cash US$1.663 billion and total debt US$24.138 billion at 2026-09-30. Cheniere owns 48.6% of CQP limited partner units, so project cash is not all parent cash.", "kind": "Company disclosure" },
+        "valuation": { "text": "Research profile only. No target price. Disclosures can support a later contracted cash-flow model. A Tenaz upstream DCF is not applicable.", "kind": "Personal judgment" }
       }
     },
     {
@@ -122,19 +128,25 @@
         { "title": "Cameco Q3 2026 results", "date": "2026-10-30", "url": "https://www.cameco.com/media/news/cameco-reports-2026-third-quarter-results" },
         { "title": "Cameco Q3 2026 MD&A and financial statements", "date": "2026-10-30", "url": "https://www.cameco.com/sites/default/files/documents/2026%20Q3%20MD%26A%2C%20FS%20%26%20Notes.pdf" }
       ],
+      "observation": {
+        "date": "2026-12-29",
+        "value": 95.60,
+        "currency": "CAD",
+        "source": "Yahoo CCO.TO raw close. The 30 Dec 2026 session was incomplete at retrieval."
+      },
       "profile": {
-        "exposure": "Uranium mining, fuel services and a share of Westinghouse.",
-        "drivers": "Contracted uranium deliveries, realized prices, mill reliability, Westinghouse earnings.",
-        "risks": "Delivery timing, Key Lake maintenance, jurisdictional permitting, nuclear policy.",
-        "periodFact": "Q3 2026 revenue C$619 million; cash C$860 million; total debt C$1.0 billion. Company disclosure, 2026-10-30."
+        "exposure": "Uranium production, purchased pounds including JV Inkai, fuel services and a share of Westinghouse.",
+        "drivers": "Delivery timing, contracted realized prices, mill reliability, purchase costs and Westinghouse adjusted EBITDA.",
+        "risks": "Key Lake maintenance, contract ceilings, Inkai logistics, permitting and Westinghouse project timing.",
+        "periodFact": "Q3 2026 revenue C$619 million; uranium production 3.5 million pounds; deliveries 5.6 million pounds; cash C$860 million; total debt C$1.0 billion. Company disclosure, 2026-10-30."
       },
       "research": {
-        "assetQuality": { "text": "Tier-one uranium assets plus fuel services. Quarterly deliveries vary with customer timing.", "kind": "Company disclosure" },
+        "assetQuality": { "text": "Q3 production 3.5 million pounds after the planned Key Lake outage. 2026 production guidance narrowed to 19.5-20.5 million pounds. JV Inkai purchase allocation is 4.2 million pounds.", "kind": "Company disclosure" },
         "capitalAllocation": { "text": "2026 annual dividend C$0.24 per share, payable 2026-12-15.", "kind": "Company disclosure" },
-        "cashAfterSustaining": { "text": "Q3 cash from operations C$3 million after the planned Key Lake outage.", "kind": "Company disclosure" },
-        "growthInvestment": { "text": "No independent Cameco mine-life model is built here.", "kind": "Unknown" },
+        "cashAfterSustaining": { "text": "Q3 purchases were 1.8 million pounds at C$83.78/lb. Average realized price was C$91.76/lb. Nine-month realized price lagged the spot increase because of contract ceilings.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "Westinghouse Q3 share of adjusted EBITDA was C$143 million. Nine-month Westinghouse equity results were a net loss of C$80 million. No independent mine-life or Westinghouse model is built here.", "kind": "Company disclosure" },
         "balanceSheet": { "text": "Cash C$860 million, debt C$1.0 billion, undrawn revolver C$1.0 billion at 2026-09-30.", "kind": "Company disclosure" },
-        "valuation": { "text": "Research profile only. No target price.", "kind": "Personal judgment" }
+        "valuation": { "text": "Research profile only. No target price. Production, purchases, contract pricing and Westinghouse still need to be modelled separately before a full valuation.", "kind": "Personal judgment" }
       }
     }
   ]

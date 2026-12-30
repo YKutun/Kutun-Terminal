@@ -100,7 +100,7 @@
     // ── scenario state ──
     function defaultState() {
         var order = ['bear', 'base', 'bull', 'forwards', 'custom'].filter(function (id) { return BUILT_IN[id]; });
-        return { section: 'overview', open: {}, active: 'base', scenarios: clone(BUILT_IN), order: order, edits: {}, price: null, peers: {}, compareA: 'base', compareB: 'bull', extraLinks: [], reviewQuestion: 'What has to be true for the observed price?', company: 'TNZ', growthHorizon: 3, suncorCase: 'base', cnqCase: 'base' };
+        return { section: 'overview', view: 'landing', open: {}, active: 'base', scenarios: clone(BUILT_IN), order: order, edits: {}, price: null, peers: {}, compareA: 'base', compareB: 'bull', extraLinks: [], reviewQuestion: 'What has to be true for the observed price?', company: 'TNZ', growthHorizon: 3, suncorCase: 'base', cnqCase: 'base', queue: { schema: 'kutun_research_queue_v1', updated: '', items: {} } };
     }
     function load() {
         var s = defaultState();
@@ -121,6 +121,7 @@
             if (d.growthHorizon === 1 || d.growthHorizon === 3 || d.growthHorizon === 5) s.growthHorizon = d.growthHorizon;
             if (d.suncorCase === 'bear' || d.suncorCase === 'base' || d.suncorCase === 'bull') s.suncorCase = d.suncorCase;
             if (d.cnqCase === 'bear' || d.cnqCase === 'base' || d.cnqCase === 'bull') s.cnqCase = d.cnqCase;
+            s.view = 'landing';
             s.loadNote = '';
         } catch (e) { s.loadNote = 'Saved valuation workspace could not be read; defaults are shown and nothing was overwritten.'; s.readOnlyStore = true; }
         return s;
@@ -574,8 +575,13 @@
             o.value = c.id;
             sel.appendChild(o);
         });
-        sel.value = st.company || 'TNZ';
-        sel.addEventListener('change', function () { st.company = sel.value; persist(); render(); });
+        if (st.view !== 'company') {
+            var blank = el('option', '', 'Open a company');
+            blank.value = '';
+            sel.insertBefore(blank, sel.firstChild);
+            sel.value = '';
+        } else sel.value = st.company || 'TNZ';
+        sel.addEventListener('change', function () { if (sel.value) openCompany(sel.value, 'overview'); });
         return sel;
     }
     function growthRun() {
@@ -618,7 +624,7 @@
             chart.appendChild(row);
         });
         pane.appendChild(chart);
-        pane.appendChild(table(['Scenario', numHead('Production'), numHead('Equity / share'), numHead('Total return')], ids.map(function (id) {
+        pane.appendChild(table(['Scenario', numHead('Production'), numHead('Equity / share'), numHead('Price-only return')], ids.map(function (id) {
             var run = all.scenarios[id];
             var year = 2026 + horizon;
             var row = run.rows.filter(function (r) { return r.year === year; })[0];
@@ -626,8 +632,7 @@
             var ret = h.returns && h.returns.ok ? signedPct(h.returns.total, 1) : 'n/a';
             return { cells: [run.label, num(fmt(row.productionBoeD) + ' boe/d'), num(money(h.perShare)), num(ret)] };
         })));
-        pane.appendChild(el('p', 'val-note', 'Estimates, not observed results. Horizon equity is remaining asset cash flows plus cash, minus debt, at that date. Accumulated cash is not counted twice. Returns use the latest eligible close' + (price ? ' of ' + money(price.value) + ' on ' + price.date : '') + '. The forecast is independent of that price.'));
-        pane.appendChild(el('p', 'val-sum', 'Main drivers: 2027 guidance, the preliminary long-range plan, hedge settlements, and a TTF path that falls after 2027. Extra capital in the higher cases does not raise value on that price path. Contingent resources are excluded from Funded development. The company 63% chance of development is not a guaranteed conversion rate.'));
+        pane.appendChild(el('p', 'val-note', 'Estimates, not observed results. Horizon equity is remaining asset cash flows plus cash, minus debt, at that date. Accumulated cash is not counted twice. Tenaz total returns stay incomplete because shareholder dividends are unknown. The figures above are price-only changes from the latest eligible close' + (price ? ' of ' + money(price.value) + ' on ' + price.date : '') + '. The forecast is independent of that price.'));
         if (all.missing.length) pane.appendChild(el('p', 'val-warn', all.missing.join(' ')));
     }
     function growthDetails(body) {
@@ -668,13 +673,14 @@
         var c = coverageCompany(st.company);
         if (!c) { pane.appendChild(el('p', 'val-bad', 'Coverage file is missing.')); return; }
         pane.appendChild(el('p', 'val-note', 'Research profile. Full valuation model not implemented. No target price.'));
+        if (c.observation && isNum(c.observation.value)) {
+            pane.appendChild(el('p', '', 'Observed price ' + (c.observation.currency === 'USD' ? 'US$' : 'C$') + fmt(c.observation.value, 2) + ' on ' + c.observation.date + '. ' + (c.observation.source || '')));
+        }
         pane.appendChild(el('p', '', c.listings.map(function (l) { return l.exchange + ' ' + l.ticker + ' · ' + l.currency; }).join(' · ') + ' · reports in ' + (c.reportingCurrency || c.listings[0].currency)));
         pane.appendChild(el('p', 'val-sum', 'Latest reporting period · Company disclosure: ' + c.reportingPeriod));
         if (c.profile) {
             pane.appendChild(el('p', 'val-sum', 'Business exposure · Company disclosure: ' + c.profile.exposure));
-            pane.appendChild(el('p', 'val-sum', 'Key value drivers · Company disclosure: ' + c.profile.drivers));
             pane.appendChild(el('p', 'val-sum', 'Principal risks · Analyst assumption: ' + c.profile.risks));
-            pane.appendChild(el('p', 'val-sum', c.profile.periodFact));
         }
         (c.sources || []).forEach(function (s) {
             var a = el('a', '', s.title + (s.date ? ' · ' + s.date : ''));
@@ -711,7 +717,6 @@
     }
 
     function sectionOverview(pane) {
-        opportunityComparison(pane);
         var m = methods(), p = m.price;
         var cards = el('div', 'val-cards');
         function card(k, v, s, g) {
@@ -731,21 +736,7 @@
         confidenceLine(pane, { label: 'Provisional', note: 'Opening Netherlands tax base and the IFRS versus MD&A lease presentation remain unresolved.' }, true);
         footballField(pane, m);
         growthOutlook(pane, p);
-        var active = scenarioRun(st.active);
-        pane.appendChild(el('p', 'val-note', 'Selected scenario: ' + st.scenarios[st.active].label + '. Model result, common equity ' + money(active.commonPerShare) + '.'));
-        if (p) pane.appendChild(el('p', '', 'Main valuation gap: Base DCF ' + money(m.values.dcf) + ' versus ' + money(p.value) + ' on ' + p.date + ' (' + signedPct(V.gap(m.values.dcf, p.value), 1) + ').'));
-        var bull = scenarioRun('bull');
-        var conclusion = !p ? 'No eligible price is loaded, so the gap is not stated.'
-            : bull.commonPerShare < p.value
-                ? 'At the recorded price, the current Bull DCF remains below market. Higher sustained TTF or stronger development economics would be required under the tested assumptions.'
-                : 'At the recorded price, the current Bull DCF is not below market. That comparison is a model result, not a recommendation.';
-        pane.appendChild(el('p', 'val-conclusion', conclusion));
-        pane.appendChild(el('h3', '', 'Key assumptions behind the gap'));
-        pane.appendChild(el('p', 'val-sum', 'Personal assumption · Base TTF starts at EUR 85/MWh and then falls toward the mid-30s. That path is a hypothesis, not the forward screen.'));
-        pane.appendChild(el('p', 'val-sum', 'Reported fact · Q4 2026 TTF volume is about 72% hedged at EUR 35.70/MWh, so a high spot price does not flow through in full.'));
-        pane.appendChild(el('p', 'val-sum', 'Unknown · Opening Netherlands tax base is undisclosed and set to zero. A C$500M tax-base sensitivity raises Base common equity; it is not adopted. Lease cash is treated as already inside guided capex, so the C$249.8M liability is not deducted again.'));
-        justifyPrice(pane, p);
-        investmentSummary(pane, m, p);
+        pane.appendChild(el('p', 'val-warn', 'Main limitation · Opening Netherlands tax base is undisclosed and set to zero. Model values are estimates, not predicted market prices.'));
         if (m.blend.ok) pane.appendChild(el('p', 'val-note', 'A weighted blend is shown only because weights were entered. It is not a better estimate than the separate methods.'));
     }
     function justifyPrice(pane, price) {
@@ -787,11 +778,17 @@
     }
     function sectionDetails(pane) {
         fold(pane, 'fin', 'Financial statements', sectionFinancials);
-        fold(pane, 'assumptions', 'Assumptions', sectionAssumptions);
+        fold(pane, 'assumptions', 'Assumptions', function (body) {
+            body.appendChild(el('p', 'val-sum', 'Personal assumption · Base TTF starts at EUR 85/MWh and then falls toward the mid-30s. That path is a hypothesis, not the forward screen.'));
+            body.appendChild(el('p', 'val-sum', 'Reported fact · Q4 2026 TTF volume is about 72% hedged at EUR 35.70/MWh, so a high spot price does not flow through in full.'));
+            body.appendChild(el('p', 'val-sum', 'Unknown · Opening Netherlands tax base is undisclosed and set to zero. Lease cash is treated as already inside guided capex, so the C$249.8M liability is not deducted again.'));
+            sectionAssumptions(body);
+        });
         fold(pane, 'dcf', 'DCF', function (body) { modelDcf(body); });
         fold(pane, 'nav', 'Reserve NAV', modelNav);
         fold(pane, 'comps', 'Comparables', modelComps);
         fold(pane, 'implied', 'Market-implied calculations', function (body) {
+            justifyPrice(body, methods().price);
             if (root.KutunDecisionUI) root.KutunDecisionUI.renderImplied(doc, body, decisionContext());
         });
         fold(pane, 'growth', 'Growth forecast', growthDetails);
@@ -1676,13 +1673,56 @@
     }
 
     // ── shell ──
+    function routeHash(view, company, section) {
+        if (view !== 'company') return '#valuation';
+        return '#valuation/' + company + (section === 'details' ? '/details' : '');
+    }
+    function writeRoute(view, company, section, push) {
+        var hash = routeHash(view, company, section);
+        if (!root.history) { root.location.hash = hash; return; }
+        if (push) root.history.pushState({ valuation: view, company: company, section: section }, '', hash);
+        else root.history.replaceState({ valuation: view, company: company, section: section }, '', hash);
+    }
+    function parseRoute(hash) {
+        var raw = String(hash || '').replace(/^#/, '');
+        var parts = raw.split('/');
+        if (parts[0] !== 'valuation') return { view: 'landing' };
+        if (!parts[1] || parts[1] === 'compare') return { view: 'landing' };
+        return { view: 'company', company: parts[1].toUpperCase(), section: parts[2] === 'details' ? 'details' : 'overview' };
+    }
+    function showLanding(push) {
+        if (!st) return;
+        st.view = 'landing';
+        st.section = 'overview';
+        st.keepScroll = false;
+        writeRoute('landing', null, null, push !== false);
+        render();
+    }
+    function openCompany(id, section, push) {
+        if (!st) return;
+        st.view = 'company';
+        st.company = id;
+        st.section = section === 'details' ? 'details' : 'overview';
+        st.keepScroll = false;
+        persist();
+        writeRoute('company', id, st.section, push !== false);
+        render();
+    }
+    function applyRoute(hash) {
+        if (!st) return;
+        var route = parseRoute(hash);
+        if (route.view === 'landing') showLanding(false);
+        else openCompany(route.company, route.section, false);
+    }
     function openSection(name) {
         var id = OLD_SECTIONS[name] || name;
         if (!SECTIONS.some(function (x) { return x[0] === id; })) return;
+        st.view = 'company';
         st.section = id;
         st.keepScroll = false;
         if (name === 'scenarios') st.open.events = true;
         if (name === 'sens') st.open['dcf-sens'] = true;
+        writeRoute('company', st.company || 'TNZ', id, true);
         render();
         var target = doc.getElementById('val-model-' + name);
         if (target) target.scrollIntoView({ block: 'start' });
@@ -1748,43 +1788,115 @@
             cnqDate: cnqPrice && cnqPrice.date
         });
         pane.appendChild(el('h3', '', 'Opportunity comparison'));
-        pane.appendChild(el('p', 'val-note', 'Present DCF values and future total returns are shown separately. All three models are provisional. Scenarios are not equally probable. This is not a buy or sell recommendation.'));
+        pane.appendChild(el('p', 'val-note', 'Present DCF values and future returns are shown separately. This is not a buy or sell recommendation.'));
         var ids = ['TNZ', 'SU', 'CNQ'];
-        pane.appendChild(table(['Company', 'Price', 'Base DCF', 'Bear to Bull', 'Base gap', '3-year annualized', '5-year annualized', 'Exposure', 'Downside', 'Confidence'], ids.map(function (id) {
+        var rows = ids.map(function (id) {
             var s = snaps[id];
             var price = s.price && isNum(s.price.value) ? money(s.price.value) + ' · ' + (s.price.date || '') : 'None';
             var gap = s.price && isNum(s.present.base) ? signedPct(V.gap(s.present.base, s.price.value), 1) : 'n/a';
-            var r3 = s.returnsComplete && s.returns[3].base.annualized != null ? signedPct(s.returns[3].base.annualized, 1) : 'Incomplete';
-            var r5 = s.returnsComplete && s.returns[5].base.annualized != null ? signedPct(s.returns[5].base.annualized, 1) : 'Incomplete';
+            var r5 = s.returnsComplete && s.returns[5].base.annualized != null ? num(signedPct(s.returns[5].base.annualized, 1)) : { text: 'Incomplete', cls: 'num wrap' };
+            if (!s.returnsComplete && s.priceOnly && s.priceOnly[5] && s.priceOnly[5].base && s.priceOnly[5].base.annualized != null) {
+                var ret = el('span', 'val-return');
+                ret.appendChild(el('span', '', 'Incomplete'));
+                ret.appendChild(el('span', 'val-sub', 'price-only ' + signedPct(s.priceOnly[5].base.annualized, 1)));
+                r5 = { node: ret, cls: 'num wrap' };
+            }
+            var nameBtn = el('button', 'val-link', s.name.replace(/ Corp\.| Inc\.| Limited/, ''));
+            nameBtn.type = 'button';
+            nameBtn.addEventListener('click', function () { openCompany(id, 'overview'); });
             return {
                 cells: [
-                    s.name.replace(/ Corp\.| Inc\.| Limited/, ''),
+                    { node: nameBtn },
                     price,
                     num(money(s.present.base)),
-                    num(money(s.present.bear) + ' to ' + money(s.present.bull)),
                     num(gap),
-                    num(r3),
-                    num(r5),
-                    (s.exposures || []).slice(0, 2).join(', '),
-                    s.downside,
-                    (s.confidence && s.confidence.label) || 'Provisional'
+                    num(money(s.present.bear) + ' to ' + money(s.present.bull)),
+                    r5,
+                    (s.exposures || [])[0] || '',
+                    s.researchStatus || 'Provisional'
                 ]
             };
-        })));
-        var open = el('div', 'val-row');
-        ids.forEach(function (id) {
-            open.appendChild(btn(snaps[id].name.replace(/ Corp\.| Inc\.| Limited/, ''), function () {
-                st.company = id;
-                persist();
+        });
+        pane.appendChild(table(['Company', 'Price', 'Base DCF', 'Gap', 'Bear to Bull', '5y return', 'Exposure', 'Status'], rows, 'val-compare'));
+        fold(pane, 'compare-notes', 'Comparison limits', function (body) {
+            body.appendChild(el('p', 'val-note', 'All three models are provisional. Scenarios are not equally probable. Companies are not ranked by Bull upside.'));
+            ids.forEach(function (id) {
+                var s = snaps[id];
+                body.appendChild(el('p', 'val-note', s.name.replace(/ Corp\.| Inc\.| Limited/, '') + ' · ' + (s.materialGap || '') + ' ' + (s.methodology || '')));
+            });
+            body.appendChild(el('p', 'val-note', 'Comparability is limited by different commodities, forecast horizons, discount rates, terminal methods and dividend treatment. Tenaz total returns stay incomplete while shareholder dividends are unknown. A price-only Tenaz figure is not a dividend-inclusive total return.'));
+        });
+    }
+    function queueDoc() {
+        var Q = root.KutunResearchQueue;
+        return Q ? Q.normalize(st.queue) : { items: {} };
+    }
+    function saveQueue(next) {
+        st.queue = next;
+        try { root.localStorage.setItem(root.KutunResearchQueue.STORE, JSON.stringify(next)); } catch (e) { /* session still works */ }
+        if (root.fetch) {
+            root.fetch('/save-private-research-queue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }).catch(function () {});
+        }
+    }
+    function researchQueue(pane) {
+        var Q = root.KutunResearchQueue;
+        if (!Q) return;
+        pane.appendChild(el('h3', '', 'Research queue'));
+        pane.appendChild(el('p', 'val-note', 'Open questions for the current coverage list. Dates are labelled confirmed, estimated or unknown. This is not a recommendation.'));
+        var box = el('div', 'val-queue');
+        var docu = queueDoc();
+        Q.items.forEach(function (item) {
+            var saved = docu.items[item.id] || { reviewed: false, note: '' };
+            var card = el('div', 'val-queue-item');
+            card.appendChild(el('h4', '', item.name + (saved.reviewed ? ' · Reviewed' : '')));
+            card.appendChild(el('p', '', item.question));
+            card.appendChild(el('p', 'val-note', 'Evidence needed · ' + item.evidence));
+            card.appendChild(el('p', 'val-note', 'Next action · ' + item.action));
+            card.appendChild(el('p', 'val-note', Q.catalystText(item.catalyst) + (item.catalyst && item.catalyst.note ? ' · ' + item.catalyst.note : '')));
+            var row = el('div', 'val-row');
+            row.appendChild(btn(saved.reviewed ? 'Mark unreviewed' : 'Mark reviewed', function () {
+                saveQueue(Q.setItem(queueDoc(), item.id, { reviewed: !saved.reviewed }, new Date().toISOString()));
                 render();
-            }, (st.company || 'TNZ') === id ? 'on' : ''));
+            }));
+            row.appendChild(btn('Open valuation', function () { openCompany(item.id, 'overview'); }));
+            card.appendChild(row);
+            var note = textInput(saved.note, true);
+            note.setAttribute('aria-label', item.name + ' research note');
+            function persistNote() {
+                saveQueue(Q.setItem(queueDoc(), item.id, { note: note.value }, new Date().toISOString()));
+            }
+            note.addEventListener('change', persistNote);
+            note.addEventListener('blur', persistNote);
+            card.appendChild(field('Note', note));
+            box.appendChild(card);
         });
-        pane.appendChild(open);
-        ids.forEach(function (id) {
-            var s = snaps[id];
-            pane.appendChild(el('p', 'val-note', s.name.replace(/ Corp\.| Inc\.| Limited/, '') + ' · ' + (s.materialGap || '') + ' ' + (s.methodology || '')));
+        pane.appendChild(box);
+    }
+    function coverageScreen(pane) {
+        var Q = root.KutunResearchQueue;
+        if (!Q) return;
+        fold(pane, 'coverage-screen', 'Cameco and Cheniere screen', function (body) {
+            body.appendChild(el('p', '', Q.screen.recommendation));
+            ['LNG', 'CCO'].forEach(function (id) {
+                var c = Q.screen.candidates[id];
+                body.appendChild(el('h3', '', c.name));
+                if (c.price) body.appendChild(el('p', 'val-note', 'Observed price ' + (c.currency === 'USD' ? 'US$' : 'C$') + fmt(c.price.value, 2) + ' on ' + c.price.date + '. ' + c.price.note));
+                body.appendChild(el('p', '', c.business));
+                body.appendChild(el('p', 'val-note', 'Exposure · ' + c.exposure));
+                body.appendChild(el('p', 'val-note', 'Drivers · ' + c.drivers));
+                body.appendChild(el('p', 'val-note', 'Risks · ' + c.risks));
+                body.appendChild(el('p', 'val-note', 'Difference · ' + c.difference));
+                body.appendChild(el('p', 'val-note', 'Catalyst · ' + c.catalyst));
+                body.appendChild(el('p', 'val-note', 'Valuation support · ' + c.valuationSupport));
+                (c.facts || []).forEach(function (f) { body.appendChild(el('p', 'val-note', f)); });
+                body.appendChild(btn('Open ' + c.name.replace(/ Corp\.| Inc\.| Corporation/, ''), function () { openCompany(id, 'overview'); }));
+            });
         });
-        pane.appendChild(el('p', 'val-note', 'Comparability is limited by different commodities, forecast horizons, discount rates, terminal methods and dividend treatment. Tenaz total returns stay incomplete while shareholder dividends are unknown.'));
+    }
+    function landingPage(pane) {
+        opportunityComparison(pane);
+        researchQueue(pane);
+        coverageScreen(pane);
     }
     function tenazChecks(body) {
         var Ql = root.KutunValuationQuality;
@@ -1867,7 +1979,6 @@
         card('Bear to Bull', money(all.methods.dcf.low) + ' to ' + money(all.methods.dcf.high), all.provisional ? 'Provisional independent operating cases' : 'Independent operating cases');
         card('Potential return', p && all.scenarios.base.presentReturn.ok ? signedPct(all.scenarios.base.presentReturn.total, 1) : 'n/a', 'Present Base DCF versus observed price');
         pane.appendChild(cards);
-        opportunityComparison(pane);
         confidenceLine(pane, all.confidence, all.provisional);
         footballField(pane, {
             price: p,
@@ -1883,10 +1994,7 @@
             { key: 'comps', name: 'Comparables', r: { low: null, base: null, high: null }, how: 'No confirmed integrated peer bridge' }
         ]);
         suncorGrowth(pane, all, p);
-        pane.appendChild(el('h3', '', 'Key valuation drivers'));
-        all.drivers.forEach(function (d) { pane.appendChild(el('p', 'val-sum', d)); });
-        pane.appendChild(el('p', 'val-sum', 'Main downside · ' + all.downside));
-        pane.appendChild(el('p', 'val-note', 'Model values are estimates, not predicted market prices. The forecast is independent of the observed close. Comparables and asset NAV are unavailable and are not filled with invented figures.'));
+        pane.appendChild(el('p', 'val-warn', 'Main limitation · ' + (all.downside || 'The offshore sale has not closed and post-2027 buybacks are assumptions.') + ' Model values are estimates, not predicted market prices.'));
         if (all.missing.length) pane.appendChild(el('p', 'val-warn', all.missing.join(' ')));
     }
     function suncorGrowth(pane, all, price) {
@@ -1962,6 +2070,7 @@
                 var s = data.scenarios[id];
                 body.appendChild(el('p', 'val-sum', s.label + ' · WTI US$' + s.wtiUsd + ', crack C$' + s.crackIndexCad + '/bbl. ' + s.note));
             });
+            (all.drivers || []).forEach(function (d) { body.appendChild(el('p', 'val-sum', d)); });
         });
         fold(pane, 'su-dcf', 'DCF', function (body) {
             var id = st.suncorCase || 'base';
@@ -2057,7 +2166,6 @@
         card('Bear to Bull', money(all.methods.dcf.low) + ' to ' + money(all.methods.dcf.high), all.provisional ? 'Provisional independent operating cases' : 'Independent operating cases');
         card('Potential return', p && all.scenarios.base.presentReturn.ok ? signedPct(all.scenarios.base.presentReturn.total, 1) : 'n/a', 'Present Base DCF versus observed price');
         pane.appendChild(cards);
-        opportunityComparison(pane);
         confidenceLine(pane, all.confidence, all.provisional);
         footballField(pane, {
             price: p,
@@ -2073,10 +2181,7 @@
             { key: 'comps', name: 'Comparables', r: { low: null, base: null, high: null }, how: 'No confirmed peer bridge' }
         ]);
         cnqGrowth(pane, all, p);
-        pane.appendChild(el('h3', '', 'Key valuation drivers'));
-        all.drivers.forEach(function (d) { pane.appendChild(el('p', 'val-sum', d)); });
-        pane.appendChild(el('p', 'val-sum', 'Main downside · ' + all.downside));
-        pane.appendChild(el('p', 'val-note', 'Model values are estimates, not predicted market prices. The forecast is independent of the observed close. Comparables and asset NAV are unavailable and are not filled with invented figures.'));
+        pane.appendChild(el('p', 'val-warn', 'Main limitation · ' + (all.downside || 'No 2027 budget is published and the share count after 3 Nov 2026 is incomplete.') + ' Model values are estimates, not predicted market prices.'));
         if (all.missing.length) pane.appendChild(el('p', 'val-warn', all.missing.join(' ')));
     }
     function cnqGrowth(pane, all, price) {
@@ -2157,6 +2262,7 @@
                 var s = data.scenarios[id];
                 body.appendChild(el('p', 'val-sum', s.label + ' · WTI US$' + s.wtiUsd + ', WCS discount US$' + s.wcsDiffUsd + ', SCO premium US$' + s.scoPremiumUsd + ', AECO C$' + s.aecoCadGj + '/GJ. ' + s.note));
             });
+            (all.drivers || []).forEach(function (d) { body.appendChild(el('p', 'val-sum', d)); });
         });
         fold(pane, 'cnq-dcf', 'DCF', function (body) {
             var id = st.cnqCase || 'base';
@@ -2228,9 +2334,25 @@
         var scrollKeep = old ? old.scrollTop : 0;
         clear(host);
         var head = el('div', 'val-head');
+        if (st.view !== 'company') {
+            head.appendChild(el('h1', 'val-title', 'Opportunity comparison'));
+            head.appendChild(companySelect());
+            host.appendChild(head);
+            if (st.loadNote) host.appendChild(el('p', 'val-warn', st.loadNote));
+            if (st.message) host.appendChild(el('p', st.messageKind === 'bad' ? 'val-bad' : 'val-ok', st.message));
+            var land = el('section', 'val-pane');
+            land.id = 'val-pane';
+            host.appendChild(land);
+            try { landingPage(land); }
+            catch (e) { land.appendChild(el('p', 'val-bad', 'This section failed to render: ' + e.message)); }
+            if (st.keepScroll !== false) land.scrollTop = scrollKeep;
+            st.keepScroll = true;
+            return;
+        }
         var cov = coverageCompany(st.company || 'TNZ');
-        head.appendChild(el('h1', 'val-title', cov ? cov.name.replace(/ Corp\.| Inc\.| Limited| Corporation/, '') : 'Tenaz Energy'));
+        head.appendChild(el('h1', 'val-title', cov ? cov.name.replace(/,? (Corp\.|Inc\.|Limited|Corporation)$/, '') : 'Tenaz Energy'));
         head.appendChild(el('span', 'val-kpi', cov ? (cov.listings[0].exchange + ': ' + cov.listings[0].ticker) : 'TSX: TNZ'));
+        head.appendChild(btn('All valuations', function () { showLanding(); }));
         head.appendChild(companySelect());
         var nav = el('div', 'val-nav');
         nav.setAttribute('role', 'navigation');
@@ -2345,7 +2467,7 @@
             openSection(l.magnitude ? 'scenarios' : 'assumptions');
         });
         root.addEventListener('kutun-open-valuation', function (ev) { if (st) openSection((ev.detail || {}).section || 'overview'); });
-        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json', 'model/exposure-matrix.json', 'model/options-quotes.json', 'model/forecasts.json', 'model/tenaz-decision.json', 'model/tenaz-growth-data.json', 'model/coverage.json', 'model/suncor-architecture.json', 'model/suncor-data.json', 'model/suncor-market.json', 'model/cnq-data.json', 'model/cnq-market.json'].map(read)).then(function (f) {
+        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json', 'model/exposure-matrix.json', 'model/options-quotes.json', 'model/forecasts.json', 'model/tenaz-decision.json', 'model/tenaz-growth-data.json', 'model/coverage.json', 'model/suncor-architecture.json', 'model/suncor-data.json', 'model/suncor-market.json', 'model/cnq-data.json', 'model/cnq-market.json', 'data/private/research-queue.json'].map(read)).then(function (f) {
             if (!f[0]) throw new Error('model/tenaz-data.json is missing');
             data = f[0];
             installForwardScenario(data.ttfForwards);
@@ -2378,7 +2500,10 @@
             st.cnqData = f[17];
             st.cnqMarket = f[18];
             st.cnqQuote = root.KutunQuote && root.KutunQuote.selectListing ? root.KutunQuote.selectListing(f[18], { instrument: 'tsx:CNQ', currency: 'CAD', providerSymbol: 'CNQ.TO' }, null, null, new Date().toISOString()) : null;
-            render();
+            var storedQueue = null;
+            try { storedQueue = JSON.parse(root.localStorage.getItem(root.KutunResearchQueue && root.KutunResearchQueue.STORE) || 'null'); } catch (e) { storedQueue = null; }
+            st.queue = root.KutunResearchQueue ? root.KutunResearchQueue.merge(f[19], storedQueue) : (f[19] || storedQueue);
+            applyRoute(root.location && root.location.hash);
         }).catch(function (e) {
             clear(host);
             host.appendChild(el('p', 'val-bad', 'The Tenaz data file did not load (' + e.message + '). Start the app with py material_feed.py --serve 8765 from the inner folder.'));
@@ -2395,5 +2520,5 @@
         persist();
         return id;
     }
-    root.KutunValuationUI = { mount: mount, _state: function () { return st; }, _run: function (id, ops) { return scenarioRun(id, ops); }, copyScenario: copyScenario, SECTIONS: SECTIONS, OLD_SECTIONS: OLD_SECTIONS, methods: methods };
+    root.KutunValuationUI = { mount: mount, _state: function () { return st; }, _run: function (id, ops) { return scenarioRun(id, ops); }, copyScenario: copyScenario, SECTIONS: SECTIONS, OLD_SECTIONS: OLD_SECTIONS, methods: methods, showLanding: showLanding, openCompany: openCompany, applyRoute: applyRoute };
 })(typeof window !== 'undefined' ? window : globalThis);

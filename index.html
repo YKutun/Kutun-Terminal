@@ -598,7 +598,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=p11" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=p15" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -609,7 +609,7 @@
         <button type="button" class="nav-item active" id="nav-kutun" onclick="switchTab('kutun')">Overview</button>
         <button type="button" class="nav-item" id="nav-macro" onclick="switchTab('macro')">Macro &amp; Geopolitics</button>
         <button type="button" class="nav-item" id="nav-fx" onclick="switchTab('fx')">FX &amp; Commodities</button>
-        <button type="button" class="nav-item" id="nav-valuation" onclick="switchTab('valuation')">Valuation</button>
+        <button type="button" class="nav-item" id="nav-valuation" onclick="openValuationTab()">Valuation</button>
         <button type="button" class="nav-item" id="nav-portfolio" onclick="switchTab('portfolio')">Portfolio</button>
     </div>
     <div id="data-status-panel"></div>
@@ -919,8 +919,8 @@
 
 <!-- ── App Logic ── -->
 <!-- Page-specific scripts load on first use: see PAGE_ASSETS in app.js. -->
-<script src="app.js?v=p11"></script>
-<script src="news.js?v=p11"></script>
-<script src="events.js?v=p11"></script>
+<script src="app.js?v=p15"></script>
+<script src="news.js?v=p15"></script>
+<script src="events.js?v=p15"></script>
 </body>
 </html>

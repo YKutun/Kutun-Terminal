@@ -50,6 +50,14 @@
         return Tenaz.evaluate(data, inputs).commonPerShare;
     }
 
+    function priceOnlyReturn(perShare, price, n) {
+        if (!(typeof perShare === 'number' && isFinite(perShare) && typeof price === 'number' && isFinite(price) && price > 0 && n > 0)) {
+            return { total: null, annualized: null };
+        }
+        var total = perShare / price - 1;
+        return { total: total, annualized: Math.pow(1 + total, 1 / n) - 1 };
+    }
+
     function growthReturns(run, n) {
         var h = run && run.horizons && run.horizons[n];
         return {
@@ -75,11 +83,17 @@
         var growth = Growth.runAll(data, growthSpec, price);
         var map = { bear: 'shortfall', base: 'funded', bull: 'successful' };
         var returns = {};
+        var priceOnly = {};
         [1, 3, 5].forEach(function (n) {
             returns[n] = {
                 bear: growthReturns(growth.scenarios.shortfall, n),
                 base: growthReturns(growth.scenarios.funded, n),
                 bull: growthReturns(growth.scenarios.successful, n)
+            };
+            priceOnly[n] = {
+                bear: priceOnlyReturn(growth.scenarios.shortfall.horizons[n] && growth.scenarios.shortfall.horizons[n].perShare, price, n),
+                base: priceOnlyReturn(growth.scenarios.funded.horizons[n] && growth.scenarios.funded.horizons[n].perShare, price, n),
+                bull: priceOnlyReturn(growth.scenarios.successful.horizons[n] && growth.scenarios.successful.horizons[n].perShare, price, n)
             };
         });
         return Out.snapshot({
@@ -109,7 +123,9 @@
             readyForComparison: true,
             returnsComplete: false,
             methodology: 'Tenaz uses a 12% hurdle on unlevered cash flow and a finite reserve forecast with no terminal annuity.',
-            materialGap: 'Opening Netherlands tax base is undisclosed and set to zero.'
+            materialGap: 'Opening Netherlands tax base is undisclosed and set to zero.',
+            priceOnly: priceOnly,
+            researchStatus: 'Provisional'
         });
     }
 
@@ -140,6 +156,7 @@
             gaps: (packed.quality && packed.quality.provisionalReasons) || extraGaps || packed.missing,
             readyForComparison: true,
             returnsComplete: true,
+            researchStatus: 'Provisional',
             methodology: id === 'SU'
                 ? 'Suncor uses WACC, a 2027-2031 explicit forecast and a 14-year sustaining-capital terminal. Dividends are modelled.'
                 : 'Canadian Natural uses WACC, a 2027-2031 explicit forecast and a 21-year sustaining-capital terminal. Dividends are modelled.',

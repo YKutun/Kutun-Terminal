@@ -1,5 +1,23 @@
 # Development handoff, 30 Dec 2026
 
+## Valuation research queue, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `71ff726`. Working tree was clean. This pass is committed at the user's request.
+
+Navigation: clicking Valuation opens Opportunity Comparison. Company rows open that company's Overview. All valuations returns to the landing page. Direct hashes such as `#valuation/SU` and `#valuation/TNZ/details` work, and browser back is wired through `popstate`. No new top-level tab.
+
+Overview cleanup: long summaries, repeated assumptions, reverse-valuation tables and repeated methodology left the default Overview. Tenaz reverse calculations remain in Model details. DCF schedules and bridges are unchanged.
+
+Research queue: `model/research-queue.js`. Notes persist in `kutun.researchQueue.v1` and, when the local server is running, `data/private/research-queue.json`.
+
+Coverage screen: Cheniere Q3 2026 10-Q and Cameco Q3 2026 MD&A. Dated observations: LNG US$318.12 and CCO C$95.60 on 2026-12-29. Cheniere is the recommended next full model. Both stay research profiles.
+
+Tests: `node tests/test_research.js`, `py tests/test_research_queue_file.py`, plus the existing valuation tests.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p15`. Restart the server after this pass so the research-queue save endpoint is loaded.
+
+---
+
 ## DCF transparency and opportunity comparison, 30 Dec 2026
 
 Verified starting point: branch `main`, HEAD `6b4fa7a`. Working tree was clean. This pass is committed at the user's request.

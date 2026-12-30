@@ -10,7 +10,16 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, DCF transparency and opportunity comparison (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, Valuation research queue (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Clicking Valuation opens Opportunity Comparison. Company Overview and Model details remain. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles.
+- **Opportunity comparison** appears once, on the Valuation landing page, with a compact table and a collapsed limits section. Tenaz total returns stay incomplete; a price-only figure is labelled separately. Suncor and Canadian Natural show five-year annualized total returns.
+- **Research queue** sits under the comparison. Each name has one unresolved question, evidence needed, next action, and a catalyst labelled confirmed, estimated or unknown. Reviewed flags and short notes persist in browser storage and `data/private/research-queue.json`.
+- **Company Overviews** keep price, Base value, range, football field, growth outlook and one material limitation. DCF schedules, reverse Tenaz calculations and saved scenarios stay in Model details.
+- **Coverage screen:** Cheniere is the stronger next full-model candidate because contracted fees, marketing volumes, expansion capital and debt are already disclosed separately. Cameco still needs production, purchases, contract pricing and Westinghouse modelled separately. Neither full valuation is built.
+- Present values are unchanged: Tenaz Base C$7.55, Suncor Base C$89.38, Canadian Natural Base C$62.48. Holdings were not changed.
+
+## EARLIER STATE, 30 Dec 2026, DCF transparency and opportunity comparison (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles.
 - **DCF schedules** in Model details show the actual annual lines used by each engine, then the enterprise-to-equity bridge. Tenaz has no accounting EBIT or terminal annuity. Suncor and Canadian Natural show product cash, unlevered tax, capital, lease principal and a finite sustaining terminal.
