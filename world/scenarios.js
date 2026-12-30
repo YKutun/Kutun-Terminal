@@ -3,6 +3,11 @@
     'use strict';
 
     var state = { cases: [], current: null, branch: null, versionId: null };
+    var BRANCH_LABEL = {
+        deescalation: 'De-escalation',
+        prolonged: 'Prolonged tensions',
+        escalation: 'Further escalation'
+    };
 
     function el(tag, cls, text) {
         var n = document.createElement(tag);
@@ -22,14 +27,12 @@
         var panel = document.getElementById('world-scenarios');
         if (!world || !panel) return;
         world.classList.add('mode-scenarios');
-        world.classList.remove('mode-impact', 'mode-timeline');
+        world.classList.remove('mode-impact');
         panel.hidden = false;
         var stage = document.getElementById('world-stage');
         var impact = document.getElementById('world-impact');
-        var timeline = document.getElementById('world-timeline');
         if (stage) stage.hidden = true;
         if (impact) impact.hidden = true;
-        if (timeline) timeline.hidden = true;
         if (typeof root.ensureReferenceData === 'function') root.ensureReferenceData();
         load();
         var tries = 0;
@@ -62,6 +65,10 @@
         });
     }
 
+    function shortName(branch) {
+        return BRANCH_LABEL[branch.id] || branch.name;
+    }
+
     function paint() {
         var host = document.getElementById('world-scenarios');
         if (!host) return;
@@ -71,198 +78,117 @@
         var S = root.KutunScenario;
         var kept = S.preserveVersions(doc);
         var version = (doc.versions || []).filter(function (v) { return v.id === (state.versionId || doc.currentVersion); })[0] || S.currentVersion(doc);
+        if (!state.branch && version.branches && version.branches[1]) state.branch = version.branches[1].id;
+
         var head = el('header', 'sc-head');
-        head.appendChild(el('h2', '', version.eventName));
-        head.appendChild(el('p', 'world-note', version.eventDate + (version.eventTime ? ' · ' + version.eventTime : '') + ' · reviewed ' + version.lastReviewed));
+        head.appendChild(el('h2', '', 'US–Cuba escalation'));
+        head.appendChild(el('p', 'sc-kicker', version.eventDate + ' · reviewed ' + version.lastReviewed + ' · probabilities are subjective estimates'));
         host.appendChild(head);
         if (!kept.ok) host.appendChild(el('p', 'pf-alert', kept.reason));
         var probs = S.validateProbabilities(version.branches);
         if (!probs.ok) host.appendChild(el('p', 'pf-alert', probs.reason));
 
-        var tree = el('div', 'sc-tree');
-        var rootNode = el('button', 'sc-node sc-root', 'Event');
-        rootNode.type = 'button';
+        var tree = el('div', 'sc-board');
+        var rootNode = el('div', 'sc-root-card');
+        rootNode.appendChild(el('div', 'sc-root-label', 'Root'));
+        rootNode.appendChild(el('strong', '', 'US–Cuba escalation'));
         tree.appendChild(rootNode);
+        var branches = el('div', 'sc-branches');
         (version.branches || []).forEach(function (b) {
-            var btn = el('button', 'sc-node' + (state.branch === b.id ? ' on' : ''), b.name + ' · ' + pct(b.probability));
+            var btn = el('button', 'sc-branch' + (state.branch === b.id ? ' on' : ''));
             btn.type = 'button';
+            btn.dataset.branch = b.id;
+            btn.appendChild(el('span', 'sc-prob', pct(b.probability)));
+            btn.appendChild(el('strong', '', shortName(b)));
+            btn.appendChild(el('span', 'sc-outcome', b.assumptions));
+            btn.appendChild(el('span', 'sc-effect', b.mechanism));
+            btn.appendChild(el('span', 'sc-assets', (b.assets || []).slice(0, 4).join(' · ')));
             btn.addEventListener('click', function () { state.branch = b.id; paint(); });
-            tree.appendChild(btn);
+            branches.appendChild(btn);
         });
+        tree.appendChild(branches);
         host.appendChild(tree);
-        host.appendChild(el('p', 'world-note', version.probabilityNote));
+        host.appendChild(el('p', 'sc-kicker', version.probabilityNote));
 
         var branch = (version.branches || []).filter(function (b) { return b.id === state.branch; })[0];
         var detail = el('section', 'sc-detail');
+        detail.id = 'sc-branch-detail';
         if (!branch) {
-            detail.appendChild(el('p', '', 'Select a branch to read its assumptions, evidence, mechanism and assets.'));
+            detail.appendChild(el('p', '', 'Select a branch.'));
         } else {
-            detail.appendChild(el('h3', '', branch.name));
-            detail.appendChild(el('p', '', branch.assumptions));
-            detail.appendChild(el('p', '', 'Evidence: ' + branch.evidence));
-            detail.appendChild(el('p', '', 'Mechanism: ' + branch.mechanism));
-            detail.appendChild(el('p', '', 'Assets: ' + (branch.assets || []).join(', ')));
-            detail.appendChild(el('p', 'world-note', 'Raises the estimate if: ' + branch.increaseIf));
-            detail.appendChild(el('p', 'world-note', 'Lowers the estimate if: ' + branch.decreaseIf));
+            detail.appendChild(el('h3', '', shortName(branch)));
+            detail.appendChild(row('What would happen', branch.assumptions));
+            detail.appendChild(row('Evidence', branch.evidence));
+            detail.appendChild(row('Invalidation', branch.invalidateIf));
+            detail.appendChild(row('Markets', (branch.assets || []).join(', ')));
+            detail.appendChild(row('Companies', companyLine(version)));
         }
         host.appendChild(detail);
 
-        var facts = el('details', 'pf-details');
-        facts.appendChild(el('summary', '', 'Observations, sources and versions'));
-        (version.verified || []).forEach(function (t) { facts.appendChild(el('p', '', t)); });
-        (version.disputed || []).forEach(function (t) { facts.appendChild(el('p', 'world-note', 'Disputed: ' + t)); });
+        host.appendChild(marketBlock(version, true));
+
+        var more = el('details', 'pf-details');
+        more.appendChild(el('summary', '', 'Sources, history and full market data'));
+        more.appendChild(marketBlock(version, false));
+        (version.verified || []).forEach(function (t) { more.appendChild(el('p', '', t)); });
         (version.sources || []).forEach(function (s) {
             var a = el('a', '', s.title);
             a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-            facts.appendChild(a);
-            facts.appendChild(el('span', 'world-note', ' · ' + s.published));
-            facts.appendChild(el('br'));
+            more.appendChild(a);
+            more.appendChild(el('span', 'world-note', ' · ' + s.published));
+            more.appendChild(el('br'));
         });
-        facts.appendChild(el('p', 'world-note', 'Versions kept: ' + (doc.versions || []).map(function (v) { return v.id + ' (' + v.savedAt + ')'; }).join(', ')));
-        host.appendChild(facts);
-
-        host.appendChild(marketBlock(version));
-        host.appendChild(historyBlock(version));
-        host.appendChild(exposureBlock(version));
-        host.appendChild(allocationBlock(version));
-        host.appendChild(catalystBlock(version));
+        (version.historical || []).forEach(function (h) {
+            more.appendChild(el('p', '', h.name + ' · ' + h.date + '. ' + h.why + ' ' + h.differences));
+        });
+        more.appendChild(el('p', 'world-note', 'Versions kept: ' + (doc.versions || []).map(function (v) { return v.id + ' (' + v.savedAt + ')'; }).join(', ')));
+        var open = el('button', 'world-btn', 'Open historical events');
+        open.type = 'button';
+        open.addEventListener('click', function () { if (typeof root.showMacroView === 'function') root.showMacroView('events'); });
+        more.appendChild(open);
+        host.appendChild(more);
     }
 
-    function marketBlock(version) {
+    function companyLine(version) {
+        var rows = (version.exposure || []).filter(function (r) { return r.kind !== 'not-modelled'; });
+        if (!rows.length) return 'No company has documented exposure in this case.';
+        return 'TNZ has documented TTF and WTI price exposure. No Cuba sensitivity is in the valuation model. Company impact is not modelled.';
+    }
+
+    function row(label, text) {
+        var p = el('p', 'sc-line');
+        p.appendChild(el('b', '', label + ': '));
+        p.appendChild(document.createTextNode(text || 'Not recorded.'));
+        return p;
+    }
+
+    function marketBlock(version, compact) {
         var box = el('section', 'sc-block');
-        box.appendChild(el('h3', '', 'Observed market moves'));
-        box.appendChild(el('p', 'world-note', 'Saved closes only. These are observations, not scenario forecasts.'));
+        box.appendChild(el('h3', '', compact ? 'Observed moves since the event' : 'Full saved market moves'));
+        var names = compact ? ['WTI Crude', 'TTF Gas (EUR/MWh)', 'S&P 500', 'VIX'] : (version.assets || []);
         var table = el('table', 'k-table');
         var hr = el('tr');
-        ['Instrument', 'Baseline', 'Latest', 'Change'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'num' : '', h)); });
+        ['Instrument', 'Change'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'num' : '', h)); });
         table.appendChild(hr);
-        (version.assets || []).forEach(function (name) {
+        names.forEach(function (name) {
             var series = seriesNamed(name);
             var tr = el('tr');
             tr.appendChild(el('td', '', name));
             if (!series) {
-                var miss = el('td', 'muted', 'Not available');
-                miss.colSpan = 3;
-                tr.appendChild(miss);
+                tr.appendChild(el('td', 'num', 'Not available'));
                 table.appendChild(tr);
                 return;
             }
             var align = root.KutunScenario.eventAlignment(version.eventDate, version.firstMarketSession, series.labels);
             var last = lastPoint(series);
             var base = align.ok ? priceOn(series, align.baselineDate) : null;
-            tr.appendChild(el('td', 'num', align.ok ? align.baselineDate : '—'));
-            tr.appendChild(el('td', 'num', last ? last.date + ' · ' + last.price : '—'));
             var change = base && last && base > 0 ? last.price / base - 1 : null;
             tr.appendChild(el('td', 'num', change == null ? '—' : ((change > 0 ? '+' : change < 0 ? '−' : '') + Math.abs(change * 100).toFixed(2) + '%')));
             table.appendChild(tr);
         });
         box.appendChild(table);
+        if (compact) box.appendChild(el('p', 'sc-kicker', 'Saved closes only. Not a scenario forecast.'));
         return box;
-    }
-
-    function historyBlock(version) {
-        var box = el('section', 'sc-block');
-        box.appendChild(el('h3', '', 'Historical comparison'));
-        box.appendChild(el('p', 'world-note', 'Comparable events from the curated archive. Similar returns would not establish causation.'));
-        (version.historical || []).forEach(function (h) {
-            var row = el('div', 'sc-hist');
-            row.appendChild(el('b', '', h.name + ' · ' + h.date));
-            row.appendChild(el('p', '', h.why));
-            row.appendChild(el('p', 'world-note', h.differences));
-            var ev = (typeof macroEvents !== 'undefined' ? macroEvents : []).filter(function (e) { return e.name === h.name; })[0];
-            if (ev) row.appendChild(eventReturns(ev));
-            box.appendChild(row);
-        });
-        var open = el('button', 'world-btn', 'Open historical events');
-        open.type = 'button';
-        open.addEventListener('click', function () { if (typeof root.showMacroView === 'function') root.showMacroView('events'); });
-        box.appendChild(open);
-        return box;
-    }
-
-    function exposureBlock(version) {
-        var box = el('section', 'sc-block');
-        box.appendChild(el('h3', '', 'Company and portfolio exposure'));
-        (version.exposure || []).forEach(function (x) {
-            box.appendChild(el('p', '', x.holding + ' · ' + x.kind + ' · ' + x.text));
-        });
-        var link = el('button', 'world-btn', 'Open portfolio risk');
-        link.type = 'button';
-        link.addEventListener('click', function () { if (typeof root.switchTab === 'function') root.switchTab('portfolio'); });
-        box.appendChild(link);
-        return box;
-    }
-
-    function allocationBlock(version) {
-        var box = el('section', 'sc-block');
-        box.appendChild(el('h3', '', 'Capital allocation research'));
-        var price = latestTenaz();
-        box.appendChild(el('p', '', 'Observed TNZ price: ' + (price ? 'CAD ' + price.value.toFixed(2) + ' on ' + price.date : 'not available')));
-        var branches = (version.branches || []).map(function (b) { return { id: b.id, name: b.name, probability: b.probability, scenarioReturn: b.scenarioReturn }; });
-        var er = root.KutunScenario.expectedReturn(branches);
-        box.appendChild(el('p', '', 'Probability-weighted expected return: ' + (er.ok ? (er.value * 100).toFixed(2) + '%' : er.reason)));
-        box.appendChild(el('p', 'world-note', 'Expected return is a hypothetical weighted estimate, not a guaranteed result. No trade is recommended.'));
-        ((version.allocation && version.allocation.missing) || []).forEach(function (m) { box.appendChild(el('p', 'world-note', m)); });
-        return box;
-    }
-
-    function catalystBlock(version) {
-        var box = el('section', 'sc-block');
-        box.appendChild(el('h3', '', 'Catalysts'));
-        var table = el('table', 'k-table');
-        var hr = el('tr');
-        ['Event', 'Date', 'Status', 'Supports', 'Weakens'].forEach(function (h) { hr.appendChild(el('th', '', h)); });
-        table.appendChild(hr);
-        (version.catalysts || []).forEach(function (c) {
-            var tr = el('tr');
-            tr.appendChild(el('td', '', c.event));
-            tr.appendChild(el('td', '', c.date || 'Date not confirmed'));
-            tr.appendChild(el('td', '', c.status));
-            tr.appendChild(el('td', '', c.supports));
-            tr.appendChild(el('td', '', c.weakens));
-            table.appendChild(tr);
-        });
-        box.appendChild(table);
-        return box;
-    }
-
-    function eventReturns(ev) {
-        var wrap = el('div');
-        var table = el('table', 'k-table');
-        var hr = el('tr');
-        ['Instrument', '1', '5', '21', '63', 'Vol before', 'Vol after'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'num' : '', h)); });
-        table.appendChild(hr);
-        ['WTI Crude', 'Brent Crude', 'Gold', 'S&P 500'].forEach(function (name) {
-            var series = seriesNamed(name);
-            var tr = el('tr');
-            tr.appendChild(el('td', '', name));
-            if (!series) {
-                var miss = el('td', 'muted', 'Not available');
-                miss.colSpan = 6;
-                tr.appendChild(miss);
-                table.appendChild(tr);
-                return;
-            }
-            var align = root.KutunScenario.eventAlignment(ev.date, ev.first_market_session || ev.date, series.labels);
-            var idx = align.ok ? series.labels.indexOf(align.baselineDate) : -1;
-            [1, 5, 21, 63].forEach(function (n) {
-                var cell = '—';
-                if (idx >= 0 && idx + n < series.prices.length && series.prices[idx] > 0 && typeof series.prices[idx + n] === 'number') {
-                    var ch = series.prices[idx + n] / series.prices[idx] - 1;
-                    cell = (ch > 0 ? '+' : ch < 0 ? '−' : '') + Math.abs(ch * 100).toFixed(2) + '%';
-                } else if (idx >= 0) cell = 'Not yet';
-                tr.appendChild(el('td', 'num', cell));
-            });
-            var before = idx >= 20 && root.KutunVolatility ? root.KutunVolatility.realizedVol(series.labels.slice(0, idx + 1), series.prices.slice(0, idx + 1), 20) : { ok: false };
-            var afterEnd = idx >= 0 ? Math.min(series.prices.length, idx + 21) : 0;
-            var after = idx >= 0 && afterEnd - idx > 20 && root.KutunVolatility ? root.KutunVolatility.realizedVol(series.labels.slice(idx, afterEnd), series.prices.slice(idx, afterEnd), 20) : { ok: false };
-            tr.appendChild(el('td', 'num', before.ok ? (before.value * 100).toFixed(1) + '%' : '—'));
-            tr.appendChild(el('td', 'num', after.ok ? (after.value * 100).toFixed(1) + '%' : '—'));
-            table.appendChild(tr);
-        });
-        wrap.appendChild(table);
-        wrap.appendChild(el('p', 'world-note', 'Baseline is the last saved close before the first session that could react. Sessions are counted on each series’ own calendar.'));
-        return wrap;
     }
 
     function seriesNamed(name) {
@@ -288,26 +214,15 @@
         return null;
     }
 
-    function latestTenaz() {
-        var sessions = root.tnzSessions;
-        return null;
-    }
-
     function mount() {
-        ['world-mode-geo', 'world-mode-impact', 'world-mode-timeline'].forEach(function (id) {
+        ['world-mode-geo', 'world-mode-impact'].forEach(function (id) {
             var b = document.getElementById(id);
             if (b) b.addEventListener('click', hide);
         });
-        read('model/tnz-market.json').then(function (doc) {
-            var sessions = doc && doc.sessions || [];
-            var last = sessions[sessions.length - 1];
-            root.tnzSessions = last ? { date: last.date, value: last.rawClose } : null;
+        read('model/tnz-market.json').then(function () {
             if (!document.getElementById('world-scenarios').hidden) paint();
         });
     }
-
-    // Replace the stub once the saved Tenaz file has been read.
-    latestTenaz = function () { return root.tnzSessions || null; };
 
     root.KutunScenarios = { mount: mount, show: show, hide: hide };
 })(typeof window !== 'undefined' ? window : globalThis);

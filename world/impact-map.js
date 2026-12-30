@@ -8,6 +8,9 @@
     var cases = {};          // id -> graph
     var order = [];          // case ids in menu order
     var st = { caseId: null, selected: null, selectedEdge: null, views: {}, history: [], minimap: true };
+    var MAIN_CHAIN = {
+        'case-eu-gas-tenaz-2026': ['e-imports', 'c-ttf', 'i-hedges', 'co-tenaz', 'f-ffo', 'v-ttf']
+    };
 
     function el(tag, cls, text) {
         var n = docRef.createElement(tag);
@@ -20,9 +23,26 @@
         return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
     function graph() { return cases[st.caseId]; }
+    function defaultView(id) {
+        return MAIN_CHAIN[id] ? { collapsed: [], expanded: [], mainOnly: true } : { collapsed: [], expanded: [], mainOnly: false };
+    }
     function view() {
-        if (!st.views[st.caseId]) st.views[st.caseId] = { collapsed: [], expanded: [] };
+        if (!st.views[st.caseId]) st.views[st.caseId] = defaultView(st.caseId);
         return st.views[st.caseId];
+    }
+    function shownGraph() {
+        var g = graph();
+        if (!g) return null;
+        var vis = G.visibleGraph(g, view());
+        var chain = MAIN_CHAIN[g.id];
+        if (!view().mainOnly || !chain) return vis;
+        var keep = {};
+        chain.forEach(function (id) { keep[id] = true; });
+        return {
+            nodes: vis.nodes.filter(function (n) { return keep[n.id]; }),
+            edges: vis.edges.filter(function (e) { return keep[e.from] && keep[e.to]; }),
+            hidden: vis.hidden
+        };
     }
 
     // ── journal (dated observations on edges) ──
@@ -93,7 +113,7 @@
     function ensureImpact() {
         var host = docRef.getElementById('world-impact');
         if (!host.dataset.built) buildShell(host);
-        if (!order.length) { loadCases().then(function () { selectCase(order[0]); }); return; }
+        if (!order.length) { loadCases().then(function () { selectCase(cases['case-eu-gas-tenaz-2026'] ? 'case-eu-gas-tenaz-2026' : order[0]); }); return; }
         if (cy) { cy.resize(); } else render();
     }
 
@@ -106,7 +126,7 @@
         label.appendChild(sel);
         sel.addEventListener('change', function () { pushHistory(); selectCase(sel.value); });
         bar.appendChild(label);
-        [['impact-back', 'Back', back], ['impact-fit', 'Fit to screen', fit], ['impact-expand-all', 'Expand all', expandAll], ['impact-collapse-all', 'Reset view', resetView]].forEach(function (b) {
+        [['impact-back', 'Back', back], ['impact-fit', 'Fit to screen', fit], ['impact-secondary', 'Show secondary effects', showSecondary], ['impact-expand-all', 'Expand all', expandAll], ['impact-collapse-all', 'Reset view', resetView]].forEach(function (b) {
             var btn = el('button', 'world-btn', b[1]);
             btn.type = 'button';
             btn.id = b[0];
@@ -193,6 +213,7 @@
         st.caseId = id;
         st.selected = null;
         st.selectedEdge = null;
+        if (!st.views[id]) st.views[id] = defaultView(id);
         docRef.getElementById('impact-case').value = id;
         var g = graph();
         docRef.getElementById('impact-note').textContent = (g.label || '') + (g.cutoff ? ' Evidence cutoff ' + String(g.cutoff).slice(0, 10) + '.' : '') + (g.note ? ' ' + g.note : '');
@@ -209,7 +230,7 @@
     function render(refit) {
         var g = graph();
         if (!g) return;
-        var vis = G.visibleGraph(g, view());
+        var vis = shownGraph();
         var canvas = docRef.getElementById('impact-canvas');
         if (!root.cytoscape) { renderFallback(canvas, vis); renderInspector(); return; }
         var elements = vis.nodes.map(function (n) {
@@ -292,7 +313,7 @@
         if (!cy) return;
         cy.elements().removeClass('faded path sel');
         if (st.selected && cy.getElementById(st.selected).length) {
-            var vis = G.visibleGraph(graph(), view());
+            var vis = shownGraph();
             var p = G.pathThrough({ nodes: vis.nodes, edges: vis.edges }, st.selected);
             var keep = {};
             p.nodes.forEach(function (id) { keep[id] = true; });
@@ -346,14 +367,20 @@
         }
     }
     function fit() { if (cy) { if (reducedMotion()) cy.fit(undefined, 30); else cy.animate({ fit: { eles: cy.elements(), padding: 30 } }, { duration: 300 }); } }
+    function showSecondary() {
+        pushHistory();
+        view().mainOnly = false;
+        render(true);
+    }
     function expandAll() {
         pushHistory();
         var g = graph();
+        view().mainOnly = false;
         view().expanded = g.nodes.filter(function (n) { return G.detailCount(g, n.id) > 0; }).map(function (n) { return n.id; });
         view().collapsed = [];
         render(true);
     }
-    function resetView() { pushHistory(); st.views[st.caseId] = { collapsed: [], expanded: [] }; st.selected = null; st.selectedEdge = null; render(true); }
+    function resetView() { pushHistory(); st.views[st.caseId] = defaultView(st.caseId); st.selected = null; st.selectedEdge = null; render(true); }
     function toggleDetails(id) {
         if (!G.detailCount(graph(), id)) return;
         pushHistory();
@@ -374,7 +401,7 @@
     function onKey(ev) {
         var g = graph();
         if (!g) return;
-        var vis = G.visibleGraph(g, view());
+        var vis = shownGraph();
         var sub = { nodes: vis.nodes, edges: vis.edges };
         if (/^Arrow/.test(ev.key)) {
             ev.preventDefault();
@@ -465,8 +492,7 @@
         }
         if (!st.selected || !byId[st.selected]) {
             insp.appendChild(el('h3', 'impact-title', g.title));
-            insp.appendChild(el('p', '', 'Select a node or arrow. Click a node to highlight everything upstream and downstream of it. Double-click, or press Enter, to show its indicators and exposures.'));
-            insp.appendChild(el('p', 'world-note', 'Node border: solid = sourced observation, dashed = forecast or guidance, dotted = personal hypothesis, double = unknown.'));
+            insp.appendChild(el('p', '', 'Select a node for evidence. Secondary effects stay collapsed until expanded.'));
             return;
         }
         var n = byId[st.selected];

@@ -533,10 +533,6 @@
         .hold-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; margin: 8px 0 16px; }
         .hold-table th, .hold-table td { border-bottom: 1px solid rgba(255,255,255,0.08); text-align: left; padding: 6px 8px; vertical-align: top; }
         .hold-table th { color: #9a9a9a; font-weight: 600; }
-        #world-timeline { padding: 12px 16px 24px; }
-        .tl-track { position: relative; min-height: 52px; margin: 4px 0 12px; }
-        .tl-card { position: relative; display: inline-block; max-width: 220px; margin: 4px; padding: 6px 8px; text-align: left; background: #141414; color: inherit; border: 1px solid rgba(255,255,255,0.16); }
-        .tl-list { font-size: 0.75rem; line-height: 1.45; }
         .thesis-pane {
             background: #0d0d0d;
             border: 1px solid rgba(255, 255, 255, 0.05);
@@ -602,7 +598,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=p5" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=p6" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -623,9 +619,7 @@
     <button type="button" id="macro-nav-events" onclick="showMacroView('events')">Historical events</button>
     <button type="button" class="on" id="macro-nav-geo" onclick="showMacroView('geo')">World map</button>
     <button type="button" id="macro-nav-impact" onclick="showMacroView('impact')">Impact map</button>
-    <button type="button" id="macro-nav-timeline" onclick="showMacroView('timeline')">Timeline</button>
     <button type="button" id="macro-nav-scenarios" onclick="showMacroView('scenarios')">Scenarios</button>
-    <button type="button" id="macro-nav-volatility" onclick="showFxVolatility()">Volatility</button>
 </div>
 
 <main>
@@ -851,7 +845,7 @@
     </div>
 
     <!-- ════════════════════════════════════════
-         WORLD MAP, IMPACT MAP, TIMELINE (Macro & Geopolitics views)
+         WORLD MAP AND IMPACT MAP (Macro & Geopolitics views)
     ════════════════════════════════════════ -->
     <div id="world" class="tab-content">
         <div class="world-shell">
@@ -861,7 +855,6 @@
                 <div class="k-seg" role="tablist" aria-label="World Monitor view" hidden>
                     <button type="button" class="world-btn on" id="world-mode-geo" role="tab" aria-selected="true">Geographic view</button>
                     <button type="button" class="world-btn" id="world-mode-impact" role="tab" aria-selected="false">Impact map</button>
-                    <button type="button" class="world-btn" id="world-mode-timeline" role="tab" aria-selected="false">Timeline</button>
                 </div>
                 <div class="k-seg geo-only" aria-label="Projection">
                     <button type="button" class="world-btn on" id="world-proj-globe">Globe</button>
@@ -919,7 +912,6 @@
                 </aside>
             </div>
         </div>
-        <section id="world-timeline" hidden></section>
         <section id="world-scenarios" hidden></section>
     </div>
 
@@ -927,8 +919,8 @@
 
 <!-- ── App Logic ── -->
 <!-- Page-specific scripts load on first use: see PAGE_ASSETS in app.js. -->
-<script src="app.js?v=p5"></script>
-<script src="news.js?v=p5"></script>
-<script src="events.js?v=p5"></script>
+<script src="app.js?v=p6"></script>
+<script src="news.js?v=p6"></script>
+<script src="events.js?v=p6"></script>
 </body>
 </html>

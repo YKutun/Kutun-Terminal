@@ -1,5 +1,32 @@
 # Development handoff, 29 Dec 2026
 
+## Decision-focused redesign and Tenaz audit, 29 Dec 2026
+
+Verified starting point: branch `main`, HEAD `642a325`. This pass is committed at the user's request.
+
+Removed from the interface: Macro Timeline, the duplicate Macro Volatility tab, and standalone Valuation Decision and Options navigation. Timeline files and research records remain in the repository. Volatility is only under FX & Commodities. `showMacroView('volatility')` redirects there. `showMacroView('timeline')` opens World map.
+
+Redesigned: Cuba scenarios as a clickable decision tree; Valuation Overview plus Model details; Tenaz impact map defaulting to the main causal chain.
+
+Remaining information: Timeline code and records in `world/timeline.js` and `world/timeline-core.js`; full scenario sources and market tables under collapsed Scenarios sections; DCF, NAV, comps, market-implied solves, sources and options code under Model details; Tenaz audit in `TENAZ_VALUATION_AUDIT.md`.
+
+Tenaz audit: Base DCF common equity C$0.00 against CAD 46.72 on 2026-12-29. Bull C$31.57, Reserve NAV after tax C$17.62, comparables C$32.28. No arithmetic calculation error was confirmed. Lease deduction of C$249.8M is an unresolved disclosure conflict. With leases left in, and nothing else changed, Base algebraic value is about C$7.55. That sensitivity was not adopted. Assumptions were not changed to match the share price. Passing tests do not prove the valuation is correct.
+
+Unresolved: opening Netherlands tax base, decline rates, Q4 production add, lease treatment versus guided capex, Base TTF path, 2C conversion economics, year-end 2026 reserves, diluted share count, whether reserve NPVs already deduct rig and barge lease cash.
+
+Tests: `node tests/test_redesign.js`, `test_tenaz_model.js`, `test_decision_core.js`, `test_scenario_core.js`, `test_volatility_core.js`, `test_valuation_core.js`, `test_private_holdings.js`, `test_portfolio_core.js`, `test_timeline.js`, `test_quote_and_peers.js`, `test_impact_graph.js`, `test_audit.js`, `test_fin_core.js`, `test_workspace.js`, `test_news_and_events.js`, `test_world_monitor.js`, and `py tests/test_holdings_file.py`. Browser checks covered Macro navigation, Scenarios branch click, Impact map default and expansion, Valuation Overview and Model details, FX Volatility redirect, News, Historical events, and Portfolio 10 TNZ at CAD 42.17.
+
+Start:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/?v=p6`. Hard-refresh if an older cache key is still loaded. A local server was already listening on 8765 during this pass.
+
+---
+
 ## Market-implied valuation and investment decision, 29 Dec 2026
 
 Verified starting point: branch `main`, HEAD `916354d`, clean working tree. Local `main` and `origin/simplification-phase` both pointed at `916354d`. `origin/main` was `c3a8a5d` and had diverged. This pass is committed at the user's request.

@@ -4,9 +4,9 @@
     var F = root.KutunFin, T = root.KutunTenaz;
     var STORE = 'kutun.valuation.v1';
     var V = root.KutunValuationCore;
-    var SECTIONS = [['overview', 'Overview'], ['financials', 'Financials'], ['assumptions', 'Assumptions'], ['models', 'Valuation Models'], ['implied', 'Market implied'], ['decision', 'Decision'], ['options', 'Options'], ['sources', 'Sources']];
-    // Section names used by saved links and the Impact Map before the page was reduced to five.
-    var OLD_SECTIONS = { summary: 'overview', historical: 'financials', operating: 'financials', forecast: 'financials', scenarios: 'assumptions', dcf: 'models', nav: 'models', comps: 'models', sens: 'models', valuation: 'overview' };
+    var SECTIONS = [['overview', 'Overview'], ['details', 'Model details']];
+    // Older section names still open the matching place.
+    var OLD_SECTIONS = { summary: 'overview', historical: 'details', operating: 'details', forecast: 'details', financials: 'details', assumptions: 'details', scenarios: 'details', models: 'details', dcf: 'details', nav: 'details', comps: 'details', sens: 'details', sources: 'details', implied: 'details', decision: 'overview', options: 'details', valuation: 'overview' };
     var BUILT_IN = {
         base: { id: 'base', label: 'Base', builtIn: true, ops: [], note: 'Default inputs: hedge-anchored TTF path, guided capex, calibrated capital efficiency.' },
         bear: { id: 'bear', label: 'Bear', builtIn: true, note: 'Assumption set, not a forecast.', ops: [
@@ -564,39 +564,83 @@
             c.appendChild(line);
             cards.appendChild(c);
         }
-        card('Observed price', p ? money(p.value) : 'None', p ? 'Close of ' + p.date : 'Enter a dated price below');
-        card('DCF, Base', money(m.values.dcf), 'No price', V.gap(m.values.dcf, p && p.value));
-        card('Reserve NAV', money(m.values.nav), 'No price', V.gap(m.values.nav, p && p.value));
-        card('Comparables', isNum(m.values.comps) ? money(m.values.comps) : 'n/a', 'No eligible peer', V.gap(m.values.comps, p && p.value));
-        card('Blended', m.blend.ok ? money(m.blend.value) : '—', m.blend.reason, m.blend.ok ? V.gap(m.blend.value, p && p.value) : null);
+        card('Observed price', p ? money(p.value) : 'None', p ? p.date + ' · ' + (p.currency || 'CAD') : 'No eligible close');
+        card('DCF range', money(m.dcf.low) + ' to ' + money(m.dcf.high), 'Bear to Bull, Base ' + money(m.values.dcf), V.gap(m.values.dcf, p && p.value));
+        card('NAV range', money(m.nav.low) + ' to ' + money(m.nav.high), 'After tax, Base ' + money(m.values.nav), V.gap(m.values.nav, p && p.value));
+        card('Comparables', isNum(m.values.comps) ? money(m.values.comps) : 'n/a', m.points.length === 1 ? 'One eligible peer' : 'Eligible peers', V.gap(m.values.comps, p && p.value));
         pane.appendChild(cards);
         footballField(pane, m);
-        if (!m.blend.ok && m.blend.sum > 0) pane.appendChild(el('p', 'val-warn', m.blend.reason + ' No blended value is shown.'));
-
-        var cols = el('div', 'val-cols');
-        var left = el('div'), right = el('div');
-        left.appendChild(el('h3', '', 'Scenarios'));
-        left.appendChild(scenarioTable(false, ['bear', 'base', 'bull'].concat(m.active ? [st.active] : [])));
-        left.appendChild(el('h3', '', 'Market-implied, Base scenario'));
-        if (p) left.appendChild(impliedTable('base', p));
-        else left.appendChild(el('p', 'val-warn', 'Needs a dated price.'));
-        right.appendChild(el('h3', '', 'Limits of these values'));
-        var b = scenarioRun('base');
-        var ul = el('ul', 'val-limits');
-        [
-            b.shortfall < 0 ? 'Base claims exceed asset value by ' + mm(-b.shortfall) + ', so common equity is shown as zero. Small input changes move it a lot.' : '',
-            'The Netherlands opening tax base is not disclosed and is set to zero. At an assumed C$500M, Base DCF is ' + money(scenarioRun('base', [{ type: 'set', path: 'scalars.nlOpeningTaxBase', value: 500000 }]).commonPerShare) + '.',
-            scenarioRun('base', [{ type: 'set', path: 'scalars.discountRate', value: b.inputs.scalars.discountRate + 0.02 }]).perShare > b.perShare ? 'Base DCF rises when the discount rate rises, because the largest late cash flow is abandonment cost. A lower rate does not mean a higher value here.' : '',
-            'NAV uses the reserve evaluator\u2019s prices and values at 31 Dec 2025, not current gas prices.',
-            m.points.length === 1 ? 'Comparables rest on one peer, so there is no range.' : '',
-            'The Base gas price path is a hypothesis. The 12% discount rate is a judgment, not a measured WACC.',
-            Object.keys(st.edits.base || {}).length ? 'Base has ' + Object.keys(st.edits.base).length + ' saved edit(s). Unedited Base DCF is ' + money(run(applyOps(base, [])).commonPerShare) + '.' : ''
-        ].filter(Boolean).forEach(function (t) { ul.appendChild(el('li', '', t)); });
-        right.appendChild(ul);
-        fold(right, 'notes', 'Personal investment notes', personalNotes);
-        cols.appendChild(left);
-        cols.appendChild(right);
-        pane.appendChild(cols);
+        var active = scenarioRun(st.active);
+        pane.appendChild(el('p', 'val-note', 'Selected scenario: ' + st.scenarios[st.active].label + '. Model result, common equity ' + money(active.commonPerShare) + '.'));
+        if (p) pane.appendChild(el('p', '', 'Main valuation gap: Base DCF ' + money(m.values.dcf) + ' versus ' + money(p.value) + ' on ' + p.date + ' (' + signedPct(V.gap(m.values.dcf, p.value), 1) + ').'));
+        var bull = scenarioRun('bull');
+        var conclusion = !p ? 'No eligible price is loaded, so the gap is not stated.'
+            : bull.commonPerShare < p.value
+                ? 'At the recorded price, the current Bull DCF remains below market. Higher sustained TTF or stronger development economics would be required under the tested assumptions.'
+                : 'At the recorded price, the current Bull DCF is not below market. That comparison is a model result, not a recommendation.';
+        pane.appendChild(el('p', 'val-conclusion', conclusion));
+        pane.appendChild(el('h3', '', 'Key assumptions behind the gap'));
+        pane.appendChild(el('p', 'val-sum', 'Personal assumption · Base TTF starts at EUR 85/MWh and then falls toward the mid-30s. That path is a hypothesis, not the forward screen.'));
+        pane.appendChild(el('p', 'val-sum', 'Reported fact · Q4 2026 TTF volume is about 72% hedged at EUR 35.70/MWh, so a high spot price does not flow through in full.'));
+        pane.appendChild(el('p', 'val-sum', 'Unknown · Opening Netherlands tax base is undisclosed and set to zero. Lease treatment is unresolved: the Q3 report says net barge and rig cash is in capital expenditures, and the model also deducts C$249.8M of lease liabilities.'));
+        justifyPrice(pane, p);
+        investmentSummary(pane, m, p);
+        if (m.blend.ok) pane.appendChild(el('p', 'val-note', 'A weighted blend is shown only because weights were entered. It is not a better estimate than the separate methods.'));
+    }
+    function justifyPrice(pane, price) {
+        pane.appendChild(el('h3', '', 'What would justify the price?'));
+        if (!price || !root.KutunDecision) {
+            pane.appendChild(el('p', 'val-warn', 'Needs an eligible price and the reverse-valuation engine.'));
+            return;
+        }
+        var rows = root.KutunDecision.impliedCases(T, F, data, inputsFor('base'), price.value).filter(function (r) {
+            return r.id === 'ttf' || r.id === 'decline' || r.id === 'efficiency';
+        });
+        pane.appendChild(table(['Driver', 'Current', 'Required', 'In tested range'], rows.map(function (r) {
+            var current = r.id === 'ttf' ? '0 shift on the Base path' : r.id === 'decline' ? pct(r.base) : 'C$' + fmt(r.base, 1) + 'k per boe/d';
+            var required = !r.ok ? 'No solution' : r.id === 'ttf' ? ((r.implied > 0 ? '+' : '') + fmt(r.implied, 1) + ' EUR/MWh') : r.id === 'decline' ? pct(r.implied) : 'C$' + fmt(r.implied, 1) + 'k';
+            return { cells: [r.id === 'ttf' ? 'Sustained TTF price' : r.id === 'decline' ? 'Production path, Netherlands decline' : 'Development economics, capital efficiency', current, required, r.ok ? 'Yes' : 'No'] };
+        })));
+        var solved = rows.filter(function (r) { return r.ok; }).length;
+        if (solved < rows.length) pane.appendChild(el('p', 'val-note', 'A single change in decline or capital efficiency does not reach the price on the tested ranges. More than one factor would have to change together. 2P reserves and contingent resources stay separate. The company 63% chance of development is not a guaranteed conversion rate.'));
+        fold(pane, 'justify-more', 'Other reverse calculations', function (body) {
+            root.KutunDecisionUI.renderImplied(doc, body, decisionContext());
+        });
+    }
+    function investmentSummary(pane, m, price) {
+        var t = tenazThesis();
+        var brief = st.brief || {};
+        pane.appendChild(el('h3', '', 'Investment summary'));
+        function item(label, kind, text) {
+            var p = el('p', 'val-sum');
+            p.appendChild(el('b', '', label + ' · ' + kind + ': '));
+            p.appendChild(doc.createTextNode(text));
+            pane.appendChild(p);
+        }
+        item('Thesis', 'Personal assumption', brief.thesis || ((t && t.beneficiaries) ? t.beneficiaries : 'No thesis recorded.'));
+        item('Strongest supporting evidence', 'Reported fact', 'Q3 2026 production 22,122 boe/d and FFO C$131.3 million, published 2026-11-04. 2P reserves 91,729 Mboe at 31 Dec 2025.');
+        item('Biggest risk', 'Model result', 'Base DCF common equity is ' + money(m.values.dcf) + '. Hedges, tax, abandonment and lease claims absorb much of the cash flow on the Base path.');
+        item('Next catalyst', 'Unknown', brief.catalyst || 'Year-end 2026 reserve report.');
+        item('Invalidation', 'Personal assumption', (t && t.invalidateConditions) || brief.invalidate || 'Not recorded.');
+        item('Model valuation gap', 'Model result', price ? 'Base DCF ' + money(m.values.dcf) + ' versus ' + money(price.value) + ' on ' + price.date + '.' : 'No eligible price.');
+    }
+    function sectionDetails(pane) {
+        fold(pane, 'fin', 'Financial statements', sectionFinancials);
+        fold(pane, 'assumptions', 'Assumptions', sectionAssumptions);
+        fold(pane, 'dcf', 'DCF', function (body) { modelDcf(body); });
+        fold(pane, 'nav', 'Reserve NAV', modelNav);
+        fold(pane, 'comps', 'Comparables', modelComps);
+        fold(pane, 'implied', 'Market-implied calculations', function (body) {
+            if (root.KutunDecisionUI) root.KutunDecisionUI.renderImplied(doc, body, decisionContext());
+        });
+        fold(pane, 'sources', 'Sources and reconciliation', sectionSources);
+        var quotes = st.options || {};
+        var fresh = (quotes.contracts || []).filter(function (c) { return root.KutunDecision && root.KutunDecision.quoteUsable(c, new Date().toISOString(), quotes.maxAgeDays).ok; });
+        if (quotes.quoteStatus === 'available' && fresh.length && root.KutunDecisionUI) {
+            fold(pane, 'options', 'Options comparison', function (body) { root.KutunDecisionUI.renderOptions(doc, body, decisionContext()); });
+        } else {
+            pane.appendChild(el('p', 'val-note', 'Options comparison is hidden because sufficient valid quote data is not loaded.'));
+        }
     }
 
     function tenazThesis() { return (st.thesisFile && st.thesisFile.theses || []).filter(function (t) { return t.id === 'personal-tenaz-2026-12-16'; })[0] || null; }
@@ -1514,7 +1558,7 @@
             pane.appendChild(btn('Reset this scenario', function () { delete st.edits[st.active]; persist(); render(); }));
             return;
         }
-        try { ({ overview: sectionOverview, financials: sectionFinancials, assumptions: sectionAssumptions, models: sectionModels, implied: sectionImplied, decision: sectionDecision, options: sectionOptions, sources: sectionSources })[st.section](pane); }
+        try { ({ overview: sectionOverview, details: sectionDetails })[st.section](pane); }
         catch (e) { pane.appendChild(el('p', 'val-bad', 'This section failed to render: ' + e.message)); }
         if (st.keepScroll !== false) pane.scrollTop = scrollKeep;
         st.keepScroll = true;

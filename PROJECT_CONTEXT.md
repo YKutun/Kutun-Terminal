@@ -10,7 +10,16 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 29 Dec 2026, market-implied decision phase (authoritative; overrides anything older below)
+## CURRENT STATE, 29 Dec 2026, decision-focused redesign (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Macro & Geopolitics: News, Historical events, World map, Impact map, Scenarios. World map is the default. Timeline is gone from the interface; `world/timeline.js`, `world/timeline-core.js` and the stored research records remain. Volatility lives only under FX & Commodities. Old Macro volatility links open that view. Old Timeline links open World map.
+- **Scenarios:** default view is a decision tree for the existing Cuba case. Probabilities are subjective estimates. Branch details update on click. Sources, historical comparisons and full market tables stay collapsed. Case JSON and versions are unchanged. Company impact is stated once: not modelled.
+- **Valuation:** Overview and Model details only. Overview keeps the football field, observed price, DCF range, NAV range, comparables, selected scenario, valuation gap, key assumptions, a conditional conclusion, “What would justify the price?”, and a short investment summary. Model details holds expandable financials, assumptions, DCF, NAV, comparables, market-implied calculations, and sources. Options comparison appears only when fresh valid quotes exist. No buy or sell signal.
+- **Impact map:** Tenaz default shows the main chain: European gas supply, TTF, hedges, Tenaz, cash flow, valuation. Secondary effects expand on request.
+- **Tenaz audit:** `TENAZ_VALUATION_AUDIT.md`. No arithmetic calculation error was confirmed. Base common equity remains C$0.00. Lease treatment is an unresolved disclosure conflict, not a silent assumption change. Passing tests do not prove the valuation is correct.
+- Holdings, Base assumptions, saved scenarios, private records and historical market data were not changed.
+
+## EARLIER STATE, 29 Dec 2026, market-implied decision phase (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation now also has Market implied, Decision and Options. Overview remains the default Valuation section.
 - **Market implied:** solves one Tenaz input at a time against the latest eligible TNZ close. The 29 Dec 2026 close used in this pass is CAD 46.72. The price is not hardcoded.
