@@ -926,6 +926,8 @@
             return card;
         }
 
+        root.addEventListener('kutun-open-portfolio-risk', function () { view = 'risk'; paint(); });
+
         var pane = doc.getElementById('portfolio');
         if (pane) {
             pane.tabIndex = 0;

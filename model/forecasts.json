@@ -1,0 +1,58 @@
+{
+  "schema": "kutun_forecast_records_v1",
+  "updated": "2026-12-29",
+  "note": "Append a new version. Do not overwrite an earlier version. Score only resolved binary forecasts, and keep horizons separate.",
+  "forecasts": [
+    {
+      "id": "tenaz-2027-production-guidance",
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "previousVersion": null,
+          "created": "2026-12-29",
+          "evidenceCutoff": "2026-12-29",
+          "subject": "Tenaz Energy",
+          "horizon": "calendar-2027",
+          "outcomeDefinition": "Tenaz reports full-year 2027 average production inside the 4 Nov 2026 guidance range of 26,000 to 30,000 boe/d.",
+          "resolutionWindow": "When Tenaz publishes full-year 2027 production, expected with the 2027 annual results.",
+          "probability": null,
+          "probabilityNote": "No subjective probability is recorded. Guidance is a company range, not a scored forecast.",
+          "evidence": "Q3 2026 report, guidance page, published 2026-11-04.",
+          "rationale": "Recorded so a later probability can be added without rewriting this definition.",
+          "resolved": false,
+          "resolution": null,
+          "resolutionSource": null
+        }
+      ]
+    },
+    {
+      "id": "cuba-straits-traffic-normalization",
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "version": "v1",
+          "previousVersion": null,
+          "created": "2026-12-29",
+          "evidenceCutoff": "2026-12-29",
+          "subject": "Florida Straits energy shipping",
+          "horizon": "through-january-2027-congress",
+          "outcomeDefinition": "A later official or ship-tracking source reports that Florida Straits energy transits returned to the pre-28 Dec 2026 pattern without a confirmed broad halt.",
+          "resolutionWindow": "Through the January 2027 change of US Congress, unless a later official statement extends the case.",
+          "probability": 0.55,
+          "probabilityNote": "Subjective research estimate copied from the Cuba case containment branch. Not a frequency.",
+          "evidence": "world/cases/cuba-2026-12.json version v1.",
+          "rationale": "The case treats containment, persistent tension and escalation as mutually exclusive for this horizon.",
+          "resolved": false,
+          "resolution": null,
+          "resolutionSource": null
+        }
+      ]
+    }
+  ],
+  "policyReversalTracker": {
+    "status": "foundation only",
+    "note": "When a policy case is added, record both a reversal and follow-through. Do not keep only the reversals.",
+    "records": []
+  }
+}

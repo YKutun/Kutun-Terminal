@@ -1,0 +1,43 @@
+{
+  "schema": "kutun_options_quotes_v1",
+  "underlying": "TNZ",
+  "listing": "Montreal Exchange",
+  "listed": true,
+  "listedSource": "Montreal Exchange options list and CDCC notice 2024-154, TNZ listed from 2024-11-28",
+  "listedUrl": "https://www.m-x.ca/en/trading/data/options-list",
+  "exerciseStyle": "American",
+  "settlement": "physical",
+  "standardMultiplier": 100,
+  "multiplierSource": "CDCC, The Characteristics and Risks of Listed Canadian Options, November 2026: every equity option contract generally covers 100 shares, subject to adjustment.",
+  "multiplierUrl": "https://www.cdcc.ca/f_en/Options_Disclosure_Document.pdf",
+  "adjustedContractsChecked": false,
+  "quoteStatus": "unavailable",
+  "reason": "TNZ options are listed, but no sufficiently fresh chain was available for this decision view. The Montreal Exchange quote page retrieved on 2026-12-29 still showed a last update of 2026-11-23. An exchange summary file dated 2026-12-22 listed some TNZ contracts against an underlying print of CAD 48.54. Those rows are seven days older than the 2026-12-29 share close and are not used as current quotes.",
+  "asOfRequired": "A quote timestamp on the same completed session as the decision, or the previous session if the current session has not closed.",
+  "maxAgeDays": 1,
+  "contracts": [],
+  "manualUpdate": {
+    "file": "model/options-quotes.json",
+    "how": "Replace quoteStatus with available only after entering fresh contracts. Do not paste an old chain and call it current.",
+    "requiredFields": ["underlying", "kind", "strike", "expiry", "multiplier", "bid", "ask", "quoteTime", "source"],
+    "optionalFields": ["volume", "openInterest", "impliedVolatility", "delta", "theta", "vega", "adjusted", "adjustmentNote"],
+    "exampleContract": {
+      "underlying": "TNZ",
+      "kind": "call",
+      "strike": null,
+      "expiry": "YYYY-MM-DD",
+      "multiplier": 100,
+      "bid": null,
+      "ask": null,
+      "quoteTime": "YYYY-MM-DDTHH:MM:SS-05:00",
+      "volume": null,
+      "openInterest": null,
+      "impliedVolatility": null,
+      "delta": null,
+      "theta": null,
+      "vega": null,
+      "adjusted": false,
+      "source": "Montreal Exchange quote page or broker screen, with the time you read it"
+    }
+  }
+}

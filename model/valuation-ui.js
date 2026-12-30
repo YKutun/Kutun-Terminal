@@ -4,9 +4,9 @@
     var F = root.KutunFin, T = root.KutunTenaz;
     var STORE = 'kutun.valuation.v1';
     var V = root.KutunValuationCore;
-    var SECTIONS = [['overview', 'Overview'], ['financials', 'Financials'], ['assumptions', 'Assumptions'], ['models', 'Valuation Models'], ['sources', 'Sources']];
+    var SECTIONS = [['overview', 'Overview'], ['financials', 'Financials'], ['assumptions', 'Assumptions'], ['models', 'Valuation Models'], ['implied', 'Market implied'], ['decision', 'Decision'], ['options', 'Options'], ['sources', 'Sources']];
     // Section names used by saved links and the Impact Map before the page was reduced to five.
-    var OLD_SECTIONS = { decision: 'overview', summary: 'overview', historical: 'financials', operating: 'financials', forecast: 'financials', scenarios: 'assumptions', dcf: 'models', nav: 'models', comps: 'models', sens: 'models', valuation: 'overview' };
+    var OLD_SECTIONS = { summary: 'overview', historical: 'financials', operating: 'financials', forecast: 'financials', scenarios: 'assumptions', dcf: 'models', nav: 'models', comps: 'models', sens: 'models', valuation: 'overview' };
     var BUILT_IN = {
         base: { id: 'base', label: 'Base', builtIn: true, ops: [], note: 'Default inputs: hedge-anchored TTF path, guided capex, calibrated capital efficiency.' },
         bear: { id: 'bear', label: 'Bear', builtIn: true, note: 'Assumption set, not a forecast.', ops: [
@@ -1438,6 +1438,33 @@
             }));
         }
     }
+    function decisionContext() {
+        return {
+            data: data,
+            baseInputs: inputsFor('base'),
+            price: currentPrice(),
+            asOf: new Date().toISOString(),
+            run: function (ops) { return scenarioRun('base', ops); },
+            scenario: function (id) { return scenarioRun(id); },
+            exposure: st.exposure,
+            options: st.options,
+            forecasts: st.forecasts,
+            brief: st.brief
+        };
+    }
+    function sectionImplied(pane) {
+        if (!root.KutunDecisionUI) { pane.appendChild(el('p', 'val-bad', 'The decision module did not load.')); return; }
+        root.KutunDecisionUI.renderImplied(doc, pane, decisionContext());
+    }
+    function sectionDecision(pane) {
+        if (!root.KutunDecisionUI) { pane.appendChild(el('p', 'val-bad', 'The decision module did not load.')); return; }
+        root.KutunDecisionUI.renderDecision(doc, pane, decisionContext());
+    }
+    function sectionOptions(pane) {
+        if (!root.KutunDecisionUI) { pane.appendChild(el('p', 'val-bad', 'The decision module did not load.')); return; }
+        root.KutunDecisionUI.renderOptions(doc, pane, decisionContext());
+    }
+
     // ── shell ──
     function openSection(name) {
         var id = OLD_SECTIONS[name] || name;
@@ -1487,7 +1514,7 @@
             pane.appendChild(btn('Reset this scenario', function () { delete st.edits[st.active]; persist(); render(); }));
             return;
         }
-        try { ({ overview: sectionOverview, financials: sectionFinancials, assumptions: sectionAssumptions, models: sectionModels, sources: sectionSources })[st.section](pane); }
+        try { ({ overview: sectionOverview, financials: sectionFinancials, assumptions: sectionAssumptions, models: sectionModels, implied: sectionImplied, decision: sectionDecision, options: sectionOptions, sources: sectionSources })[st.section](pane); }
         catch (e) { pane.appendChild(el('p', 'val-bad', 'This section failed to render: ' + e.message)); }
         if (st.keepScroll !== false) pane.scrollTop = scrollKeep;
         st.keepScroll = true;
@@ -1557,7 +1584,7 @@
             openSection(l.magnitude ? 'scenarios' : 'assumptions');
         });
         root.addEventListener('kutun-open-valuation', function (ev) { if (st) openSection((ev.detail || {}).section || 'overview'); });
-        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json'].map(read)).then(function (f) {
+        return Promise.all(['model/tenaz-data.json', 'model/tnz-market.json', 'model/peer-bridges.json', 'data/private/holdings.json', 'data/private/thesis.json', 'world/tenaz-gas-case.json', 'model/baseline-stage4.json', 'model/baseline-audit.json', 'model/exposure-matrix.json', 'model/options-quotes.json', 'model/forecasts.json', 'model/tenaz-decision.json'].map(read)).then(function (f) {
             if (!f[0]) throw new Error('model/tenaz-data.json is missing');
             data = f[0];
             installForwardScenario(data.ttfForwards);
@@ -1577,6 +1604,10 @@
             st.baseline = f[6];
             st.auditBaseline = f[7];
             st.selectedQuote = root.KutunQuote ? root.KutunQuote.select(f[1], data.market && data.market.price, null, new Date().toISOString()) : null;
+            st.exposure = f[8];
+            st.options = f[9];
+            st.forecasts = f[10];
+            st.brief = f[11];
             render();
         }).catch(function (e) {
             clear(host);

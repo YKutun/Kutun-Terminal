@@ -1,0 +1,27 @@
+{
+  "schema": "kutun_tenaz_decision_v1",
+  "updated": "2026-12-29",
+  "company": "Tenaz Energy",
+  "thesisSource": "data/private/thesis.json, personal-tenaz-2026-12-16",
+  "thesis": "User belief recorded 16 Dec 2026: unhedged Netherlands gas volumes may benefit if TTF rises and the volumes are produced. 2P and 2C are not value by themselves.",
+  "evidence": [
+    "Reported fact: Q3 2026 production 22,122 boe/d, FFO C$131.3 million, net debt C$366.1 million, published 2026-11-04.",
+    "Company guidance: 2027 production 26,000-30,000 boe/d on C$300-350 million capex.",
+    "Reported fact: AIF reserves at 31 Dec 2025, 2P 91,729 Mboe. Contingent 2C 38,005 Mboe is separate and is not booked reserves.",
+    "Reported fact: Q4 2026 about 72% of TTF exposure hedged at EUR 35.70/MWh; 2027 about 48% at EUR 39.50/MWh.",
+    "Analyst assumption: none used. No analyst target is stored.",
+    "Hypothetical assumption: the Base TTF path, 18% Netherlands decline, C$19k capital efficiency and 12% discount rate are model inputs, not company guidance."
+  ],
+  "disagreement": "The observed share price is far above Base DCF common equity. A constant TTF shift can close that gap inside the model. Production, capital efficiency, discount rate and full 2C conversion cannot, on the ranges tested.",
+  "catalyst": "Year-end 2026 reserve report; 2027 wells; hedge roll-off; a sourced change in European gas supply.",
+  "invalidate": "2027 volumes miss guidance; TTF falls through the hedge strikes; a primary filing shows director and officer common-share ownership materially reduced; or tax and funding consume the unhedged cash flow.",
+  "missing": [
+    "Netherlands opening tax base is undisclosed and set to zero.",
+    "Contingent-resource development timing, capex, operating cost, tax and abandonment are not separately modelled beyond the DCF volume cap.",
+    "Undiscovered resources are not disclosed in the dataset.",
+    "No fresh TNZ option chain is loaded.",
+    "No measured equity beta.",
+    "Year-end 2026 reserve update is not yet in the file."
+  ],
+  "expressionNote": "Shares, cash, and listed options can be compared only when quotes are fresh. This file does not recommend a trade."
+}

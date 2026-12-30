@@ -10,7 +10,16 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 29 Dec 2026 (authoritative; overrides anything older below)
+## CURRENT STATE, 29 Dec 2026, market-implied decision phase (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation now also has Market implied, Decision and Options. Overview remains the default Valuation section.
+- **Market implied:** solves one Tenaz input at a time against the latest eligible TNZ close. The 29 Dec 2026 close used in this pass is CAD 46.72. The price is not hardcoded.
+- **Decision:** compact brief, exposure matrix and forecast records. No buy or sell signal.
+- **Options:** TNZ options are listed on the Montreal Exchange. Current quotes are unavailable, so no chain is shown. Fresh quotes can be entered in `model/options-quotes.json`.
+- **Forecasts:** `model/forecasts.json` keeps versions. Unresolved forecasts are not scored.
+- Holdings and Base model assumptions were not changed.
+
+## EARLIER STATE, 29 Dec 2026, scenarios and volatility (superseded where it differs)
 
 - **Five tabs:** Overview, Macro & Geopolitics (opens on World map; also News, Historical events, Impact map, Timeline, Scenarios), FX & Commodities (percentage change and Volatility), Valuation, Portfolio. The map shows the refreshed news snapshot. The Equity Terminal and Digital Assets pages are gone. Company notes and coverage open from Portfolio. Pages load on first use. Everyday save, import and download forms are not on these screens.
 - **Scenarios:** case files live in `world/cases/`. Probabilities are subjective estimates. Tenaz has no documented Cuba sensitivity, so portfolio impact stays Exposure not modelled.

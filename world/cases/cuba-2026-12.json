@@ -1,6 +1,7 @@
 {
   "schema": "kutun_scenario_case_v1",
   "id": "cuba-2026-12",
+  "forecastRecord": "model/forecasts.json#cuba-straits-traffic-normalization",
   "currentVersion": "v1",
   "versions": [
     {

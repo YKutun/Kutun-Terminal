@@ -1,0 +1,79 @@
+{
+  "schema": "kutun_exposure_matrix_v1",
+  "updated": "2026-12-29",
+  "note": "Qualitative links are not stock betas. A numerical sensitivity is recorded only when a company disclosure states it. Listing currency is separate from economic exposure.",
+  "companies": [
+    {
+      "id": "tenaz",
+      "name": "Tenaz Energy",
+      "listing": "TSX:TNZ",
+      "listingCurrency": "CAD",
+      "valuationModel": true,
+      "exposures": [
+        { "factor": "TTF", "link": "direct", "direction": "positive", "source": "Tenaz Q3 2026 report, Netherlands gas realized against TTF; model prices Netherlands sales off TTF", "date": "2026-11-04", "quantitative": null, "limitation": "Hedges, the Netherlands realized factor, tax and abandonment sit between TTF and equity value. No stock beta is inferred." },
+        { "factor": "Henry Hub", "link": "indirect", "direction": "ambiguous", "source": "No Tenaz filing reviewed here prices production off Henry Hub. European gas can move with global LNG, which is not a measured Tenaz sensitivity.", "date": "2026-12-29", "quantitative": null, "limitation": "Indirect only. Not used as a numerical driver." },
+        { "factor": "Brent", "link": "indirect", "direction": "unknown", "source": "Tenaz model note: Brent is display only; no Tenaz revenue is priced off Brent.", "date": "2026-12-16", "quantitative": null, "limitation": "Canada liquids are a small part of the disclosed mix. No Brent beta." },
+        { "factor": "WTI", "link": "direct", "direction": "positive", "source": "Tenaz Q3 2026 hedge summary: WTI hedges on Canada volumes", "date": "2026-11-04", "quantitative": null, "limitation": "Canada is the smaller segment. No company cash-flow sensitivity per US$1 WTI was found in the files used here." },
+        { "factor": "FX", "link": "direct", "direction": "ambiguous", "source": "Q3 2026: no foreign-currency derivatives at 2026-09-30. Model holds EUR/CAD at 1.61 and USD/CAD at 1.38.", "date": "2026-11-04", "quantitative": null, "limitation": "Listing is CAD. Netherlands cash flow is euro-linked. The two effects are not collapsed into one beta." },
+        { "factor": "Shipping costs", "link": "indirect", "direction": "ambiguous", "source": "Personal thesis records a shipping-to-TTF belief. No Tenaz disclosure reviewed here gives a freight sensitivity.", "date": "2026-12-16", "quantitative": null, "limitation": "Not modelled." },
+        { "factor": "Production volumes", "link": "direct", "direction": "positive", "source": "Q3 2026 production 22,122 boe/d; 2027 guidance 26,000-30,000 boe/d", "date": "2026-11-04", "quantitative": null, "limitation": "Guidance is a company range, not a valuation sensitivity." },
+        { "factor": "Hedging", "link": "direct", "direction": "ambiguous", "source": "Q3 2026 p. 6: Q4 2026 about 72% of TTF exposure hedged at EUR 35.70/MWh; 2027 about 48% at EUR 39.50/MWh", "date": "2026-11-04", "quantitative": null, "limitation": "Hedges reduce both downside and upside on covered volumes." },
+        { "factor": "Interest rates", "link": "direct", "direction": "negative", "source": "Q3 2026 net debt C$366.1 million. Discount rate in the model is a judgment, not a measured WACC.", "date": "2026-11-04", "quantitative": null, "limitation": "No disclosed interest-rate cash-flow sensitivity was used." }
+      ]
+    },
+    {
+      "id": "cheniere",
+      "name": "Cheniere Energy",
+      "listing": "NYSE American: LNG",
+      "listingCurrency": "USD",
+      "valuationModel": false,
+      "exposures": [
+        { "factor": "Henry Hub", "link": "direct", "direction": "ambiguous", "source": "Cheniere Form 10-K for the year ended 31 Dec 2025: SPA variable fees are primarily indexed to Henry Hub and generally structured to cover feedstock cost.", "date": "2026-02-26", "quantitative": null, "limitation": "Pass-through limits net exposure. It is not a stock beta. No Cheniere valuation model is in this terminal." },
+        { "factor": "TTF", "link": "indirect", "direction": "positive", "source": "Same 10-K: uncontracted volumes can be sold by Cheniere Marketing in the global market. Marketing margin can depend on international LNG prices.", "date": "2026-02-26", "quantitative": null, "limitation": "About 90% of SPL and CCL production was contracted through the mid-2030s, excluding short contracts. Spot exposure is the residual." },
+        { "factor": "Brent", "link": "unknown", "direction": "unknown", "source": "The 10-K passages reviewed here do not price the core SPA book off Brent.", "date": "2026-02-26", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "WTI", "link": "unknown", "direction": "unknown", "source": "No WTI pricing term was used from the 10-K passages reviewed here.", "date": "2026-02-26", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "FX", "link": "direct", "direction": "ambiguous", "source": "Cheniere 10-K derivative note: FX contracts hedge cash flows denominated in currencies other than USD.", "date": "2026-02-26", "quantitative": null, "limitation": "Listing currency is USD." },
+        { "factor": "Shipping costs", "link": "direct", "direction": "negative", "source": "Cheniere 10-K: IPM agreements deduct shipping and other costs from a global LNG or gas index.", "date": "2026-02-26", "quantitative": null, "limitation": "No freight beta." },
+        { "factor": "Production volumes", "link": "direct", "direction": "positive", "source": "Cheniere 10-K contracted-production disclosure.", "date": "2026-02-26", "quantitative": null, "limitation": "Qualitative only." },
+        { "factor": "Hedging", "link": "direct", "direction": "ambiguous", "source": "Cheniere 10-K commodity derivatives note, liquefaction supply and LNG trading derivatives.", "date": "2026-02-26", "quantitative": null, "limitation": "Hedge marks are not equity value." },
+        { "factor": "Interest rates", "link": "direct", "direction": "negative", "source": "Cheniere is a capital-intensive LNG operator. No 2026 rate sensitivity was extracted for this matrix.", "date": "2026-02-26", "quantitative": null, "limitation": "Qualitative only." }
+      ]
+    },
+    {
+      "id": "venture-global",
+      "name": "Venture Global",
+      "listing": "NYSE: VG",
+      "listingCurrency": "USD",
+      "valuationModel": false,
+      "exposures": [
+        { "factor": "Henry Hub", "link": "direct", "direction": "ambiguous", "source": "Venture Global Form 10-K for the year ended 31 Dec 2025: SPA commodity fees are 115% or more of Henry Hub, intended to cover feed gas and transport. A decrease in feed-gas price can reduce SPA margins.", "date": "2026-03-02", "quantitative": null, "limitation": "Margin exposure, not a stock beta. No Venture Global valuation model is in this terminal." },
+        { "factor": "TTF", "link": "direct", "direction": "positive", "source": "Same 10-K: some commissioning and VG Commodities sales are indexed to TTF or JKM. Late 2025 and early 2026 Henry Hub and basis increases, with steadier TTF, narrowed spreads on certain cargos.", "date": "2026-03-02", "quantitative": null, "limitation": "Applies to the uncontracted or alternately indexed slice, not every cargo." },
+        { "factor": "Brent", "link": "unknown", "direction": "unknown", "source": "The 10-K passages reviewed here do not set the core SPA fee off Brent.", "date": "2026-03-02", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "WTI", "link": "unknown", "direction": "unknown", "source": "No WTI pricing term was used from the 10-K passages reviewed here.", "date": "2026-03-02", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "FX", "link": "unknown", "direction": "unknown", "source": "Listing is USD. A separate FX sensitivity was not extracted.", "date": "2026-03-02", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "Shipping costs", "link": "direct", "direction": "negative", "source": "Venture Global 10-K: marine freight costs can compress margins if delivered cost rises relative to LNG sale prices.", "date": "2026-03-02", "quantitative": null, "limitation": "No freight beta." },
+        { "factor": "Production volumes", "link": "direct", "direction": "positive", "source": "Venture Global 10-K project operations discussion.", "date": "2026-03-02", "quantitative": null, "limitation": "Qualitative only." },
+        { "factor": "Hedging", "link": "direct", "direction": "ambiguous", "source": "Venture Global 10-K: natural gas supply contracts outstanding 3,613 million MMBtu at 31 Dec 2025, indexed to Henry Hub.", "date": "2026-03-02", "quantitative": null, "limitation": "Supply contracts are not a disclosed equity sensitivity." },
+        { "factor": "Interest rates", "link": "direct", "direction": "negative", "source": "Project finance is central to the 10-K risk discussion. No numerical rate sensitivity was extracted.", "date": "2026-03-02", "quantitative": null, "limitation": "Qualitative only." }
+      ]
+    },
+    {
+      "id": "cnq",
+      "name": "Canadian Natural Resources",
+      "listing": "TSX: CNQ and NYSE: CNQ",
+      "listingCurrency": "CAD on TSX, USD on NYSE",
+      "valuationModel": false,
+      "exposures": [
+        { "factor": "TTF", "link": "indirect", "direction": "unknown", "source": "Canadian Natural 2025 annual report prices crude off WTI and Brent and gas off AECO and NYMEX. TTF is not the disclosed benchmark.", "date": "2026-03-04", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "Henry Hub", "link": "indirect", "direction": "positive", "source": "2025 annual report: natural gas marketed on a mix of AECO- and NYMEX-based pricing. NYMEX is the Henry Hub futures benchmark.", "date": "2026-03-04", "quantitative": null, "limitation": "The disclosed sensitivity used here is AECO, not Henry Hub." },
+        { "factor": "Brent", "link": "direct", "direction": "positive", "source": "2025 annual report: international crude sales are typically based on Brent.", "date": "2026-03-04", "quantitative": null, "limitation": "No separate Brent cash-flow sensitivity was extracted. WTI is the disclosed crude sensitivity." },
+        { "factor": "WTI", "link": "direct", "direction": "positive", "source": "Canadian Natural 2025 annual report sensitivity table, based on Q4 2025 conditions: WTI US$1.00/bbl, cash flow from operating activities C$409 million and C$0.20 per basic share.", "date": "2026-03-04", "quantitative": "C$409 million cash flow and C$0.20 per basic share for US$1/bbl WTI, Q4 2025 conditions, excluding mark-to-market on risk management", "limitation": "This is a company cash-flow sensitivity, not a stock beta. It is not necessarily indicative of future results." },
+        { "factor": "FX", "link": "direct", "direction": "ambiguous", "source": "2025 annual report: substantially all production is sold on US dollar benchmarks. A US$0.01 change, including financial derivatives, is shown as C$267 million cash flow and C$0.13 per basic share.", "date": "2026-03-04", "quantitative": "C$267 million cash flow and C$0.13 per basic share for a US$0.01 move, including financial derivatives, Q4 2025 conditions", "limitation": "TSX listing is CAD. The sensitivity is cash flow, not the share price." },
+        { "factor": "Shipping costs", "link": "indirect", "direction": "unknown", "source": "No freight sensitivity was extracted from the annual report passages used here.", "date": "2026-03-04", "quantitative": null, "limitation": "Not inferred." },
+        { "factor": "Production volumes", "link": "direct", "direction": "positive", "source": "2025 annual report sensitivity: crude oil 10,000 bbl/d, cash flow C$136 million and C$0.07 per basic share.", "date": "2026-03-04", "quantitative": "C$136 million cash flow and C$0.07 per basic share for 10,000 bbl/d crude, Q4 2025 conditions", "limitation": "Cash-flow sensitivity, not a stock beta." },
+        { "factor": "Hedging", "link": "direct", "direction": "ambiguous", "source": "2025 annual report sensitivity table distinguishes AECO excluding and including financial derivatives.", "date": "2026-03-04", "quantitative": "AECO C$0.10/Mcf: C$52 million cash flow excluding derivatives, C$51 million including derivatives", "limitation": "Q4 2025 conditions only." },
+        { "factor": "Interest rates", "link": "direct", "direction": "negative", "source": "2025 annual report sensitivity: 1% interest-rate change, cash flow C$33 million and C$0.02 per basic share.", "date": "2026-03-04", "quantitative": "C$33 million cash flow and C$0.02 per basic share for a 1% interest-rate change, Q4 2025 conditions", "limitation": "Cash-flow sensitivity, not a stock beta." }
+      ]
+    }
+  ]
+}

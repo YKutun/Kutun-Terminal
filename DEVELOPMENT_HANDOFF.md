@@ -1,5 +1,29 @@
 # Development handoff, 29 Dec 2026
 
+## Market-implied valuation and investment decision, 29 Dec 2026
+
+Verified starting point: branch `main`, HEAD `916354d`, clean working tree. Local `main` and `origin/simplification-phase` both pointed at `916354d`. `origin/main` was `c3a8a5d` and had diverged. This pass is committed at the user's request.
+
+Valuation has three added sections: Market implied, Decision and Options. The five main tabs are unchanged. The Tenaz engine and Base assumptions are unchanged.
+
+Latest eligible TNZ observation used here: CAD 46.72 raw close on 2026-12-29, Yahoo Finance TNZ.TO, retrieved 2026-12-30T00:40:38Z.
+
+Base DCF algebraic residual is about -C$0.01 per share; common equity is floored at C$0.00. Reserve NAV after tax is C$17.62. Bull common equity is C$31.57. A constant TTF shift of about +32.1 EUR/MWh matches CAD 46.72. Decline, capital efficiency, discount rate and 2C conversion do not reach that price on the tested ranges. The discount-rate curve is not monotonic.
+
+TNZ options are listed. Fresh quotes were not available, so Options shows that the data are unavailable.
+
+Start:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py refresh_daily.py
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/`. Hard-refresh if an older cache key is still loaded. Tests: `node tests/test_decision_core.js`.
+
+---
+
 ## Geopolitical scenarios and market volatility, 29 Dec 2026
 
 Verified starting point: branch `main`, HEAD `fb315ac`, clean working tree. Portfolio phase `7092deb` is in that history. This pass is committed at the user's request.
