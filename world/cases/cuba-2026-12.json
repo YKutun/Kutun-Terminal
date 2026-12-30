@@ -1,0 +1,135 @@
+{
+  "schema": "kutun_scenario_case_v1",
+  "id": "cuba-2026-12",
+  "currentVersion": "v1",
+  "versions": [
+    {
+      "id": "v1",
+      "savedAt": "2026-12-29",
+      "eventName": "US strikes on Cuba and the UN Security Council meeting",
+      "eventDate": "2026-12-28",
+      "eventTime": "early hours, local time not independently fixed in the UN briefing",
+      "firstMarketSession": "2026-12-28",
+      "evidenceCutoff": "2026-12-29",
+      "researchHorizon": "Through the January 2027 change of US Congress, unless a later official statement extends it",
+      "lastReviewed": "2026-12-29",
+      "status": "open",
+      "sources": [
+        { "title": "UN Security Council coverage SC/16560", "url": "https://press.un.org/en/2026/sc16560.doc.htm", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "UN News, Security Council live", "url": "https://news.un.org/en/story/2026/12/1169085", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "Guardian live blog", "url": "https://www.theguardian.com/world/live/2026/dec/29/us-cuba-strikes-live-updates-protests-un-security-council-meeting", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "Al Jazeera explainer", "url": "https://www.aljazeera.com/news/2026/12/29/what-roles-did-marco-rubio-and-pete-hegseth-play-in-us-strikes-on-cuba", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "MarineTraffic / Kpler shipping note", "url": "https://www.marinetraffic.com/en/maritime-news/34/risk-and%20compliance/2026/13530/florida-straits-shipping-shows-no-immediate-disruption-after", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "gCaptain shipping note", "url": "https://gcaptain.com/trump-administration-increasingly-invokes-shipping-security-to-justify-cuba-strikes-but-where-was-the-threat/", "published": "2026-12-29", "retrieved": "2026-12-29" },
+        { "title": "OilPrice analyst note", "url": "https://oilprice.com/Energy/Crude-Oil/Analysts-Question-Cubas-Threat-to-US-Oil-and-LNG-Exports.html", "published": "2026-12-29", "retrieved": "2026-12-29" }
+      ],
+      "verified": [
+        "UN Assistant Secretary-General Khaled Khiari told the Security Council on 29 December 2026 that the United States reportedly attacked military facilities near the port of Havana in the early hours of 28 December.",
+        "The UN record states that the US President called the action a precision strike on a military facility and naval shipyard associated with what Washington described as a Cuban offensive drone and missile programme.",
+        "Cuba's President, as recorded by the UN, said Cuba had neither acquired nor developed offensive weapons to attack the United States.",
+        "The Security Council held an emergency meeting on 29 December 2026 at the request of Cuba, Russia and China. The meeting ended without formal action.",
+        "Secretary-General António Guterres condemned the strikes as a violation of international law and urged maximum restraint.",
+        "Cuba's UN representative said Cuba had severed diplomatic relations with the United States.",
+        "MarineTraffic, updated 29 December 2026, reported 62 commercial cargo vessels in the Florida Straits on 28 December against 64 the day before, and said there was no clear evidence of strike-related disruption at publication. It also said the short window prevented a definitive assessment.",
+        "gCaptain on 29 December 2026 reported Reuters ship-tracking that two laden LNG carriers, Pearl LNG and BW Magnolia, changed course from the Florida Straits toward the Yucatán Channel, while six other LNG carriers were still underway through the Straits."
+      ],
+      "disputed": [
+        "Washington's claim that Cuba had an offensive drone and missile programme is disputed by Cuba, Russia and several other Council speakers. The UN record says the White House had not substantiated the programme to those critics.",
+        "Whether the strike was lawful is disputed. The United States defended it as homeland protection. The Secretary-General and several members called it a violation of the Charter."
+      ],
+      "hypotheses": [
+        "Further US strikes or Cuban retaliation could raise Florida Straits insurance and freight costs. That is a risk channel, not an observed halt in Gulf exports.",
+        "A lasting risk premium in crude or LNG freight would be a market effect only if later prices and shipping data show it."
+      ],
+      "uncertainties": [
+        "The exact local time of the 28 December strike is not fixed in the UN briefing used here.",
+        "No public US intelligence release reviewed here shows that Cuba planned an imminent attack on commercial shipping.",
+        "Two LNG diversions are reported. Aggregate Straits traffic on 28 December was not clearly disrupted. Later AIS data are not in this cutoff."
+      ],
+      "branches": [
+        {
+          "id": "deescalation",
+          "name": "De-escalation",
+          "probability": 0.40,
+          "assumptions": "No further US strike, no Cuban attack on shipping, and diplomatic contact resumes or the military alert eases.",
+          "evidence": "The 28 December operation was described by US officials as limited. The Council meeting ended without a new mandate for force.",
+          "mechanism": "A lower risk of retaliation would reduce the chance of a lasting freight or insurance premium.",
+          "assets": ["WTI Crude", "Brent Crude", "TTF Gas (EUR/MWh)", "S&P 500", "VIX"],
+          "increaseIf": "A public US statement rules out further strikes and Cuba does not announce retaliation.",
+          "decreaseIf": "Another strike, a shipping incident, or a Cuban statement of retaliation.",
+          "invalidateIf": "A confirmed attack on a commercial vessel or a second US strike."
+        },
+        {
+          "id": "prolonged",
+          "name": "Prolonged tensions",
+          "probability": 0.40,
+          "assumptions": "The strike is not reversed, diplomacy stays frozen, and shipping risk stays elevated without a confirmed halt in exports.",
+          "evidence": "Cuba severed diplomatic relations. US officials warned of further action if Cuba retaliated. Two LNG carriers were reported diverting.",
+          "mechanism": "Insurance, routing and risk sentiment can move even if physical export volumes continue.",
+          "assets": ["WTI Crude", "Brent Crude", "Natural Gas", "TTF Gas (EUR/MWh)", "USD/CAD", "VIX"],
+          "increaseIf": "Diversions continue, war-risk premia are reported, or the diplomatic break persists.",
+          "decreaseIf": "Traffic and premia return to the pre-strike pattern and talks resume.",
+          "invalidateIf": "A confirmed broad halt in Florida Straits energy transits, or a full diplomatic settlement."
+        },
+        {
+          "id": "escalation",
+          "name": "Further escalation with possible commercial disruption",
+          "probability": 0.20,
+          "assumptions": "Further military action or retaliation affects commercial shipping, insurance or Gulf export routes.",
+          "evidence": "This branch is not the current observation. MarineTraffic reported no clear aggregate disruption on 28 December. Escalation remains a risk, not a recorded outcome.",
+          "mechanism": "A confirmed shipping disruption could raise freight, insurance, crude and LNG delivered costs. That transmission is hypothetical until observed.",
+          "assets": ["WTI Crude", "Brent Crude", "TTF Gas (EUR/MWh)", "Natural Gas", "S&P 500", "VIX", "XLE"],
+          "increaseIf": "A confirmed attack on shipping, a declared exclusion zone, or further US strikes.",
+          "decreaseIf": "No further military action and reported diversions reverse.",
+          "invalidateIf": "Official confirmation that the military episode has ended and shipping is unrestricted."
+        }
+      ],
+      "probabilityNote": "These probabilities are subjective research estimates, not frequencies derived from headlines. They sum to 100% because the three branches are treated as mutually exclusive for this horizon.",
+      "confidence": "Medium on the fact of the strike and the Council meeting. Low on the weapons claim and on any market forecast.",
+      "transmission": [
+        { "channel": "Energy shipping costs", "status": "risk, not confirmed as a broad disruption", "note": "Two LNG diversions are reported. Aggregate Florida Straits traffic on 28 December was not clearly disrupted." },
+        { "channel": "Crude supply expectations", "status": "not observed as a Cuban supply loss", "note": "MarineTraffic said Cuban crude imports have been at zero since late March. The exposure is transit traffic, not Cuban production." },
+        { "channel": "LNG export expectations", "status": "route risk", "note": "US officials and analysts cited Gulf LNG routes past Cuba. No source reviewed here reports a halt in US LNG loadings." },
+        { "channel": "Insurance costs", "status": "not independently measured here", "note": "Sources discuss possible war-risk premia. No premium series is stored in this terminal." },
+        { "channel": "Broad market risk sentiment", "status": "observe saved prices", "note": "Use the saved closes after 28 December. Do not treat a one-day move as proof of the scenario." }
+      ],
+      "assets": ["WTI Crude", "Brent Crude", "Natural Gas", "TTF Gas (EUR/MWh)", "Gold", "USD/CAD", "VIX", "S&P 500", "XLE"],
+      "invalidation": "The viewpoint that commercial disruption is only a risk is invalidated by a confirmed halt or attack on Gulf energy shipping. The de-escalation branch is invalidated by a second strike or Cuban retaliation against shipping.",
+      "historical": [
+        {
+          "name": "US-Israel Strikes on Iran",
+          "date": "2026-02-28",
+          "why": "A US military strike with an energy-risk channel.",
+          "differences": "Iran is a major oil producer beside Hormuz. Cuba is not a major crude exporter. The Cuba exposure is nearby transit, not Cuban supply."
+        },
+        {
+          "name": "Russia Invades Ukraine",
+          "date": "2022-02-24",
+          "why": "A military shock that raised energy and shipping risk.",
+          "differences": "The Ukraine invasion involved sanctions and physical supply loss. No comparable Cuban export halt is recorded in the sources used here."
+        }
+      ],
+      "exposure": [
+        { "holding": "TNZ", "kind": "direct", "text": "Tenaz sells Netherlands gas on TTF. The Q3 2026 report says Q4 2026 TTF volume was 72% hedged at EUR 35.70/MWh. Unhedged volume remains exposed to TTF. This is not a one-for-one Cuba link." },
+        { "holding": "TNZ", "kind": "indirect", "text": "Alberta volumes are priced with WTI in the existing model. Brent is display-only in that model; no Tenaz revenue is priced off Brent." },
+        { "holding": "TNZ", "kind": "uncertain", "text": "A Cuba-related freight or TTF move could matter only through later commodity prices. No documented Cuba sensitivity is in the valuation model." },
+        { "holding": "TNZ", "kind": "not-modelled", "text": "Exposure not modelled. Scenario valuation changes are not calculated." }
+      ],
+      "allocation": {
+        "observedPriceSource": "model/tnz-market.json",
+        "scenarioReturns": null,
+        "missing": [
+          "No documented Cuba-to-Tenaz valuation sensitivity.",
+          "No scenario price targets.",
+          "Cash and account value are not recorded, so account-level loss is not calculated."
+        ]
+      },
+      "catalysts": [
+        { "event": "UN Security Council emergency meeting", "date": "2026-12-29", "dateStatus": "confirmed", "source": "https://press.un.org/en/2026/sc16560.doc.htm", "supports": "A meeting that ends without further military authorization is consistent with prolonged tension rather than immediate escalation.", "weakens": "A Council outcome that is followed by further strikes.", "status": "completed" },
+        { "event": "Remaining FAA restriction over southeast Cuba, including Guantanamo", "date": "2026-12-30", "dateStatus": "confirmed", "source": "https://www.theguardian.com/world/live/2026/dec/29/us-cuba-strikes-live-updates-protests-un-security-council-meeting", "supports": "The restriction remaining in force is consistent with continued military caution.", "weakens": "An early full reopening with no further restriction.", "status": "scheduled" },
+        { "event": "US House vote on military action in Cuba", "date": null, "dateStatus": "uncertain", "source": "https://www.theguardian.com/world/live/2026/dec/29/us-cuba-strikes-live-updates-protests-un-security-council-meeting", "supports": "A vote that constrains further action would support de-escalation.", "weakens": "Failure to constrain further strikes.", "status": "reported plan; no vote date confirmed in the sources used here" },
+        { "event": "Incoming Congress takes control", "date": "2027-01-03", "dateStatus": "reported", "source": "https://www.theguardian.com/world/live/2026/dec/29/us-cuba-strikes-live-updates-protests-un-security-council-meeting", "supports": "Committee action after this date could change the political constraint.", "weakens": "No follow-up after the new Congress sits.", "status": "reported date; not an official congressional calendar check" }
+      ]
+    }
+  ]
+}

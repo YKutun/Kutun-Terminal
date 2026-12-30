@@ -890,9 +890,16 @@
                 var hit = P.scenarioImpact(weights, sc, scenarios.exposures || {});
                 line(sc.label, hit.ok ? signedPct(hit.value) : hit.reason);
             });
+            line('Cuba case · Tenaz', 'Exposure not modelled');
+            var links = el('p', 'pf-sub');
+            var volLink = button('Market volatility', function () { if (typeof root.showFxVolatility === 'function') root.showFxVolatility(); });
+            var caseLink = button('Cuba scenario', function () { if (typeof root.showMacroView === 'function') root.showMacroView('scenarios'); });
+            links.appendChild(volLink);
+            links.appendChild(caseLink);
+            box.appendChild(links);
             var details = el('details', 'pf-details');
             details.appendChild(el('summary', '', 'Method'));
-            details.appendChild(el('p', '', 'Scenario shocks are hypothetical and live in portfolio/scenarios.json. A stock is not assumed to move one-for-one with oil, gas or the TSX. The saved Tenaz beta is marked not usable, so those exposures are not modelled.'));
+            details.appendChild(el('p', '', 'Scenario shocks are hypothetical and live in portfolio/scenarios.json. A stock is not assumed to move one-for-one with oil, gas or the TSX. The saved Tenaz beta is marked not usable, so those exposures are not modelled. The Cuba case has no documented Tenaz sensitivity.'));
             box.appendChild(details);
             return box;
         }

@@ -1,0 +1,6 @@
+{
+  "schema": "kutun_scenario_index_v1",
+  "cases": [
+    { "id": "cuba-2026-12", "file": "world/cases/cuba-2026-12.json", "title": "US–Cuba escalation, December 2026" }
+  ]
+}

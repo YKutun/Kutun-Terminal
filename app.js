@@ -2499,7 +2499,7 @@ function calculateImpactMetrics(targetDateStr) {
 // ============================================================
 // 7. NAVIGATION AND LAZY LOADING
 // ============================================================
-const ASSET_VERSION = 'p3';
+const ASSET_VERSION = 'p4';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 
 // Code and data for each page. Read once, the first time the page (or a page that needs it) opens.
@@ -2514,13 +2514,15 @@ const PAGE_ASSETS = {
         scripts: ['material.js', 'research/workspace-core.js', 'research/review-core.js', 'research/coverage-core.js', 'thesis.js', 'research/review.js', 'research/coverage.js'],
         mount: () => KutunThesis.mount(document)
     },
+    fx: { scripts: ['volatility-core.js', 'volatility.js'], mount: () => KutunVolatilityUI.mount() },
     world: {
         needs: ['research'],
         styles: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.css', 'world/monitor.css'],
         scripts: [CDN + 'maplibre-gl@5.6.2/dist/maplibre-gl.js', CDN + 'cytoscape@3.30.2/dist/cytoscape.min.js', CDN + 'dagre@0.8.5/dist/dagre.min.js', CDN + 'cytoscape-dagre@2.5.0/cytoscape-dagre.js',
-            'world/model.js', 'world/research.js', 'world/monitor.js', 'world/news-map.js', 'world/timeline-core.js', 'world/analogues.js', 'world/timeline.js', 'world/impact-graph.js', 'world/impact-map.js'],
+            'world/model.js', 'world/research.js', 'world/monitor.js', 'world/news-map.js', 'world/timeline-core.js', 'world/analogues.js', 'world/timeline.js', 'world/impact-graph.js', 'world/impact-map.js',
+            'volatility-core.js', 'world/scenario-core.js', 'world/scenarios.js'],
         mount: () => {
-            KutunWorld.mount(document); KutunNewsMap.mount(document); KutunTimeline.mount(document); KutunImpactMap.mount(document);
+            KutunWorld.mount(document); KutunNewsMap.mount(document); KutunTimeline.mount(document); KutunImpactMap.mount(document); KutunScenarios.mount();
             ['geo', 'impact', 'timeline'].forEach(v => document.getElementById(`world-mode-${v}`).addEventListener('click', () => markMacroView(v)));
         }
     }
@@ -2600,7 +2602,7 @@ function switchTab(tabId) {
         return switchTab('world');
     }
     if (id === 'macro') markMacroView(macroView);
-    if (id === 'fx') { ensureReferenceData(); updateMasterChart(); }
+    if (id === 'fx') { ensureReferenceData(); updateMasterChart(); loadPage('fx'); }
     return loadPage(id).then(() => {
         if (id === 'world') {
             if (document.getElementById('world').classList.contains('mode-research') && KutunWorld.onTabShown) KutunWorld.onTabShown();
@@ -2613,7 +2615,7 @@ function switchTab(tabId) {
 // Secondary navigation inside Macro & Geopolitics.
 let macroView = 'geo';     // Macro opens on the world map. News, events, impact and timeline stay available.
 function markMacroView(view) {
-    ['news', 'events', 'geo', 'impact', 'timeline'].forEach(v => {
+    ['news', 'events', 'geo', 'impact', 'timeline', 'scenarios', 'volatility'].forEach(v => {
         const b = document.getElementById(`macro-nav-${v}`);
         if (b) { b.classList.toggle('on', v === view); b.setAttribute('aria-pressed', v === view ? 'true' : 'false'); }
     });
@@ -2632,8 +2634,40 @@ function showMacroView(view) {
     macroView = view;
     markMacroView(view);
     return switchTab('world').then(() => {
+        if (view === 'scenarios') {
+            if (typeof KutunScenarios !== 'undefined') KutunScenarios.show();
+            return;
+        }
+        if (typeof KutunScenarios !== 'undefined') KutunScenarios.hide();
         const button = document.getElementById(`world-mode-${view}`);
         if (button) button.click();
+    });
+}
+
+function showFxChart() {
+    const chartPane = document.getElementById('fx-chart-pane');
+    const volPane = document.getElementById('fx-vol-pane');
+    if (chartPane) chartPane.hidden = false;
+    if (volPane) volPane.hidden = true;
+    document.getElementById('fx-show-chart').classList.add('on');
+    document.getElementById('fx-show-vol').classList.remove('on');
+    updateMasterChart();
+}
+
+function showFxVolatility() {
+    switchTab('fx').then(() => {
+        const chartPane = document.getElementById('fx-chart-pane');
+        const volPane = document.getElementById('fx-vol-pane');
+        if (chartPane) chartPane.hidden = true;
+        if (volPane) volPane.hidden = false;
+        document.getElementById('fx-show-chart').classList.remove('on');
+        document.getElementById('fx-show-vol').classList.add('on');
+        const draw = () => { if (typeof KutunVolatilityUI !== 'undefined') KutunVolatilityUI.mount(); };
+        if (referenceState === 'loaded') draw();
+        else {
+            ensureReferenceData();
+            const wait = setInterval(() => { if (referenceState !== 'loading') { clearInterval(wait); draw(); } }, 50);
+        }
     });
 }
 

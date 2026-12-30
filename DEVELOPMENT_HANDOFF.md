@@ -1,4 +1,24 @@
-# Development handoff, 27 Dec 2026
+# Development handoff, 29 Dec 2026
+
+## Geopolitical scenarios and market volatility, 29 Dec 2026
+
+Verified starting point: branch `main`, HEAD `fb315ac`, clean working tree. Portfolio phase `7092deb` is in that history. This pass is committed at the user's request.
+
+FX & Commodities has a Volatility view. Macro & Geopolitics has a Scenarios view. World map remains the default Macro view. The Cuba case is in `world/cases/cuba-2026-12.json`, version v1, reviewed 2026-12-29. Sources were fetched on 29 Dec 2026. No new market refresh was run in this pass; the saved files already ended on 2026-12-29.
+
+Tenaz exposure to the Cuba case is not modelled. Holdings were not changed. Headless Edge checked scenario selection, the volatility table, map restore, and the Portfolio Risk links.
+
+Start:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py refresh_daily.py
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/`. Restart the old 8765 process first if it is still the 27 Dec 8:29 PM server.
+
+---
 
 ## Portfolio performance and risk, 27 Dec 2026
 

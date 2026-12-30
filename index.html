@@ -602,7 +602,7 @@
         #thesis-editor h2 { color: #fff; font-size: 1.2rem; margin: 0 0 8px; }
         #thesis-editor h3 { color: var(--amber); font-size: 0.85rem; margin: 14px 0 4px; }
     </style>
-    <link href="ui/design.css?v=p3" rel="stylesheet" id="kutun-design">
+    <link href="ui/design.css?v=p4" rel="stylesheet" id="kutun-design">
 </head>
 <body>
 
@@ -624,6 +624,8 @@
     <button type="button" class="on" id="macro-nav-geo" onclick="showMacroView('geo')">World map</button>
     <button type="button" id="macro-nav-impact" onclick="showMacroView('impact')">Impact map</button>
     <button type="button" id="macro-nav-timeline" onclick="showMacroView('timeline')">Timeline</button>
+    <button type="button" id="macro-nav-scenarios" onclick="showMacroView('scenarios')">Scenarios</button>
+    <button type="button" id="macro-nav-volatility" onclick="showFxVolatility()">Volatility</button>
 </div>
 
 <main>
@@ -731,7 +733,11 @@
          FX & COMMODITIES
     ════════════════════════════════════════ -->
     <div id="fx" class="tab-content">
-        <div class="master-section">
+        <div class="fx-switch">
+            <button type="button" class="on" id="fx-show-chart" onclick="showFxChart()">Percentage change</button>
+            <button type="button" id="fx-show-vol" onclick="showFxVolatility()">Volatility</button>
+        </div>
+        <div class="master-section" id="fx-chart-pane">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
                 <h2 style="margin:0;">FX &amp; Commodities: percentage change</h2>
                 <!-- Compact Historical Event Control for FX tab -->
@@ -763,6 +769,9 @@
                 <canvas id="master-canvas"></canvas>
             </div>
         </div>
+        <section id="fx-vol-pane" hidden>
+            <div id="vol-root"></div>
+        </section>
     </div>
 
     <!-- ════════════════════════════════════════
@@ -911,14 +920,15 @@
             </div>
         </div>
         <section id="world-timeline" hidden></section>
+        <section id="world-scenarios" hidden></section>
     </div>
 
 </main>
 
 <!-- ── App Logic ── -->
 <!-- Page-specific scripts load on first use: see PAGE_ASSETS in app.js. -->
-<script src="app.js?v=p3"></script>
-<script src="news.js?v=p3"></script>
-<script src="events.js?v=p3"></script>
+<script src="app.js?v=p4"></script>
+<script src="news.js?v=p4"></script>
+<script src="events.js?v=p4"></script>
 </body>
 </html>

@@ -10,9 +10,10 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 27 Dec 2026 (authoritative; overrides anything older below)
+## CURRENT STATE, 29 Dec 2026 (authoritative; overrides anything older below)
 
-- **Five tabs:** Overview, Macro & Geopolitics (opens on World map; also News, Historical events, Impact map, Timeline), FX & Commodities, Valuation, Portfolio. The map shows the refreshed news snapshot. The Equity Terminal and Digital Assets pages are gone. Company notes and coverage open from Portfolio. Pages load on first use. Everyday save, import and download forms are not on these screens.
+- **Five tabs:** Overview, Macro & Geopolitics (opens on World map; also News, Historical events, Impact map, Timeline, Scenarios), FX & Commodities (percentage change and Volatility), Valuation, Portfolio. The map shows the refreshed news snapshot. The Equity Terminal and Digital Assets pages are gone. Company notes and coverage open from Portfolio. Pages load on first use. Everyday save, import and download forms are not on these screens.
+- **Scenarios:** case files live in `world/cases/`. Probabilities are subjective estimates. Tenaz has no documented Cuba sensitivity, so portfolio impact stays Exposure not modelled.
 - **Start:** `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/`. Restart the 8:29 PM process on 8765 before using that port; it is still the old server.
 - **Refresh:** `py refresh_daily.py` is the only regular data command. Do not run `macro_engine.py`; it rewrites `macro_events.json`. `refresh_market_data.py` no longer exists.
 - **Valuation:** Overview, Financials, Assumptions, Valuation Models, Sources. Store `kutun.valuation.v1` and model economics are unchanged.

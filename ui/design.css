@@ -575,6 +575,22 @@ a.nw-title:hover { color: var(--focus); text-decoration: underline; }
 
 /* FX & Commodities */
 #fx.tab-content.active { overflow-y: auto; font-family: var(--sans); }
+.fx-switch { display: flex; gap: 4px; margin: 0 0 12px; }
+.fx-switch button { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--ink-3); font: inherit; padding: 6px 10px; cursor: pointer; }
+.fx-switch button.on { color: #fff; border-bottom-color: var(--focus); }
+#fx-chart-pane[hidden], #fx-vol-pane[hidden] { display: none !important; }
+#fx-vol-pane { padding: 8px 4px 24px; }
+.vol-chart { position: relative; height: 240px; margin: 12px 0; }
+.vol-row { cursor: pointer; }
+.vol-row.on td { color: #fff; }
+#world-scenarios { overflow: auto; padding: 16px 20px 32px; }
+#world.mode-scenarios .world-shell, #world.mode-scenarios .world-header { display: none; }
+.sc-tree { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.sc-node { background: var(--panel); border: 1px solid var(--line); color: var(--ink); font: inherit; padding: 8px 12px; cursor: pointer; }
+.sc-node.on, .sc-root { border-color: var(--focus); color: #fff; }
+.sc-detail, .sc-block { margin: 14px 0; }
+.sc-block h3, .sc-detail h3 { color: #fff; font-size: 16px; margin: 0 0 8px; }
+.sc-hist { margin: 0 0 10px; }
 #fx .master-section h2 { font-family: var(--sans); color: #fff; border: 0; font-size: var(--fs-xl); font-weight: 600; padding: 0; }
 .checkbox-label { font-family: var(--sans); }
 
