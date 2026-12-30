@@ -10,7 +10,16 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, Suncor valuation quality (authoritative; overrides anything older below)
+## CURRENT STATE, 30 Dec 2026, Canadian Natural valuation (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz, Suncor and Canadian Natural are full models. Cheniere and Cameco remain research profiles with no target prices.
+- **Canadian Natural:** present Base DCF is C$62.48 against the 29 Dec 2026 TSX close of CAD 67.25. Bear C$21.11. Bull C$99.28. The valuation is labelled provisional. Product cash flows separate SCO, thermal bitumen, conventional crude, NGLs, gas and international volumes. No 2027 budget is published, so 2027-2031 volumes are model estimates from the latest 2026 guidance and disclosed pads. Comparables and asset NAV are unavailable. The model is not fitted to the share price.
+- **Suncor:** present Base DCF remains C$89.38 against CAD 99.65. Bear C$20.09. Bull C$152.45. Provisional.
+- **Tenaz:** Base DCF remains C$7.55. Provisional.
+- `model/company-output.js` and `model/opportunity.js` expose comparison snapshots for the three full models. No comparison dashboard is built.
+- Holdings, saved scenarios and private records were not changed.
+
+## EARLIER STATE, 30 Dec 2026, Suncor valuation quality (superseded where it differs)
 
 - **Five tabs unchanged.** Valuation still has Overview and Model details. Tenaz and Suncor are full models. Canadian Natural, Cheniere and Cameco remain research profiles with no target prices.
 - **Suncor:** present Base DCF is C$89.38 against the 29 Dec 2026 TSX close of CAD 99.65. Bear C$20.09. Bull C$152.45. The valuation is labelled provisional. Buybacks after 2027 are explicit scenario spending at assumed repurchase prices, not residual cash at the market price. Terminal value uses sustaining capital and a 14-year remaining 2P life. Comparables and asset NAV are unavailable and are not invented. The model is not fitted to the share price.

@@ -73,7 +73,7 @@ assert('higher capital spending reduces Base present value', all.sensitivities.c
 
 const tenaz = T.evaluate(TD, T.buildDefaultInputs(TD));
 assert('Tenaz Base DCF remains available after the Suncor model is added', tenaz.commonPerShare > 7 && tenaz.commonPerShare < 8);
-assert('Suncor is a full model and the other three names stay research profiles', C.companies.filter(function (c) { return c.id === 'SU'; })[0].status === 'full-model' && C.companies.filter(function (c) { return ['CNQ', 'LNG', 'CCO'].indexOf(c.id) >= 0; }).every(function (c) { return c.status === 'research-profile' && !c.targetPrice; }));
+assert('Suncor and Canadian Natural are full models and Cheniere and Cameco stay research profiles', C.companies.filter(function (c) { return c.id === 'SU' || c.id === 'CNQ'; }).every(function (c) { return c.status === 'full-model' && !c.targetPrice; }) && C.companies.filter(function (c) { return ['LNG', 'CCO'].indexOf(c.id) >= 0; }).every(function (c) { return c.status === 'research-profile' && !c.targetPrice; }));
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

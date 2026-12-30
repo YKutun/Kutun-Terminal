@@ -55,12 +55,14 @@
         { "exchange": "TSX", "ticker": "CNQ", "currency": "CAD" },
         { "exchange": "NYSE", "ticker": "CNQ", "currency": "USD" }
       ],
-      "status": "research-profile",
+      "status": "full-model",
       "reportingCurrency": "CAD",
       "reportingPeriod": "Q3 2026, ended 2026-09-30, published 2026-11-05",
       "nextModel": false,
       "sources": [
-        { "title": "Canadian Natural Q3 2026 results", "date": "2026-11-05", "url": "https://www.sec.gov/Archives/edgar/data/1017413/000101741326000049/a09302026q3pressrelease.htm" },
+        { "title": "Canadian Natural Q3 2026 interim report", "date": "2026-11-05", "url": "https://www.cnrl.com/wp-content/uploads/2026/11/26-Q3-Interim-Report.pdf" },
+        { "title": "Canadian Natural Q3 2026 MD&A", "date": "2026-11-04", "url": "https://www.cnrl.com/wp-content/uploads/2026/11/09.30.2026-Q3-MDA.pdf" },
+        { "title": "Canadian Natural 2025 Annual Information Form", "date": "2026-03-25", "url": "https://www.cnrl.com/content/uploads/2026/03/CNQ_2025-AIF-March-25-2026.pdf" },
         { "title": "Canadian Natural stock information", "url": "https://www.cnrl.com/investors/stock-information/" }
       ],
       "profile": {
@@ -72,10 +74,10 @@
       "research": {
         "assetQuality": { "text": "Company describes a long-life, low-decline asset base.", "kind": "Company disclosure" },
         "capitalAllocation": { "text": "After reaching the C$13 billion net-debt target, the company said 100% of free cash flow is targeted to buybacks.", "kind": "Company disclosure" },
-        "cashAfterSustaining": { "text": "Q3 adjusted funds flow about C$5.5 billion. Sustaining capital is not isolated in this profile.", "kind": "Company disclosure" },
-        "growthInvestment": { "text": "Thermal records at Pike and Primrose are disclosed. No independent CNQ forecast is built here.", "kind": "Company disclosure" },
+        "cashAfterSustaining": { "text": "Q3 adjusted funds flow about C$5.5 billion. Oil Sands Mining and Upgrading discloses sustaining capital; the company-wide split is only partly disclosed.", "kind": "Company disclosure" },
+        "growthInvestment": { "text": "Thermal records at Pike and Primrose are disclosed. The model uses 2026 guidance and disclosed 2027 pads because no 2027 budget is published.", "kind": "Company disclosure" },
         "balanceSheet": { "text": "Net debt C$12.1 billion at 2026-09-30, below the stated C$13 billion target.", "kind": "Company disclosure" },
-        "valuation": { "text": "Research profile only. No target price.", "kind": "Personal judgment" }
+        "valuation": { "text": "Independent product cash-flow DCF. Not fitted to the share price. Comparables and asset NAV are unavailable.", "kind": "Analyst assumption" }
       }
     },
     {

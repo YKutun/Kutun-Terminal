@@ -1,6 +1,6 @@
 {
   "schema": "kutun_cnq_architecture_v1",
-  "status": "planned",
+  "status": "implemented",
   "issuer": "Canadian Natural Resources Limited",
   "listings": [
     { "exchange": "TSX", "ticker": "CNQ", "currency": "CAD" },
@@ -32,9 +32,11 @@
     "Suncor 2027 C$12 billion buyback plan"
   ],
   "missingBeforeValuation": [
-    "Primary Q3 2026 statements and the latest annual reserve report",
-    "Sustaining versus growth capital",
-    "Share count and buybacks after the latest reported date",
+    "Q4 2026 actuals and a 2027 budget",
+    "Share count after 3 Nov 2026",
+    "A full sustaining versus growth capital split",
+    "North West Redwater cash flow",
+    "Isolated carbon cash",
     "Confirmed peer bridges if comparables are to be used"
   ]
 }

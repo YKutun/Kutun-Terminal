@@ -52,7 +52,8 @@ assert('missing price is handled', G.returns(10, 0, null, 1).ok === false);
 assert('coverage lists five companies', C.companies.length === 5);
 assert('Tenaz remains the full model', C.companies[0].id === 'TNZ' && C.companies[0].status === 'full-model');
 assert('Suncor is now a full model', C.companies.filter(function (c) { return c.id === 'SU'; })[0].status === 'full-model');
-assert('Canadian Natural, Cheniere and Cameco stay research profiles without target prices', C.companies.filter(function (c) { return ['CNQ', 'LNG', 'CCO'].indexOf(c.id) >= 0; }).every(function (c) { return c.status === 'research-profile' && !c.targetPrice; }));
+assert('Canadian Natural is a full model without a target price', C.companies.filter(function (c) { return c.id === 'CNQ'; })[0].status === 'full-model' && !C.companies.filter(function (c) { return c.id === 'CNQ'; })[0].targetPrice);
+assert('Cheniere and Cameco stay research profiles without target prices', C.companies.filter(function (c) { return ['LNG', 'CCO'].indexOf(c.id) >= 0; }).every(function (c) { return c.status === 'research-profile' && !c.targetPrice; }));
 assert('Cheniere trades in USD on NYSE', C.companies.filter(function (c) { return c.id === 'LNG'; })[0].listings[0].currency === 'USD');
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

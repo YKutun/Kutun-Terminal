@@ -34,5 +34,55 @@
         };
     }
 
-    return { method: method, pack: pack, isNum: isNum };
+    function horizonBlock(row) {
+        row = row || {};
+        return {
+            total: isNum(row.total) ? row.total : null,
+            annualized: isNum(row.annualized) ? row.annualized : null,
+            perShare: isNum(row.perShare) ? row.perShare : null
+        };
+    }
+
+    function snapshot(spec) {
+        spec = spec || {};
+        var returns = spec.returns || {};
+        return {
+            companyId: spec.companyId || '',
+            name: spec.name || '',
+            currency: spec.currency || 'CAD',
+            horizonUnit: 'years',
+            price: spec.price || null,
+            present: {
+                bear: spec.present && isNum(spec.present.bear) ? spec.present.bear : null,
+                base: spec.present && isNum(spec.present.base) ? spec.present.base : null,
+                bull: spec.present && isNum(spec.present.bull) ? spec.present.bull : null
+            },
+            returns: {
+                1: {
+                    bear: horizonBlock(returns[1] && returns[1].bear),
+                    base: horizonBlock(returns[1] && returns[1].base),
+                    bull: horizonBlock(returns[1] && returns[1].bull)
+                },
+                3: {
+                    bear: horizonBlock(returns[3] && returns[3].bear),
+                    base: horizonBlock(returns[3] && returns[3].base),
+                    bull: horizonBlock(returns[3] && returns[3].bull)
+                },
+                5: {
+                    bear: horizonBlock(returns[5] && returns[5].bear),
+                    base: horizonBlock(returns[5] && returns[5].base),
+                    bull: horizonBlock(returns[5] && returns[5].bull)
+                }
+            },
+            exposures: spec.exposures || [],
+            assumptions: spec.assumptions || [],
+            downside: spec.downside || '',
+            confidence: spec.confidence || null,
+            gaps: spec.gaps || [],
+            readyForComparison: spec.readyForComparison !== false
+        };
+    }
+
+    return { method: method, pack: pack, snapshot: snapshot, isNum: isNum };
 });
+

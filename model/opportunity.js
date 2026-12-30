@@ -1,0 +1,151 @@
+/* Comparison snapshots for Tenaz, Suncor and Canadian Natural. No ranking dashboard. */
+(function (root, factory) {
+    var api = factory(
+        root.KutunCompanyOutput || (typeof require === 'function' ? require('./company-output.js') : null),
+        root.KutunTenaz || (typeof require === 'function' ? require('./tenaz-model.js') : null),
+        root.KutunFin || (typeof require === 'function' ? require('./fin-core.js') : null),
+        root.KutunTenazGrowth || (typeof require === 'function' ? require('./tenaz-growth.js') : null),
+        root.KutunSuncor || (typeof require === 'function' ? require('./suncor-model.js') : null),
+        root.KutunCnq || (typeof require === 'function' ? require('./cnq-model.js') : null)
+    );
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.KutunOpportunity = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (Out, Tenaz, Fin, Growth, Suncor, Cnq) {
+    'use strict';
+
+    var TENAZ_OPS = {
+        bear: [
+            { type: 'scale', key: 'ttf', factor: 0.75 },
+            { type: 'fill', key: 'capitalEfficiency', value: 24 },
+            { type: 'set', path: 'scalars.nlBaseDecline', value: 0.22 }
+        ],
+        bull: [
+            { type: 'scale', key: 'ttf', factor: 1.2 },
+            { type: 'fill', key: 'capitalEfficiency', value: 16 },
+            { type: 'set', path: 'scalars.probableDevPct', value: 1 },
+            { type: 'set', path: 'scalars.includeContingent', value: 1 }
+        ]
+    };
+
+    function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+    function applyTenazOps(inputs, ops) {
+        var x = clone(inputs);
+        var keys = Tenaz.KEYS || [];
+        (ops || []).forEach(function (op) {
+            if (op.type === 'scale') keys.forEach(function (k) { x.series[op.key][k] = x.series[op.key][k] * op.factor; });
+            else if (op.type === 'fill') keys.forEach(function (k) { x.series[op.key][k] = op.value; });
+            else if (op.type === 'set' && Fin && Fin.applyOverrides) {
+                var o = {};
+                o[op.path] = op.value;
+                x = Fin.applyOverrides(x, o);
+            }
+        });
+        return x;
+    }
+
+    function tenazPresent(data, id) {
+        var inputs = Tenaz.buildDefaultInputs(data);
+        if (id !== 'base') inputs = applyTenazOps(inputs, TENAZ_OPS[id]);
+        return Tenaz.evaluate(data, inputs).commonPerShare;
+    }
+
+    function growthReturns(run, n) {
+        var h = run && run.horizons && run.horizons[n];
+        var r = h && h.returns;
+        return {
+            total: r && r.ok ? r.total : null,
+            annualized: r && r.ok ? r.annualized : null,
+            perShare: h ? h.perShare : null
+        };
+    }
+
+    function modelReturns(run, n) {
+        var h = run && run.horizons && run.horizons[n];
+        var r = h && h.returns;
+        return {
+            total: r && r.ok ? r.total : null,
+            annualized: r && r.ok ? r.annualized : null,
+            perShare: h ? h.perShare : null
+        };
+    }
+
+    function tenazSnapshot(data, growthSpec, price, priceDate) {
+        var growth = Growth.runAll(data, growthSpec, price);
+        var map = { bear: 'shortfall', base: 'funded', bull: 'successful' };
+        var returns = {};
+        [1, 3, 5].forEach(function (n) {
+            returns[n] = {
+                bear: growthReturns(growth.scenarios.shortfall, n),
+                base: growthReturns(growth.scenarios.funded, n),
+                bull: growthReturns(growth.scenarios.successful, n)
+            };
+        });
+        return Out.snapshot({
+            companyId: 'TNZ',
+            name: 'Tenaz Energy Corp.',
+            currency: 'CAD',
+            price: price ? { value: price, date: priceDate || null, currency: 'CAD' } : null,
+            present: {
+                bear: tenazPresent(data, 'bear'),
+                base: tenazPresent(data, 'base'),
+                bull: tenazPresent(data, 'bull')
+            },
+            returns: returns,
+            exposures: ['TTF', 'European gas', 'Netherlands and Central European production'],
+            assumptions: [
+                'Base DCF uses the hedge-anchored TTF path and guided capex.',
+                'Growth returns use the funded, shortfall and successful development cases.',
+                'Tenaz growth returns currently exclude dividends.'
+            ],
+            downside: 'A weaker TTF path, faster Netherlands decline and weaker capital efficiency are the main modelled downside.',
+            confidence: { label: 'Provisional', note: 'Netherlands tax base, decline rates and Q4 2026 actuals remain unresolved.' },
+            gaps: [
+                'Tenaz 1/3/5-year growth returns exclude dividends.',
+                'Present Bear and Bull use the Valuation scenario set, which is not the same as the growth cases.',
+                'Q4 2026 actuals are unreported.'
+            ],
+            readyForComparison: true
+        });
+    }
+
+    function fromPacked(id, name, packed, price, priceDate, exposures, extraGaps) {
+        var returns = {};
+        [1, 3, 5].forEach(function (n) {
+            returns[n] = {
+                bear: modelReturns(packed.scenarios.bear, n),
+                base: modelReturns(packed.scenarios.base, n),
+                bull: modelReturns(packed.scenarios.bull, n)
+            };
+        });
+        return Out.snapshot({
+            companyId: id,
+            name: name,
+            currency: 'CAD',
+            price: price ? { value: price, date: priceDate || null, currency: 'CAD' } : null,
+            present: {
+                bear: packed.methods.dcf.low,
+                base: packed.methods.dcf.base,
+                bull: packed.methods.dcf.high
+            },
+            returns: returns,
+            exposures: exposures,
+            assumptions: packed.drivers,
+            downside: packed.downside,
+            confidence: packed.confidence,
+            gaps: (packed.quality && packed.quality.provisionalReasons) || extraGaps || packed.missing,
+            readyForComparison: true
+        });
+    }
+
+    function build(spec) {
+        spec = spec || {};
+        return {
+            TNZ: tenazSnapshot(spec.tenazData, spec.tenazGrowth, spec.tenazPrice, spec.tenazDate),
+            SU: fromPacked('SU', 'Suncor Energy Inc.', Suncor.runAll(spec.suncorData, spec.suncorPrice), spec.suncorPrice, spec.suncorDate, ['WTI', 'WCS', 'SYN', 'refining crack'], null),
+            CNQ: fromPacked('CNQ', 'Canadian Natural Resources Limited', Cnq.runAll(spec.cnqData, spec.cnqPrice), spec.cnqPrice, spec.cnqDate, ['WTI', 'WCS differential', 'SCO premium', 'AECO'], null)
+        };
+    }
+
+    return { build: build, tenazSnapshot: tenazSnapshot };
+});

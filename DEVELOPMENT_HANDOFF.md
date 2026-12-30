@@ -1,5 +1,27 @@
 # Development handoff, 30 Dec 2026
 
+## Canadian Natural valuation, 30 Dec 2026
+
+Verified starting point: branch `main`, HEAD `97bb55e`. Working tree was clean. This pass is committed at the user's request.
+
+Canadian Natural is now a full Valuation model: `model/cnq-data.json`, `model/cnq-model.js`, `model/cnq-market.json`. Selecting CNQ opens its Overview. Tenaz and Suncor are unchanged. Cheniere and Cameco remain research profiles.
+
+Observed price: TSX:CNQ CAD 67.25 on 2026-12-29, Yahoo CNQ.TO raw close, corroborated by TMX. The 30 Dec session was incomplete at retrieval.
+
+Present values at CAD 67.25: Bear C$21.11, Base C$62.48, Bull C$99.28. WACC about 7.54%. Base 3-year annualized return 4.9%. Base 5-year annualized return 6.0%. These are estimates, not predicted market prices. The valuation is provisional.
+
+Base uses WTI US$70, WCS discount US$14, SCO premium US$4, AECO C$2.00/GJ and US$/C$ 0.73. 2027 volumes use the latest 2026 guidance and disclosed pads because no 2027 budget is published. SCO uses the disclosed three-year mining capacity of about 597,000 bbl/d. A Horizon turnaround is modelled in 2029. Buybacks after 2026 follow the disclosed free-cash-flow policy at scenario repurchase prices of C$55, C$70 and C$85. The November-December 2026 C$800 million monthly pace is not extended. Terminal value is a 21-year sustaining-capital annuity from remaining 2P BOE. Lease principal and abandonment cash stay in the forecast and are not deducted again.
+
+Comparison interface: `model/opportunity.js` builds snapshots for Tenaz, Suncor and CNQ. No comparison dashboard.
+
+Unresolved: Q4 2026 actuals, no 2027 budget, share count after 3 Nov 2026, sustaining versus growth capital, North West Redwater, isolated carbon cash, reserve-life terminal, peer bridges. Tenaz growth returns in the snapshot still exclude dividends.
+
+Tests: `node tests/test_cnq.js`, `node tests/test_suncor.js`, `node tests/test_growth.js`, `node tests/test_valuation_quality.js`.
+
+Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p10`.
+
+---
+
 ## Suncor valuation quality, 30 Dec 2026
 
 Verified starting point: branch `main`, HEAD `5cb5879`. Working tree was clean. This pass is committed at the user's request.

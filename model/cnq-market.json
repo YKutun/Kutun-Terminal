@@ -1,0 +1,58 @@
+{
+  "schema": "kutun_market_observation_v1",
+  "instrument": "tsx:CNQ",
+  "providerSymbol": "CNQ.TO",
+  "provider": "Yahoo Finance chart API",
+  "currency": "CAD",
+  "exchange": "Toronto Stock Exchange",
+  "exchangeCode": "TOR",
+  "timezone": "America/Toronto",
+  "sessionCloseLocal": "16:00",
+  "retrievedAt": "2026-12-30T15:23:00Z",
+  "pricePrecision": "daily bar, date only, not a timestamped print",
+  "calendarNote": "Weekends and TSX holidays are closed; 24 December closes at 13:00. Unscheduled closures are not known.",
+  "corroborated": {
+    "date": "2026-12-29",
+    "rawClose": 67.25,
+    "adjustedClose": 67.25,
+    "currency": "CAD",
+    "complete": true,
+    "source": "TMX Money CNQ:CA close CAD 67.25 on 2026-12-29. Yahoo CNQ.TO raw close matches. stockanalysis.com TSX:CNQ close CAD 67.25.",
+    "url": "https://money.tmx.com/en/quote/CNQ:CA",
+    "basis": "raw close"
+  },
+  "adjustment": {
+    "rawField": "Close",
+    "adjustedField": "adjclose",
+    "rawEqualsAdjusted": false,
+    "note": "Canadian Natural paid dividends in the retrieved window, so earlier adjusted closes can differ from raw closes. Valuation uses the raw close."
+  },
+  "incomplete": {
+    "date": "2026-12-30",
+    "rawClose": 67.19,
+    "reason": "Retrieved during the 30 Dec 2026 Toronto session, before the 16:00 close."
+  },
+  "sessions": [
+    { "date": "2026-11-30", "rawClose": 67.16, "adjustedClose": 66.5014 },
+    { "date": "2026-12-01", "rawClose": 67.53, "adjustedClose": 66.8677 },
+    { "date": "2026-12-02", "rawClose": 68.02, "adjustedClose": 67.3529 },
+    { "date": "2026-12-03", "rawClose": 67.19, "adjustedClose": 66.5311 },
+    { "date": "2026-12-04", "rawClose": 67.00, "adjustedClose": 66.3429 },
+    { "date": "2026-12-07", "rawClose": 67.00, "adjustedClose": 66.3429 },
+    { "date": "2026-12-08", "rawClose": 67.37, "adjustedClose": 66.7093 },
+    { "date": "2026-12-09", "rawClose": 68.20, "adjustedClose": 67.5312 },
+    { "date": "2026-12-10", "rawClose": 67.18, "adjustedClose": 66.5212 },
+    { "date": "2026-12-11", "rawClose": 63.64, "adjustedClose": 63.0159 },
+    { "date": "2026-12-14", "rawClose": 63.73, "adjustedClose": 63.1050 },
+    { "date": "2026-12-15", "rawClose": 61.24, "adjustedClose": 61.2400 },
+    { "date": "2026-12-16", "rawClose": 61.96, "adjustedClose": 61.9600 },
+    { "date": "2026-12-17", "rawClose": 62.69, "adjustedClose": 62.6900 },
+    { "date": "2026-12-18", "rawClose": 64.10, "adjustedClose": 64.1000 },
+    { "date": "2026-12-21", "rawClose": 64.46, "adjustedClose": 64.4600 },
+    { "date": "2026-12-22", "rawClose": 65.82, "adjustedClose": 65.8200 },
+    { "date": "2026-12-23", "rawClose": 65.73, "adjustedClose": 65.7300 },
+    { "date": "2026-12-24", "rawClose": 66.03, "adjustedClose": 66.0300 },
+    { "date": "2026-12-29", "rawClose": 67.25, "adjustedClose": 67.2500 },
+    { "date": "2026-12-30", "rawClose": 67.19, "adjustedClose": 67.1900 }
+  ]
+}
