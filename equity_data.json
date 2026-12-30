@@ -4,7 +4,7 @@
    "longName": "Apple Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories.",
-   "currentPrice": 345.67,
+   "currentPrice": 343.4,
    "marketCap": 4966591234048,
    "trailingPE": 38.10089,
    "fiftyTwoWeekHigh": 360.83,
@@ -14,7 +14,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "AAPL",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 243.85,
@@ -513,7 +513,9 @@
    "2026-12-21": 342.01,
    "2026-12-22": 341.54,
    "2026-12-23": 342.43,
-   "2026-12-24": 345.67
+   "2026-12-24": 345.67,
+   "2026-12-28": 343.76,
+   "2026-12-29": 343.4
   }
  },
  "MSFT": {
@@ -521,7 +523,7 @@
    "longName": "Microsoft Corporation",
    "sector": "Technology",
    "longBusinessSummary": "Microsoft Corporation, a technology company, develops and supports a portfolio of technology solutions for individuals and businesses worldwide. Its products include operating systems, server applications, business solution applications, software development tools, desktop and server management tools, and video games; and devices, such as PCs, tablets, gaming and entertainment consoles, other intelligent devices, and related accessories.",
-   "currentPrice": 466.63,
+   "currentPrice": 461.84,
    "marketCap": 3397966626816,
    "trailingPE": 23.881264,
    "fiftyTwoWeekHigh": 559.15,
@@ -531,7 +533,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "MSFT",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 418.58,
@@ -1030,7 +1032,9 @@
    "2026-12-21": 458.76,
    "2026-12-22": 458.91,
    "2026-12-23": 460.21,
-   "2026-12-24": 466.63
+   "2026-12-24": 466.63,
+   "2026-12-28": 463.73,
+   "2026-12-29": 461.84
   }
  },
  "NVDA": {
@@ -1038,7 +1042,7 @@
    "longName": "NVIDIA Corporation",
    "sector": "Technology",
    "longBusinessSummary": "NVIDIA Corporation operates as a data center scale AI infrastructure company in the United States, Taiwan, China, Hong Kong, Europe, and internationally. It operates through Compute & Networking, and Graphics segments.",
-   "currentPrice": 141.83,
+   "currentPrice": 140.11,
    "marketCap": 3270599770112,
    "trailingPE": 15.346283,
    "fiftyTwoWeekHigh": 243.37,
@@ -1048,7 +1052,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "NVDA",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 138.31,
@@ -1547,7 +1551,9 @@
    "2026-12-21": 141.44,
    "2026-12-22": 134.93,
    "2026-12-23": 140.81,
-   "2026-12-24": 141.83
+   "2026-12-24": 141.83,
+   "2026-12-28": 141.85,
+   "2026-12-29": 140.11
   }
  },
  "AMZN": {
@@ -1555,7 +1561,7 @@
    "longName": "Amazon.com, Inc.",
    "sector": "Consumer Cyclical",
    "longBusinessSummary": "Amazon.com, Inc. engages in the retail sale of consumer products, advertising, and subscriptions service through online and physical stores in North America and internationally.",
-   "currentPrice": 274.21,
+   "currentPrice": 273.99,
    "marketCap": 2935550902272,
    "trailingPE": 21.946646,
    "fiftyTwoWeekHigh": 287.2,
@@ -1565,7 +1571,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "AMZN",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 220.22,
@@ -2064,7 +2070,9 @@
    "2026-12-21": 269.62,
    "2026-12-22": 272.83,
    "2026-12-23": 273.24,
-   "2026-12-24": 274.21
+   "2026-12-24": 274.21,
+   "2026-12-28": 274.04,
+   "2026-12-29": 273.99
   }
  },
  "META": {
@@ -2072,7 +2080,7 @@
    "longName": "Meta Platforms, Inc.",
    "sector": "Communication Services",
    "longBusinessSummary": "Meta Platforms, Inc. engages in the development of products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality (VR) headsets, and AI glasses in the United States, Canada, Europe, Asia-Pacific, and internationally.",
-   "currentPrice": 736.89,
+   "currentPrice": 722.07,
    "marketCap": 1866899652608,
    "trailingPE": 24.917435,
    "fiftyTwoWeekHigh": 779.82,
@@ -2082,7 +2090,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "META",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 599.24,
@@ -2581,7 +2589,9 @@
    "2026-12-21": 722.49,
    "2026-12-22": 732.04,
    "2026-12-23": 730.22,
-   "2026-12-24": 736.89
+   "2026-12-24": 736.89,
+   "2026-12-28": 729.11,
+   "2026-12-29": 722.07
   }
  },
  "GOOGL": {
@@ -2589,7 +2599,7 @@
    "longName": "Alphabet Inc.",
    "sector": "Communication Services",
    "longBusinessSummary": "Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America.",
-   "currentPrice": 292.91,
+   "currentPrice": 285.55,
    "marketCap": 3543745429504,
    "trailingPE": 14.912054,
    "fiftyTwoWeekHigh": 408.61,
@@ -2599,7 +2609,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "GOOGL",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 189.43,
@@ -3098,7 +3108,9 @@
    "2026-12-21": 290.16,
    "2026-12-22": 289.92,
    "2026-12-23": 289.42,
-   "2026-12-24": 292.91
+   "2026-12-24": 292.91,
+   "2026-12-28": 290.16,
+   "2026-12-29": 285.55
   }
  },
  "BRK-B": {
@@ -3106,7 +3118,7 @@
    "longName": "Berkshire Hathaway Inc.",
    "sector": "Financial Services",
    "longBusinessSummary": "Berkshire Hathaway Inc., together with its subsidiaries, engages in the insurance, freight rail transportation, and utility businesses. The company provides property, casualty, life, accident, and health insurance and reinsurance; operates railroad systems in North America; generates, transmits, stores, and distributes electricity from natural gas, coal, wind, solar, hydroelectric, nuclear, and geothermal sources; operates natural gas distribution and storage facilities, interstate pipelines, liquefied natural gas facilities, and compressor and meter stations; and holds interest in coal mining assets.",
-   "currentPrice": 587.84,
+   "currentPrice": 590.88,
    "marketCap": 1248070336512,
    "trailingPE": 16.25962,
    "fiftyTwoWeekHigh": 596.92,
@@ -3116,7 +3128,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "BRK-B",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 451.1,
@@ -3615,7 +3627,9 @@
    "2026-12-21": 577.74,
    "2026-12-22": 584.17,
    "2026-12-23": 585.42,
-   "2026-12-24": 587.84
+   "2026-12-24": 587.84,
+   "2026-12-28": 589.19,
+   "2026-12-29": 590.88
   }
  },
  "LLY": {
@@ -3623,7 +3637,7 @@
    "longName": "Eli Lilly and Company",
    "sector": "Healthcare",
    "longBusinessSummary": "Eli Lilly and Company discovers, develops, manufactures, and markets human pharmaceutical products in the United States, Europe, China, Japan, and internationally. The company offers cardiometabolic health products, including Basaglar, Humalog, Humalog Mix 75/25, Humalog U-100, Humalog U-200, Humalog Mix 50/50, insulin lispro, insulin lispro protamine, insulin lispro mix 75/25, Humulin, Humulin 70/30, Humulin N, Humulin R, Humulin U-500 for diabetes; Jardiance, Mounjaro, and Trulicity for type 2 diabetes; and Zepbound for obesity.",
-   "currentPrice": 1349.81,
+   "currentPrice": 1350.39,
    "marketCap": 1183528386560,
    "trailingPE": 42.888798,
    "fiftyTwoWeekHigh": 1475.25,
@@ -3633,7 +3647,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "LLY",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 778.07,
@@ -4132,7 +4146,9 @@
    "2026-12-21": 1314.47,
    "2026-12-22": 1321.72,
    "2026-12-23": 1329.23,
-   "2026-12-24": 1349.81
+   "2026-12-24": 1349.81,
+   "2026-12-28": 1346.24,
+   "2026-12-29": 1350.39
   }
  },
  "AVGO": {
@@ -4140,7 +4156,7 @@
    "longName": "Broadcom Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Broadcom Inc. designs, develops, and supplies various semiconductor devices and infrastructure software solutions internationally.",
-   "currentPrice": 398.38,
+   "currentPrice": 397.98,
    "marketCap": 1889646804992,
    "trailingPE": 42.426956,
    "fiftyTwoWeekHigh": 495.0,
@@ -4150,7 +4166,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "AVGO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 231.98,
@@ -4649,7 +4665,9 @@
    "2026-12-21": 399.79,
    "2026-12-22": 388.94,
    "2026-12-23": 399.65,
-   "2026-12-24": 398.38
+   "2026-12-24": 398.38,
+   "2026-12-28": 404.12,
+   "2026-12-29": 397.98
   }
  },
  "V": {
@@ -4657,7 +4675,7 @@
    "longName": "Visa Inc.",
    "sector": "Financial Services",
    "longBusinessSummary": "Visa Inc. operates as a payments technology company in the United States and internationally.",
-   "currentPrice": 447.41,
+   "currentPrice": 446.89,
    "marketCap": 822041051136,
    "trailingPE": 35.416737,
    "fiftyTwoWeekHigh": 442.23,
@@ -4667,7 +4685,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "V",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 314.4,
@@ -5166,7 +5184,9 @@
    "2026-12-21": 432.7,
    "2026-12-22": 438.72,
    "2026-12-23": 440.76,
-   "2026-12-24": 447.41
+   "2026-12-24": 447.41,
+   "2026-12-28": 447.08,
+   "2026-12-29": 446.89
   }
  },
  "JPM": {
@@ -5174,7 +5194,7 @@
    "longName": "JPMorgan Chase & Co.",
    "sector": "Financial Services",
    "longBusinessSummary": "JPMorgan Chase & Co. operates as a bank and financial holding company in the United States, rest of North America, Europe, the Middle East, Africa, the Asia Pacific, Latin America, and the Caribbean.",
-   "currentPrice": 311.5,
+   "currentPrice": 311.19,
    "marketCap": 818339381248,
    "trailingPE": 12.861227,
    "fiftyTwoWeekHigh": 366.5,
@@ -5184,7 +5204,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "JPM",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 240.0,
@@ -5683,7 +5703,9 @@
    "2026-12-21": 305.93,
    "2026-12-22": 307.5,
    "2026-12-23": 308.99,
-   "2026-12-24": 311.5
+   "2026-12-24": 311.5,
+   "2026-12-28": 311.42,
+   "2026-12-29": 311.19
   }
  },
  "TSLA": {
@@ -5691,7 +5713,7 @@
    "longName": "Tesla, Inc.",
    "sector": "Consumer Cyclical",
    "longBusinessSummary": "Tesla, Inc. designs, develops, manufactures, leases, and sells electric vehicles, and energy generation and storage systems in the United States, China, and internationally.",
-   "currentPrice": 393.52,
+   "currentPrice": 384.24,
    "marketCap": 1547820990464,
    "trailingPE": 412.18945,
    "fiftyTwoWeekHigh": 490.9,
@@ -5701,7 +5723,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "TSLA",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 379.28,
@@ -6200,7 +6222,9 @@
    "2026-12-21": 391.54,
    "2026-12-22": 392.16,
    "2026-12-23": 394.02,
-   "2026-12-24": 393.52
+   "2026-12-24": 393.52,
+   "2026-12-28": 385.83,
+   "2026-12-29": 384.24
   }
  },
  "WMT": {
@@ -6208,7 +6232,7 @@
    "longName": "Walmart Inc.",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "Walmart Inc. engages in the operation of retail and wholesale stores and clubs, ecommerce websites, and mobile applications worldwide.",
-   "currentPrice": 124.71,
+   "currentPrice": 124.61,
    "marketCap": 976505733120,
    "trailingPE": 44.68116,
    "fiftyTwoWeekHigh": 135.16,
@@ -6218,7 +6242,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "WMT",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 90.0,
@@ -6717,7 +6741,9 @@
    "2026-12-21": 121.66,
    "2026-12-22": 122.94,
    "2026-12-23": 123.35,
-   "2026-12-24": 124.71
+   "2026-12-24": 124.71,
+   "2026-12-28": 124.33,
+   "2026-12-29": 124.61
   }
  },
  "UNH": {
@@ -6725,7 +6751,7 @@
    "longName": "UnitedHealth Group Incorporated",
    "sector": "Healthcare",
    "longBusinessSummary": "UnitedHealth Group Incorporated operates as a health care company in the United States and internationally. It operates through four segments: Optum Health, Optum Insight, Optum Rx; and UnitedHealthcare.",
-   "currentPrice": 350.35,
+   "currentPrice": 353.85,
    "marketCap": 311421599744,
    "trailingPE": 20.101791,
    "fiftyTwoWeekHigh": 461.62,
@@ -6735,7 +6761,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "UNH",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 504.51,
@@ -7234,7 +7260,9 @@
    "2026-12-21": 348.73,
    "2026-12-22": 344.11,
    "2026-12-23": 346.31,
-   "2026-12-24": 350.35
+   "2026-12-24": 350.35,
+   "2026-12-28": 355.21,
+   "2026-12-29": 353.85
   }
  },
  "MA": {
@@ -7242,7 +7270,7 @@
    "longName": "Mastercard Incorporated",
    "sector": "Financial Services",
    "longBusinessSummary": "Mastercard Incorporated, a technology company, provides transaction processing and other payment-related products and services in the United States and internationally. The company offers products and services for account holders, merchants, financial institutions, digital partners, businesses, governments, and other organizations, such as programs that enable issuers to provide consumers with credits to defer payments; payment products and solutions that allow its customers to access funds in deposit and other accounts; prepaid programs services; consumer bill payment services; and commercial credit, debit, and prepaid payment products and solutions.",
-   "currentPrice": 685.49,
+   "currentPrice": 683.18,
    "marketCap": 586423533568,
    "trailingPE": 35.22449,
    "fiftyTwoWeekHigh": 682.16,
@@ -7252,7 +7280,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "MA",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 522.4,
@@ -7751,7 +7779,9 @@
    "2026-12-21": 658.99,
    "2026-12-22": 669.88,
    "2026-12-23": 673.37,
-   "2026-12-24": 685.49
+   "2026-12-24": 685.49,
+   "2026-12-28": 682.01,
+   "2026-12-29": 683.18
   }
  },
  "PG": {
@@ -7759,7 +7789,7 @@
    "longName": "The Procter & Gamble Company",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "The Procter & Gamble Company provides branded consumer packaged goods worldwide. It operates through five segments: Beauty; Grooming; Health Care; Fabric & Home Care; and Baby, Feminine & Family Care.",
-   "currentPrice": 176.49,
+   "currentPrice": 175.31,
    "marketCap": 406817275904,
    "trailingPE": 26.314842,
    "fiftyTwoWeekHigh": 178.24,
@@ -7769,7 +7799,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "PG",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 165.98,
@@ -8268,7 +8298,9 @@
    "2026-12-21": 173.06,
    "2026-12-22": 173.94,
    "2026-12-23": 175.13,
-   "2026-12-24": 176.49
+   "2026-12-24": 176.49,
+   "2026-12-28": 175.35,
+   "2026-12-29": 175.31
   }
  },
  "JNJ": {
@@ -8276,7 +8308,7 @@
    "longName": "Johnson & Johnson",
    "sector": "Healthcare",
    "longBusinessSummary": "Johnson & Johnson, together with its subsidiaries, engages in the research and development, manufacture, and sale of a range of products in the healthcare field worldwide. It operates in two segments, Innovative Medicine and MedTech.",
-   "currentPrice": 257.76,
+   "currentPrice": 259.8,
    "marketCap": 615814070272,
    "trailingPE": 38.817905,
    "fiftyTwoWeekHigh": 290.25,
@@ -8286,7 +8318,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "JNJ",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 144.02,
@@ -8785,7 +8817,9 @@
    "2026-12-21": 254.43,
    "2026-12-22": 254.42,
    "2026-12-23": 256.17,
-   "2026-12-24": 257.76
+   "2026-12-24": 257.76,
+   "2026-12-28": 259.13,
+   "2026-12-29": 259.8
   }
  },
  "HD": {
@@ -8793,7 +8827,7 @@
    "longName": "The Home Depot, Inc.",
    "sector": "Consumer Cyclical",
    "longBusinessSummary": "The Home Depot, Inc. operates as a home improvement retailer in the United States and internationally.",
-   "currentPrice": 332.4,
+   "currentPrice": 330.36,
    "marketCap": 330204282880,
    "trailingPE": 23.222105,
    "fiftyTwoWeekHigh": 397.63,
@@ -8803,7 +8837,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "HD",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 388.46,
@@ -9302,7 +9336,9 @@
    "2026-12-21": 327.56,
    "2026-12-22": 330.44,
    "2026-12-23": 331.41,
-   "2026-12-24": 332.4
+   "2026-12-24": 332.4,
+   "2026-12-28": 331.55,
+   "2026-12-29": 330.36
   }
  },
  "MRK": {
@@ -9310,7 +9346,7 @@
    "longName": "Merck & Co., Inc.",
    "sector": "Healthcare",
    "longBusinessSummary": "Merck & Co., Inc. operates as a healthcare company worldwide.",
-   "currentPrice": 138.86,
+   "currentPrice": 138.08,
    "marketCap": 339636912128,
    "trailingPE": 137.77,
    "fiftyTwoWeekHigh": 156.92,
@@ -9320,7 +9356,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "MRK",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 99.17,
@@ -9819,7 +9855,9 @@
    "2026-12-21": 136.08,
    "2026-12-22": 136.19,
    "2026-12-23": 137.88,
-   "2026-12-24": 138.86
+   "2026-12-24": 138.86,
+   "2026-12-28": 138.22,
+   "2026-12-29": 138.08
   }
  },
  "ORCL": {
@@ -9827,7 +9865,7 @@
    "longName": "Oracle Corporation",
    "sector": "Technology",
    "longBusinessSummary": "Oracle Corporation offers products and services that build, run and support enterprise information technology frameworks worldwide. Its Oracle cloud software as a service offering includes various cloud software applications, including Oracle Fusion cloud enterprise resource planning ERP, Oracle Fusion cloud enterprise performance management EPM, Oracle Fusion cloud supply chain and manufacturing management SCM, Oracle Fusion cloud human capital management HCM, and NetSuite applications suite, Oracle Health applications, as well as Oracle Fusion Sales, Service, and Marketing.",
-   "currentPrice": 120.04,
+   "currentPrice": 115.26,
    "marketCap": 367378071552,
    "trailingPE": 20.458042,
    "fiftyTwoWeekHigh": 250.25,
@@ -9837,7 +9875,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ORCL",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 166.03,
@@ -10336,7 +10374,9 @@
    "2026-12-21": 120.98,
    "2026-12-22": 118.06,
    "2026-12-23": 117.82,
-   "2026-12-24": 120.04
+   "2026-12-24": 120.04,
+   "2026-12-28": 117.71,
+   "2026-12-29": 115.26
   }
  },
  "CVX": {
@@ -10344,7 +10384,7 @@
    "longName": "Chevron Corporation",
    "sector": "Energy",
    "longBusinessSummary": "Chevron Corporation, through its subsidiaries, engages in the integrated energy and chemicals operations. It operates through Upstream and Downstream segments.",
-   "currentPrice": 209.73,
+   "currentPrice": 215.13,
    "marketCap": 408016879616,
    "trailingPE": 15.35279,
    "fiftyTwoWeekHigh": 236.48,
@@ -10354,7 +10394,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CVX",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 146.71,
@@ -10853,7 +10893,9 @@
    "2026-12-21": 204.29,
    "2026-12-22": 208.29,
    "2026-12-23": 208.5,
-   "2026-12-24": 209.73
+   "2026-12-24": 209.73,
+   "2026-12-28": 213.21,
+   "2026-12-29": 215.13
   }
  },
  "COST": {
@@ -10861,7 +10903,7 @@
    "longName": "Costco Wholesale Corporation",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "Costco Wholesale Corporation, together with its subsidiaries, engages in the operation of membership warehouses in the United States, Puerto Rico, Canada, Mexico, Japan, the United Kingdom, Korea, Australia, Taiwan, China, Spain, France, Sweden, Iceland, and New Zealand. It offers merchandise, including sundries, dry groceries, candies, coolers, freezers, liquor, and tobacco; non-food merchandise comprising consumer electronics, appliances, small electrics, health and beauty aids, hardware, lawn and garden, sporting goods, tires, toys and seasonal, automotive, stamps, tickets, apparel, furniture, domestics, housewares, special order kiosks, and jewelry; and fresh food, such as meat, produce, deli, and bakery products.",
-   "currentPrice": 1051.81,
+   "currentPrice": 1056.83,
    "marketCap": 465283612672,
    "trailingPE": 47.83173,
    "fiftyTwoWeekHigh": 1123.67,
@@ -10871,7 +10913,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "COST",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 909.81,
@@ -11370,7 +11412,9 @@
    "2026-12-21": 1030.56,
    "2026-12-22": 1047.7,
    "2026-12-23": 1046.57,
-   "2026-12-24": 1051.81
+   "2026-12-24": 1051.81,
+   "2026-12-28": 1053.08,
+   "2026-12-29": 1056.83
   }
  },
  "ABBV": {
@@ -11378,7 +11422,7 @@
    "longName": "AbbVie Inc.",
    "sector": "Healthcare",
    "longBusinessSummary": "AbbVie Inc., a research-based biopharmaceutical company, engages in the research and development, manufacturing, commercializing, and sale of medicines and therapies worldwide. The company offers Skyrizi to treat autoimmune diseases; Rinvoq to treat inflammatory diseases; Imbruvica for the treatment of adult patients with blood cancers; Venclexta to treat blood cancers; Elahere to treat various cancer; and Epkinly to treat lymphoma; and Emrelis for the treatment of lung cancer.",
-   "currentPrice": 292.62,
+   "currentPrice": 295.04,
    "marketCap": 513907884032,
    "trailingPE": 49.954464,
    "fiftyTwoWeekHigh": 302.98,
@@ -11388,7 +11432,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ABBV",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 179.44,
@@ -11887,7 +11931,9 @@
    "2026-12-21": 287.33,
    "2026-12-22": 288.17,
    "2026-12-23": 290.74,
-   "2026-12-24": 292.62
+   "2026-12-24": 292.62,
+   "2026-12-28": 293.21,
+   "2026-12-29": 295.04
   }
  },
  "BAC": {
@@ -11895,7 +11941,7 @@
    "longName": "Bank of America Corporation",
    "sector": "Financial Services",
    "longBusinessSummary": "Bank of America Corporation, through its subsidiaries, provides various financial products and services for individual consumers, small and middle-market businesses, institutional investors, large corporations, and governments worldwide. It operates through four segments: Consumer Banking, Global Wealth & Investment Management (GWIM), Global Banking, and Global Markets.",
-   "currentPrice": 47.45,
+   "currentPrice": 47.19,
    "marketCap": 322515075072,
    "trailingPE": 11.049622,
    "fiftyTwoWeekHigh": 65.23,
@@ -11905,7 +11951,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "BAC",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 44.29,
@@ -12404,7 +12450,9 @@
    "2026-12-21": 46.9,
    "2026-12-22": 46.53,
    "2026-12-23": 46.89,
-   "2026-12-24": 47.45
+   "2026-12-24": 47.45,
+   "2026-12-28": 47.23,
+   "2026-12-29": 47.19
   }
  },
  "PEP": {
@@ -12412,7 +12460,7 @@
    "longName": "PepsiCo, Inc.",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "PepsiCo, Inc. engages in the manufacture, marketing, distribution, and sale of various beverages and convenient foods worldwide.",
-   "currentPrice": 141.93,
+   "currentPrice": 141.85,
    "marketCap": 190647468032,
    "trailingPE": 17.292953,
    "fiftyTwoWeekHigh": 171.48,
@@ -12422,7 +12470,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "PEP",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 150.21,
@@ -12921,7 +12969,9 @@
    "2026-12-21": 136.83,
    "2026-12-22": 139.21,
    "2026-12-23": 139.7,
-   "2026-12-24": 141.93
+   "2026-12-24": 141.93,
+   "2026-12-28": 141.34,
+   "2026-12-29": 141.85
   }
  },
  "KO": {
@@ -12929,7 +12979,7 @@
    "longName": "The Coca-Cola Company",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "The Coca-Cola Company, a beverage company, manufactures and sells various nonalcoholic beverages in the United States and internationally. The company provides Trademark Coca-Cola, sparkling soft drinks and flavors; water, sports, coffee, and tea; juice, value-added dairy, and plant-based beverages; and emerging beverages.",
-   "currentPrice": 94.07,
+   "currentPrice": 94.7,
    "marketCap": 403561021440,
    "trailingPE": 27.510233,
    "fiftyTwoWeekHigh": 100.56,
@@ -12939,7 +12989,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "KO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 61.84,
@@ -13438,7 +13488,9 @@
    "2026-12-21": 92.78,
    "2026-12-22": 93.28,
    "2026-12-23": 93.59,
-   "2026-12-24": 94.07
+   "2026-12-24": 94.07,
+   "2026-12-28": 94.86,
+   "2026-12-29": 94.7
   }
  },
  "NFLX": {
@@ -13446,7 +13498,7 @@
    "longName": "Netflix, Inc.",
    "sector": "Communication Services",
    "longBusinessSummary": "Netflix, Inc. provides entertainment services worldwide.",
-   "currentPrice": 65.59,
+   "currentPrice": 63.03,
    "marketCap": 265330245632,
    "trailingPE": 18.621037,
    "fiftyTwoWeekHigh": 108.95,
@@ -13456,7 +13508,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "NFLX",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 88.67,
@@ -13955,7 +14007,9 @@
    "2026-12-21": 63.07,
    "2026-12-22": 63.2,
    "2026-12-23": 64.75,
-   "2026-12-24": 65.59
+   "2026-12-24": 65.59,
+   "2026-12-28": 64.6,
+   "2026-12-29": 63.03
   }
  },
  "CRM": {
@@ -13963,7 +14017,7 @@
    "longName": "Salesforce, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Salesforce, Inc. provides customer relationship management technology services that connect companies and customers together in the United States, Europe, and the Asia Pacific.",
-   "currentPrice": 156.67,
+   "currentPrice": 156.29,
    "marketCap": 122273562624,
    "trailingPE": 13.69073,
    "fiftyTwoWeekHigh": 269.11,
@@ -13973,7 +14027,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CRM",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 330.66,
@@ -14472,7 +14526,9 @@
    "2026-12-21": 155.35,
    "2026-12-22": 154.69,
    "2026-12-23": 153.8,
-   "2026-12-24": 156.67
+   "2026-12-24": 156.67,
+   "2026-12-28": 156.03,
+   "2026-12-29": 156.29
   }
  },
  "AMD": {
@@ -14480,7 +14536,7 @@
    "longName": "Advanced Micro Devices, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Advanced Micro Devices, Inc. operates as a semiconductor company internationally.",
-   "currentPrice": 481.1,
+   "currentPrice": 476.95,
    "marketCap": 784343891968,
    "trailingPE": 101.26176,
    "fiftyTwoWeekHigh": 658.52,
@@ -14490,7 +14546,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "AMD",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 120.63,
@@ -14989,7 +15045,9 @@
    "2026-12-21": 504.94,
    "2026-12-22": 475.64,
    "2026-12-23": 487.62,
-   "2026-12-24": 481.1
+   "2026-12-24": 481.1,
+   "2026-12-28": 484.13,
+   "2026-12-29": 476.95
   }
  },
  "LIN": {
@@ -14997,7 +15055,7 @@
    "longName": "Linde plc",
    "sector": "Basic Materials",
    "longBusinessSummary": "Linde plc operates as an industrial gas company worldwide. The company offers atmospheric gases, including oxygen, nitrogen, argon, and rare gases; and process gases, such as hydrogen, helium, carbon dioxide, carbon monoxide, electronic gases, specialty gases, and acetylene.",
-   "currentPrice": 508.25,
+   "currentPrice": 511.96,
    "marketCap": 231878623232,
    "trailingPE": 33.405422,
    "fiftyTwoWeekHigh": 548.2,
@@ -15007,7 +15065,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "LIN",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 414.17,
@@ -15506,7 +15564,9 @@
    "2026-12-21": 500.5,
    "2026-12-22": 502.56,
    "2026-12-23": 504.7,
-   "2026-12-24": 508.25
+   "2026-12-24": 508.25,
+   "2026-12-28": 510.27,
+   "2026-12-29": 511.96
   }
  },
  "TMO": {
@@ -15514,7 +15574,7 @@
    "longName": "Thermo Fisher Scientific Inc.",
    "sector": "Healthcare",
    "longBusinessSummary": "Thermo Fisher Scientific Inc. provides life sciences solutions, analytical instruments, specialty diagnostics, and laboratory products and biopharma services internationally.",
-   "currentPrice": 728.27,
+   "currentPrice": 729.65,
    "marketCap": 266671374336,
    "trailingPE": 37.960445,
    "fiftyTwoWeekHigh": 727.56,
@@ -15524,7 +15584,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "TMO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 522.57,
@@ -16023,7 +16083,9 @@
    "2026-12-21": 721.57,
    "2026-12-22": 718.05,
    "2026-12-23": 719.78,
-   "2026-12-24": 728.27
+   "2026-12-24": 728.27,
+   "2026-12-28": 727.25,
+   "2026-12-29": 729.65
   }
  },
  "MCD": {
@@ -16031,7 +16093,7 @@
    "longName": "McDonald's Corporation",
    "sector": "Consumer Cyclical",
    "longBusinessSummary": "McDonald's Corporation owns, operates, and franchises restaurants under the McDonald's brand in the United States and internationally. It offers food and beverages, including hamburgers and cheeseburgers, various chicken sandwiches, fries, shakes, frozen desserts, sundaes, soft serve cones, cookies, pies, soft drinks, coffee, and other beverages; and full or limited breakfast, as well as sells various other products during limited-time promotions.",
-   "currentPrice": 287.03,
+   "currentPrice": 290.14,
    "marketCap": 201226289152,
    "trailingPE": 22.361567,
    "fiftyTwoWeekHigh": 341.75,
@@ -16041,7 +16103,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "MCD",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 292.51,
@@ -16540,7 +16602,9 @@
    "2026-12-21": 281.54,
    "2026-12-22": 283.91,
    "2026-12-23": 284.84,
-   "2026-12-24": 287.03
+   "2026-12-24": 287.03,
+   "2026-12-28": 287.81,
+   "2026-12-29": 290.14
   }
  },
  "DIS": {
@@ -16548,7 +16612,7 @@
    "longName": "The Walt Disney Company",
    "sector": "Communication Services",
    "longBusinessSummary": "The Walt Disney Company operates as an entertainment company in Americas, Europe, and the Asia Pacific. It operates in three segments: Entertainment, Sports, and Experiences.",
-   "currentPrice": 136.27,
+   "currentPrice": 135.5,
    "marketCap": 231173275648,
    "trailingPE": 23.786467,
    "fiftyTwoWeekHigh": 135.375,
@@ -16558,7 +16622,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "DIS",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 110.82,
@@ -17057,7 +17121,9 @@
    "2026-12-21": 130.73,
    "2026-12-22": 132.15,
    "2026-12-23": 134.94,
-   "2026-12-24": 136.27
+   "2026-12-24": 136.27,
+   "2026-12-28": 135.3,
+   "2026-12-29": 135.5
   }
  },
  "CSCO": {
@@ -17065,7 +17131,7 @@
    "longName": "Cisco Systems, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Cisco Systems, Inc. designs, develops, and sells technologies to power, help, secure, and draw insights from the internet in the Americas, Europe, the Middle East, Africa, the Asia Pacific, Japan, and China.",
-   "currentPrice": 133.23,
+   "currentPrice": 134.95,
    "marketCap": 520698822656,
    "trailingPE": 35.126328,
    "fiftyTwoWeekHigh": 132.39,
@@ -17075,7 +17141,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CSCO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 59.1,
@@ -17574,7 +17640,9 @@
    "2026-12-21": 131.5,
    "2026-12-22": 130.62,
    "2026-12-23": 131.09,
-   "2026-12-24": 133.23
+   "2026-12-24": 133.23,
+   "2026-12-28": 132.2,
+   "2026-12-29": 134.95
   }
  },
  "INTC": {
@@ -17582,7 +17650,7 @@
    "longName": "Intel Corporation",
    "sector": "Technology",
    "longBusinessSummary": "Intel Corporation designs, develops, manufactures, markets, sells, and services computing and related end products and services in the United States, Ireland, Israel, and internationally. It operates through three segments: CCG, DCAI, and Intel Foundry.",
-   "currentPrice": 57.07,
+   "currentPrice": 57.5,
    "marketCap": 298889019392,
    "trailingPE": null,
    "fiftyTwoWeekHigh": 142.35,
@@ -17592,7 +17660,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "INTC",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 20.22,
@@ -18091,7 +18159,9 @@
    "2026-12-21": 59.2,
    "2026-12-22": 56.87,
    "2026-12-23": 58.0,
-   "2026-12-24": 57.07
+   "2026-12-24": 57.07,
+   "2026-12-28": 58.44,
+   "2026-12-29": 57.5
   }
  },
  "ABT": {
@@ -18099,7 +18169,7 @@
    "longName": "Abbott Laboratories",
    "sector": "Healthcare",
    "longBusinessSummary": "Abbott Laboratories, together with its subsidiaries, discovers, develops, manufactures, and sells health care products worldwide. It operates in four segments: Established Pharmaceutical Products, Diagnostic Products, Nutritional Products, and Medical Devices.",
-   "currentPrice": 108.03,
+   "currentPrice": 106.98,
    "marketCap": 185317752832,
    "trailingPE": 39.77695,
    "fiftyTwoWeekHigh": 129.46,
@@ -18109,7 +18179,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ABT",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 113.44,
@@ -18608,7 +18678,9 @@
    "2026-12-21": 105.55,
    "2026-12-22": 105.98,
    "2026-12-23": 106.77,
-   "2026-12-24": 108.03
+   "2026-12-24": 108.03,
+   "2026-12-28": 107.52,
+   "2026-12-29": 106.98
   }
  },
  "WFC": {
@@ -18616,7 +18688,7 @@
    "longName": "Wells Fargo & Company",
    "sector": "Financial Services",
    "longBusinessSummary": "Wells Fargo & Company, a financial services company, provides diversified banking, investment, mortgage, and consumer and commercial finance products and services in the United States and internationally. It operates through four segments: Consumer Banking and Lending; Commercial Banking; Corporate and Investment Banking; and Wealth and Investment Management.",
-   "currentPrice": 79.84,
+   "currentPrice": 79.33,
    "marketCap": 236410716160,
    "trailingPE": 11.045582,
    "fiftyTwoWeekHigh": 97.76,
@@ -18626,7 +18698,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "WFC",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 70.19,
@@ -19125,7 +19197,9 @@
    "2026-12-21": 78.25,
    "2026-12-22": 78.3,
    "2026-12-23": 79.41,
-   "2026-12-24": 79.84
+   "2026-12-24": 79.84,
+   "2026-12-28": 79.61,
+   "2026-12-29": 79.33
   }
  },
  "QCOM": {
@@ -19133,7 +19207,7 @@
    "longName": "QUALCOMM Incorporated",
    "sector": "Technology",
    "longBusinessSummary": "QUALCOMM Incorporated engages in the development and commercialization of foundational technologies for the wireless industry in China, the United States, South Korea, and internationally. It operates through three segments: Qualcomm CDMA Technologies (QCT); Qualcomm Technology Licensing (QTL); and Qualcomm Strategic Initiatives (QSI).",
-   "currentPrice": 164.86,
+   "currentPrice": 163.08,
    "marketCap": 173928497152,
    "trailingPE": 12.799213,
    "fiftyTwoWeekHigh": 259.92,
@@ -19143,7 +19217,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "QCOM",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 153.64,
@@ -19642,7 +19716,9 @@
    "2026-12-21": 165.15,
    "2026-12-22": 161.79,
    "2026-12-23": 164.19,
-   "2026-12-24": 164.86
+   "2026-12-24": 164.86,
+   "2026-12-28": 164.41,
+   "2026-12-29": 163.08
   }
  },
  "IBM": {
@@ -19650,7 +19726,7 @@
    "longName": "International Business Machines Corporation",
    "sector": "Technology",
    "longBusinessSummary": "International Business Machines Corporation, together with its subsidiaries, provides integrated solutions and services in the Americas, Europe, the Middle East, Africa, and the Asia Pacific. It operates through Software, Consulting, Infrastructure, and Financing segments.",
-   "currentPrice": 284.53,
+   "currentPrice": 284.51,
    "marketCap": 263561117696,
    "trailingPE": 23.793941,
    "fiftyTwoWeekHigh": 332.46,
@@ -19660,7 +19736,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "IBM",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 219.94,
@@ -20159,7 +20235,9 @@
    "2026-12-21": 281.44,
    "2026-12-22": 280.76,
    "2026-12-23": 280.08,
-   "2026-12-24": 284.53
+   "2026-12-24": 284.53,
+   "2026-12-28": 281.79,
+   "2026-12-29": 284.51
   }
  },
  "CAT": {
@@ -20167,7 +20245,7 @@
    "longName": "Caterpillar Inc.",
    "sector": "Industrials",
    "longBusinessSummary": "Caterpillar Inc. provides construction and mining equipment, off-highway diesel and natural gas engines, industrial gas turbines, and diesel-electric locomotives in the United States and internationally.",
-   "currentPrice": 588.78,
+   "currentPrice": 584.0,
    "marketCap": 263890288640,
    "trailingPE": 22.911827,
    "fiftyTwoWeekHigh": 1073.46,
@@ -20177,7 +20255,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CAT",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 359.77,
@@ -20676,7 +20754,9 @@
    "2026-12-21": 581.44,
    "2026-12-22": 574.32,
    "2026-12-23": 586.4,
-   "2026-12-24": 588.78
+   "2026-12-24": 588.78,
+   "2026-12-28": 586.31,
+   "2026-12-29": 584.0
   }
  },
  "VZ": {
@@ -20684,7 +20764,7 @@
    "longName": "Verizon Communications Inc.",
    "sector": "Communication Services",
    "longBusinessSummary": "Verizon Communications Inc., through its subsidiaries, engages in the provision of communications, technology, information, and streaming products and services to consumers, businesses, and governmental entities worldwide. It operates in two segments, Verizon Consumer Group (Consumer) and Verizon Business Group (Business).",
-   "currentPrice": 51.29,
+   "currentPrice": 51.45,
    "marketCap": 211105120256,
    "trailingPE": 12.927665,
    "fiftyTwoWeekHigh": 51.68,
@@ -20694,7 +20774,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "VZ",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 40.21,
@@ -21193,7 +21273,9 @@
    "2026-12-21": 50.18,
    "2026-12-22": 50.41,
    "2026-12-23": 50.86,
-   "2026-12-24": 51.29
+   "2026-12-24": 51.29,
+   "2026-12-28": 51.33,
+   "2026-12-29": 51.45
   }
  },
  "AMAT": {
@@ -21201,7 +21283,7 @@
    "longName": "Applied Materials, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Applied Materials, Inc. provides materials engineering solutions, equipment, services, and software to the semiconductor and related industries in the United States, China, Korea, Taiwan, Japan, Southeast Asia, Europe, and internationally.",
-   "currentPrice": 297.52,
+   "currentPrice": 298.04,
    "marketCap": 231879901184,
    "trailingPE": 24.734676,
    "fiftyTwoWeekHigh": 739.67,
@@ -21211,7 +21293,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "AMAT",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 163.87,
@@ -21710,7 +21792,9 @@
    "2026-12-21": 317.75,
    "2026-12-22": 299.95,
    "2026-12-23": 302.12,
-   "2026-12-24": 297.52
+   "2026-12-24": 297.52,
+   "2026-12-28": 303.99,
+   "2026-12-29": 298.04
   }
  },
  "UBER": {
@@ -21718,7 +21802,7 @@
    "longName": "Uber Technologies, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Uber Technologies, Inc. develops and operates proprietary technology applications in the United States, Canada, Latin America, Europe, the Middle East, Africa, and the Asia Pacific.",
-   "currentPrice": 61.67,
+   "currentPrice": 58.86,
    "marketCap": 125444014080,
    "trailingPE": 36.138233,
    "fiftyTwoWeekHigh": 88.24,
@@ -21728,7 +21812,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "UBER",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 63.17,
@@ -22227,7 +22311,9 @@
    "2026-12-21": 60.42,
    "2026-12-22": 60.92,
    "2026-12-23": 61.22,
-   "2026-12-24": 61.67
+   "2026-12-24": 61.67,
+   "2026-12-28": 60.86,
+   "2026-12-29": 58.86
   }
  },
  "PFE": {
@@ -22235,7 +22321,7 @@
    "longName": "Pfizer Inc.",
    "sector": "Healthcare",
    "longBusinessSummary": "Pfizer Inc. discovers, develops, manufactures, markets, distributes, and sells biopharmaceutical products in the United States and internationally.",
-   "currentPrice": 26.71,
+   "currentPrice": 26.67,
    "marketCap": 150276636672,
    "trailingPE": 38.210144,
    "fiftyTwoWeekHigh": 31.44,
@@ -22245,7 +22331,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "PFE",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 26.61,
@@ -22744,7 +22830,9 @@
    "2026-12-21": 26.11,
    "2026-12-22": 26.27,
    "2026-12-23": 26.45,
-   "2026-12-24": 26.71
+   "2026-12-24": 26.71,
+   "2026-12-28": 26.72,
+   "2026-12-29": 26.67
   }
  },
  "GS": {
@@ -22752,7 +22840,7 @@
    "longName": "The Goldman Sachs Group, Inc.",
    "sector": "Financial Services",
    "longBusinessSummary": "The Goldman Sachs Group, Inc., a financial institution, provides a range of financial services for corporations, financial institutions, governments, and individuals in the Americas, Europe, the Middle East, Africa, and Asia. It operates through three segments: Global Banking & Markets, Asset & Wealth Management, and Platform Solutions.",
-   "currentPrice": 819.19,
+   "currentPrice": 813.62,
    "marketCap": 232781135872,
    "trailingPE": 11.603882,
    "fiftyTwoWeekHigh": 1153.99,
@@ -22762,7 +22850,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "GS",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 574.97,
@@ -23261,7 +23349,9 @@
    "2026-12-21": 820.7,
    "2026-12-22": 811.48,
    "2026-12-23": 815.61,
-   "2026-12-24": 819.19
+   "2026-12-24": 819.19,
+   "2026-12-28": 817.37,
+   "2026-12-29": 813.62
   }
  },
  "TXN": {
@@ -23269,7 +23359,7 @@
    "longName": "Texas Instruments Incorporated",
    "sector": "Technology",
    "longBusinessSummary": "Texas Instruments Incorporated designs, manufactures, and sells semiconductors to electronics designers and manufacturers in the United States, China, the rest of Asia, Europe, the Middle East, Africa, Japan, and internationally. It operates through Analog and Embedded Processing segments.",
-   "currentPrice": 293.69,
+   "currentPrice": 292.01,
    "marketCap": 265728966656,
    "trailingPE": 38.61952,
    "fiftyTwoWeekHigh": 334.03,
@@ -23279,7 +23369,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "TXN",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 186.95,
@@ -23778,7 +23868,9 @@
    "2026-12-21": 299.03,
    "2026-12-22": 291.86,
    "2026-12-23": 293.7,
-   "2026-12-24": 293.69
+   "2026-12-24": 293.69,
+   "2026-12-28": 295.19,
+   "2026-12-29": 292.01
   }
  },
  "NOW": {
@@ -23786,7 +23878,7 @@
    "longName": "ServiceNow, Inc.",
    "sector": "Technology",
    "longBusinessSummary": "ServiceNow, Inc. provides cloud-based solution for digital workflows in the North America, Brazil, Europe, the Middle East and Africa, Asia Pacific, and internationally.",
-   "currentPrice": 80.26,
+   "currentPrice": 80.25,
    "marketCap": 81263706112,
    "trailingPE": 56.32734,
    "fiftyTwoWeekHigh": 159.5,
@@ -23796,7 +23888,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "NOW",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 210.87,
@@ -24295,7 +24387,9 @@
    "2026-12-21": 78.59,
    "2026-12-22": 78.9,
    "2026-12-23": 78.08,
-   "2026-12-24": 80.26
+   "2026-12-24": 80.26,
+   "2026-12-28": 79.62,
+   "2026-12-29": 80.25
   }
  },
  "GE": {
@@ -24303,7 +24397,7 @@
    "longName": "GE Aerospace",
    "sector": "Industrials",
    "longBusinessSummary": "General Electric Company, doing business as GE Aerospace, designs and produces commercial and defense aircraft engines, integrated engine components, electric power, and aircraft systems. The company operates through two segments, Commercial Engines & Services, and Defense & Propulsion Technologies.",
-   "currentPrice": 360.12,
+   "currentPrice": 354.47,
    "marketCap": 365227900928,
    "trailingPE": 40.53211,
    "fiftyTwoWeekHigh": 388.84,
@@ -24313,7 +24407,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "GE",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 168.59,
@@ -24812,7 +24906,9 @@
    "2026-12-21": 349.22,
    "2026-12-22": 347.91,
    "2026-12-23": 356.07,
-   "2026-12-24": 360.12
+   "2026-12-24": 360.12,
+   "2026-12-28": 359.23,
+   "2026-12-29": 354.47
   }
  },
  "ISRG": {
@@ -24820,7 +24916,7 @@
    "longName": "Intuitive Surgical, Inc.",
    "sector": "Healthcare",
    "longBusinessSummary": "Intuitive Surgical, Inc. develops, manufactures, and markets products that enable physicians and healthcare providers to enhance the quality of and access to minimally invasive care in the United States and internationally.",
-   "currentPrice": 438.28,
+   "currentPrice": 432.49,
    "marketCap": 150623617024,
    "trailingPE": 52.541714,
    "fiftyTwoWeekHigh": 603.88,
@@ -24830,7 +24926,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ISRG",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 524.03,
@@ -25329,7 +25425,9 @@
    "2026-12-21": 429.9,
    "2026-12-22": 431.72,
    "2026-12-23": 436.0,
-   "2026-12-24": 438.28
+   "2026-12-24": 438.28,
+   "2026-12-28": 436.4,
+   "2026-12-29": 432.49
   }
  },
  "MS": {
@@ -25337,7 +25435,7 @@
    "longName": "Morgan Stanley",
    "sector": "Financial Services",
    "longBusinessSummary": "Morgan Stanley, a financial holding company, provides various financial products and services to corporations, governments, financial institutions, and individuals in the Americas, Asia, Europe, the Middle East, and Africa. It operates through Institutional Securities, Wealth Management, and Investment Management segments.",
-   "currentPrice": 168.66,
+   "currentPrice": 166.79,
    "marketCap": 259965468672,
    "trailingPE": 13.158228,
    "fiftyTwoWeekHigh": 232.25,
@@ -25347,7 +25445,7 @@
    "timezone": "America/New_York",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "MS",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 124.78,
@@ -25846,7 +25944,9 @@
    "2026-12-21": 168.4,
    "2026-12-22": 167.29,
    "2026-12-23": 167.72,
-   "2026-12-24": 168.66
+   "2026-12-24": 168.66,
+   "2026-12-28": 167.95,
+   "2026-12-29": 166.79
   }
  },
  "RY.TO": {
@@ -25854,7 +25954,7 @@
    "longName": "Royal Bank of Canada",
    "sector": "Financial Services",
    "longBusinessSummary": "Royal Bank of Canada operates as a diversified financial service company worldwide. The company operates Personal Banking; Commercial Banking; Wealth Management; Insurance; and Capital Markets segments.",
-   "currentPrice": 262.39,
+   "currentPrice": 264.31,
    "marketCap": 359821869056,
    "trailingPE": 16.48928,
    "fiftyTwoWeekHigh": 306.38,
@@ -25864,7 +25964,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "RY.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 172.27,
@@ -26365,7 +26465,8 @@
    "2026-12-21": 259.02,
    "2026-12-22": 259.7,
    "2026-12-23": 262.02,
-   "2026-12-24": 262.39
+   "2026-12-24": 262.39,
+   "2026-12-29": 264.31
   }
  },
  "SHOP.TO": {
@@ -26373,7 +26474,7 @@
    "longName": "Shopify Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Shopify Inc., a commerce technology company, provides tools to start, scale, market, and run a business of various sizes in Canada, the United States, Europe, the Middle East, Africa, the Asia Pacific, and Latin America. The Company offers Shopify platform that enables merchants to manage products and inventory, process orders and payments, fulfill and ship orders, build customer relationships, source products, leverage analytics, and reporting and access financing for running their business across all of their sales channels, including web and mobile storefronts, physical retail locations, social media storefronts, and marketplaces.",
-   "currentPrice": 257.88,
+   "currentPrice": 255.61,
    "marketCap": 328127447040,
    "trailingPE": 112.85398,
    "fiftyTwoWeekHigh": 255.95,
@@ -26383,7 +26484,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "SHOP.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 154.91,
@@ -26884,7 +26985,8 @@
    "2026-12-21": 249.51,
    "2026-12-22": 252.48,
    "2026-12-23": 256.16,
-   "2026-12-24": 257.88
+   "2026-12-24": 257.88,
+   "2026-12-29": 255.61
   }
  },
  "TD.TO": {
@@ -26892,7 +26994,7 @@
    "longName": "The Toronto-Dominion Bank",
    "sector": "Financial Services",
    "longBusinessSummary": "The Toronto-Dominion Bank, together with its subsidiaries, engages in the provision of various financial products and services in Canada, the United States, and internationally. It operates through four segments: Canadian Personal and Commercial Banking; U.S.",
-   "currentPrice": 157.45,
+   "currentPrice": 158.29,
    "marketCap": 252960161792,
    "trailingPE": 15.678069,
    "fiftyTwoWeekHigh": 179.8,
@@ -26902,7 +27004,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "TD.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 76.5,
@@ -27403,7 +27505,8 @@
    "2026-12-21": 155.15,
    "2026-12-22": 154.97,
    "2026-12-23": 156.69,
-   "2026-12-24": 157.45
+   "2026-12-24": 157.45,
+   "2026-12-29": 158.29
   }
  },
  "CNR.TO": {
@@ -27411,7 +27514,7 @@
    "longName": "Canadian National Railway Company",
    "sector": "Industrials",
    "longBusinessSummary": "Canadian National Railway Company, together with its subsidiaries, engages in the rail, intermodal, trucking, and related transportation businesses in Canada and the United States. The company provides rail services, which include equipment, customs brokerage, transloading and warehousing, business development, dimensional loads, and private railcar storage, less-than-truckload, and mexico services; intermodal services, such as temperature controlled multimodal, mobile transport trays, port partnerships, transloading and distribution, logistics parks, trucking, and supply chain services.",
-   "currentPrice": 176.68,
+   "currentPrice": 178.96,
    "marketCap": 105313312768,
    "trailingPE": 22.061558,
    "fiftyTwoWeekHigh": 185.65,
@@ -27421,7 +27524,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CNR.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 146.78,
@@ -27922,7 +28025,8 @@
    "2026-12-21": 172.97,
    "2026-12-22": 172.89,
    "2026-12-23": 176.08,
-   "2026-12-24": 176.68
+   "2026-12-24": 176.68,
+   "2026-12-29": 178.96
   }
  },
  "CP.TO": {
@@ -27930,7 +28034,7 @@
    "longName": "Canadian Pacific Kansas City Limited",
    "sector": "Industrials",
    "longBusinessSummary": "Canadian Pacific Kansas City Limited, together with its subsidiaries, owns and operates a transcontinental freight railway in Canada, the United States, and Mexico. The transports bulk commodities, including grain, coal, potash, fertilizers, and sulphur; merchandise freight consists of industrial and consumer products, such as forest products, energy, chemicals and plastics, metals, minerals, consumer products, and automotive; and intermodal traffic comprising retail goods in overseas containers.",
-   "currentPrice": 133.6,
+   "currentPrice": 134.5,
    "marketCap": 115116253184,
    "trailingPE": 30.545034,
    "fiftyTwoWeekHigh": 137.66,
@@ -27940,7 +28044,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CP.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 106.11,
@@ -28441,7 +28545,8 @@
    "2026-12-21": 130.04,
    "2026-12-22": 130.57,
    "2026-12-23": 133.18,
-   "2026-12-24": 133.6
+   "2026-12-24": 133.6,
+   "2026-12-29": 134.5
   }
  },
  "ENB.TO": {
@@ -28449,7 +28554,7 @@
    "longName": "Enbridge Inc.",
    "sector": "Energy",
    "longBusinessSummary": "Enbridge Inc., together with its subsidiaries, operates as an energy infrastructure company. The company operates through four segments: Liquids Pipelines, Gas Transmission, Gas Distribution and Storage, and Renewable Power Generation.",
-   "currentPrice": 70.61,
+   "currentPrice": 71.55,
    "marketCap": 156872769536,
    "trailingPE": 24.41493,
    "fiftyTwoWeekHigh": 80.65,
@@ -28459,7 +28564,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ENB.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 61.87,
@@ -28960,7 +29065,8 @@
    "2026-12-21": 69.38,
    "2026-12-22": 69.55,
    "2026-12-23": 70.33,
-   "2026-12-24": 70.61
+   "2026-12-24": 70.61,
+   "2026-12-29": 71.55
   }
  },
  "BAM.TO": {
@@ -28968,7 +29074,7 @@
    "longName": "Brookfield Asset Management Ltd.",
    "sector": "Financial Services",
    "longBusinessSummary": "Brookfield Asset Management Ltd. is a private equity firm specializing in acquisitions and growth capital investments.",
-   "currentPrice": 75.13,
+   "currentPrice": 75.48,
    "marketCap": 118322880512,
    "trailingPE": 18.105135,
    "fiftyTwoWeekHigh": 79.4,
@@ -28978,7 +29084,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "BAM.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 78.33,
@@ -29479,7 +29585,8 @@
    "2026-12-21": 73.39,
    "2026-12-22": 73.61,
    "2026-12-23": 74.15,
-   "2026-12-24": 75.13
+   "2026-12-24": 75.13,
+   "2026-12-29": 75.48
   }
  },
  "ATD.TO": {
@@ -29487,7 +29594,7 @@
    "longName": "Alimentation Couche-Tard Inc.",
    "sector": "Consumer Cyclical",
    "longBusinessSummary": "Alimentation Couche-Tard Inc. operates and licenses convenience stores in North America, Europe, and Asia.",
-   "currentPrice": 88.36,
+   "currentPrice": 89.18,
    "marketCap": 80726056960,
    "trailingPE": 18.552744,
    "fiftyTwoWeekHigh": 95.15,
@@ -29497,7 +29604,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "ATD.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 79.05,
@@ -29998,7 +30105,8 @@
    "2026-12-21": 86.34,
    "2026-12-22": 87.17,
    "2026-12-23": 87.77,
-   "2026-12-24": 88.36
+   "2026-12-24": 88.36,
+   "2026-12-29": 89.18
   }
  },
  "BMO.TO": {
@@ -30006,7 +30114,7 @@
    "longName": "Bank of Montreal",
    "sector": "Financial Services",
    "longBusinessSummary": "Bank of Montreal provides diversified financial services in Canada, the United States, and internationally. It operates through Canadian Personal and Commercial Banking; U.S.",
-   "currentPrice": 213.82,
+   "currentPrice": 215.16,
    "marketCap": 145906745344,
    "trailingPE": 16.646458,
    "fiftyTwoWeekHigh": 259.2,
@@ -30016,7 +30124,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "BMO.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 139.79,
@@ -30517,7 +30625,8 @@
    "2026-12-21": 209.97,
    "2026-12-22": 210.27,
    "2026-12-23": 212.51,
-   "2026-12-24": 213.82
+   "2026-12-24": 213.82,
+   "2026-12-29": 215.16
   }
  },
  "CSU.TO": {
@@ -30525,7 +30634,7 @@
    "longName": "Constellation Software Inc.",
    "sector": "Technology",
    "longBusinessSummary": "Constellation Software Inc., together with its subsidiaries, acquires, builds, and manages vertical market software businesses to develop mission-critical software solutions for public and private sector markets. It is involved in the software licensing; and sale of hardware activities.",
-   "currentPrice": 2818.18,
+   "currentPrice": 2811.26,
    "marketCap": 58405765120,
    "trailingPE": 43.69198,
    "fiftyTwoWeekHigh": 3565.0,
@@ -30535,7 +30644,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "CSU.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 4440.17,
@@ -31036,7 +31145,8 @@
    "2026-12-21": 2798.49,
    "2026-12-22": 2752.75,
    "2026-12-23": 2783.72,
-   "2026-12-24": 2818.18
+   "2026-12-24": 2818.18,
+   "2026-12-29": 2811.26
   }
  },
  "DOL.TO": {
@@ -31044,7 +31154,7 @@
    "longName": "Dollarama Inc.",
    "sector": "Consumer Defensive",
    "longBusinessSummary": "Dollarama Inc. operates a chain of stores and provides related logistical and administrative support activities.",
-   "currentPrice": 222.75,
+   "currentPrice": 223.71,
    "marketCap": 59116052480,
    "trailingPE": 43.27843,
    "fiftyTwoWeekHigh": 232.89,
@@ -31054,7 +31164,7 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "DOL.TO",
-   "priceDate": "2026-12-24"
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 140.2,
@@ -31555,7 +31665,8 @@
    "2026-12-21": 216.35,
    "2026-12-22": 217.09,
    "2026-12-23": 220.27,
-   "2026-12-24": 222.75
+   "2026-12-24": 222.75,
+   "2026-12-29": 223.71
   }
  },
  "TNZ.TO": {
@@ -31563,9 +31674,9 @@
    "longName": "Tenaz Energy Corp.",
    "sector": "Energy",
    "longBusinessSummary": "Tenaz Energy Corp., an energy company, engages in the acquisition and development of oil and gas assets in Canada and the Netherlands. The company operates natural gas assets in the Dutch sector of the North Sea.",
-   "currentPrice": 47.99,
-   "marketCap": 1586645376,
-   "trailingPE": 67.59155,
+   "currentPrice": 46.72,
+   "marketCap": 1544656640,
+   "trailingPE": 65.80282,
    "fiftyTwoWeekHigh": 76.7,
    "fiftyTwoWeekLow": 23.4,
    "currency": "CAD",
@@ -31573,8 +31684,8 @@
    "timezone": "America/Toronto",
    "priceBasis": "raw close; auto_adjust false",
    "providerSymbol": "TNZ.TO",
-   "detailAsOf": "2026-12-28",
-   "priceDate": "2026-12-24"
+   "detailAsOf": "2026-12-30",
+   "priceDate": "2026-12-29"
   },
   "historical_prices": {
    "2025-01-02": 14.14,
@@ -32075,7 +32186,8 @@
    "2026-12-21": 47.47,
    "2026-12-22": 48.54,
    "2026-12-23": 48.41,
-   "2026-12-24": 47.99
+   "2026-12-24": 47.99,
+   "2026-12-29": 46.72
   }
  }
 }

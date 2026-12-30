@@ -3,13 +3,13 @@
   "collector": "sector_tracker.py",
   "collector_version": "stage2d1_v1",
   "dataset_file": "sector_historical.json",
-  "dataset_sha256": "6e0828f7d7797b335dd267998b009d51358bb6fa2f71dcd30722a8e9eb5f06bf",
+  "dataset_sha256": "404fe243a4ae9e85d864caad094f3ed25589385c991127e1354984ccdd8e0747",
   "dataset_replaced_by_this_attempt": true,
   "atomicity_note": "Dataset and sidecar are written as two separate atomic file replacements, not one transaction. Compare dataset_sha256 with the dataset (py sector_tracker.py --verify --output-dir DIR).",
   "provider": "yfinance (Yahoo Finance)",
   "request": {
     "start": "2005-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-30",
     "end_convention": "passed to the provider as given; not assumed inclusive",
     "interval": "1d",
     "auto_adjust": "explicit: False",
@@ -20,7 +20,7 @@
       "price_field": "Close"
     },
     "timeout_seconds": 30,
-    "as_of_utc_date": "2026-12-28",
+    "as_of_utc_date": "2026-12-30",
     "symbols": [
       "XLK",
       "XLF",
@@ -55,8 +55,8 @@
     "numpy": "2.4.3"
   },
   "last_attempt": {
-    "started_utc": "2026-12-28T02:23:51.103895+00:00",
-    "completed_utc": "2026-12-28T02:23:51.103895+00:00",
+    "started_utc": "2026-12-30T00:40:22.119831+00:00",
+    "completed_utc": "2026-12-30T00:40:22.119831+00:00",
     "outcome": "success",
     "exit_status": 0,
     "batch_error": null,
@@ -81,7 +81,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -96,17 +96,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -128,9 +128,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -146,7 +146,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLF": {
@@ -156,7 +156,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -171,17 +171,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -203,9 +203,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -221,7 +221,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLV": {
@@ -231,7 +231,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -246,17 +246,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -278,9 +278,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -296,7 +296,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLE": {
@@ -306,7 +306,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -321,17 +321,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -353,9 +353,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -371,7 +371,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLI": {
@@ -381,7 +381,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -396,17 +396,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -428,9 +428,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -446,7 +446,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLY": {
@@ -456,7 +456,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -471,17 +471,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -503,9 +503,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -521,7 +521,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLP": {
@@ -531,7 +531,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -546,17 +546,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -578,9 +578,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -596,7 +596,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLU": {
@@ -606,7 +606,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -621,17 +621,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -653,9 +653,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -671,7 +671,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLB": {
@@ -681,7 +681,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5530,
+        "rows_received": 5532,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -696,17 +696,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 5530,
+        "usable_observations": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 5530,
+        "records": 5532,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 5,
         "leading_identical_run": 1
       },
@@ -728,9 +728,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -746,7 +746,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLRE": {
@@ -756,7 +756,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 2820,
+        "rows_received": 2822,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -771,17 +771,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 2820,
+        "usable_observations": 2822,
         "first": "2015-10-08",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 4,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 2820,
+        "records": 2822,
         "first": "2015-10-08",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 4,
         "leading_identical_run": 1
       },
@@ -803,9 +803,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -821,7 +821,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "XLC": {
@@ -831,7 +831,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 2142,
+        "rows_received": 2144,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -846,17 +846,17 @@
           "trailing": 0
         },
         "reordered": false,
-        "usable_observations": 2142,
+        "usable_observations": 2144,
         "first": "2018-06-19",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 4,
         "price_field": "Close",
         "warnings": []
       },
       "coverage": {
-        "records": 2142,
+        "records": 2144,
         "first": "2018-06-19",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "max_gap_days": 4,
         "leading_identical_run": 1
       },
@@ -878,9 +878,9 @@
           "runs_truncated": false
         },
         "dates_added": {
-          "count": 0,
-          "first": null,
-          "last": null
+          "count": 2,
+          "first": "2026-12-28",
+          "last": "2026-12-29"
         },
         "starts_later": false,
         "ends_earlier": false,
@@ -896,7 +896,7 @@
       },
       "review_required": false,
       "review_reasons": [],
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     }
   }

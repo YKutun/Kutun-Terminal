@@ -3,20 +3,20 @@
   "collector": "refresh_daily.py",
   "collector_version": "stage2b_v1",
   "dataset_file": "fx_data.json",
-  "dataset_sha256": "af0bd546be31945a294d986a999ab43e218a8ef51393135bc9832be476204919",
+  "dataset_sha256": "9bc3416780330d323c2b70081a266cd20d1df8d9011b7d27367a5c478de96c7e",
   "dataset_replaced_by_this_attempt": true,
   "atomicity_note": "Dataset and sidecar are written as two separate atomic file replacements, not one transaction. Compare dataset_sha256 with the dataset (py commodity_tracker.py --verify).",
   "provider": "yfinance (Yahoo Finance)",
   "request": {
     "start": "2005-01-01",
-    "end": "2026-12-28",
+    "end": "2026-12-30",
     "end_convention": "passed to the provider as given",
     "interval": "not passed (provider default)",
     "auto_adjust": "not passed (provider/library default)",
     "price_field_rule": "'Adj Close' if present for the symbol, else 'Close'",
     "download_options": {},
     "timeout_seconds": 30,
-    "as_of_utc_date": "2026-12-28"
+    "as_of_utc_date": "2026-12-30"
   },
   "dependencies": {
     "python": "3.12.3",
@@ -25,8 +25,8 @@
     "numpy": "2.4.3"
   },
   "last_attempt": {
-    "started_utc": "2026-12-28T02:23:51.103895+00:00",
-    "completed_utc": "2026-12-28T02:23:51.103895+00:00",
+    "started_utc": "2026-12-30T00:40:22.119831+00:00",
+    "completed_utc": "2026-12-30T00:40:22.119831+00:00",
     "outcome": "success",
     "exit_status": 0,
     "batch_error": null,
@@ -46,7 +46,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5701,
+        "rows_received": 5703,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -55,18 +55,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5701,
+        "usable_observations": 5703,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5701,
+        "records": 5703,
         "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5701,
@@ -77,7 +77,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "GBP/USD": {
@@ -86,7 +86,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5713,
+        "rows_received": 5715,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -95,18 +95,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5713,
+        "usable_observations": 5715,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5713,
+        "records": 5715,
         "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5713,
@@ -117,7 +117,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "AUD/USD": {
@@ -126,7 +126,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5361,
+        "rows_received": 5363,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -135,18 +135,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5361,
+        "usable_observations": 5363,
         "first": "2006-05-16",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5361,
+        "records": 5363,
         "first": "2006-05-16",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5361,
@@ -157,11 +157,91 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "USD/CAD": {
       "symbol": "CAD=X",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5718,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5718,
+        "first": "2005-01-03",
+        "last": "2026-12-29",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5718,
+        "first": "2005-01-03",
+        "last": "2026-12-29"
+      },
+      "revisions": {
+        "shared_dates": 5716,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
+      "last_successful_refresh_known": true
+    },
+    "USD/JPY": {
+      "symbol": "JPY=X",
+      "status": "refreshed",
+      "reasons": [],
+      "price_field": "Close",
+      "attempt": {
+        "rows_received": 5703,
+        "removed_rows": {
+          "null": 0,
+          "nan": 0,
+          "infinite": 0,
+          "non_numeric": 0
+        },
+        "removed_total": 0,
+        "reordered": false,
+        "usable_observations": 5703,
+        "first": "2005-01-03",
+        "last": "2026-12-29",
+        "zero_prices": 0,
+        "negative_prices": 0,
+        "warnings": [],
+        "price_field": "Close"
+      },
+      "coverage": {
+        "records": 5703,
+        "first": "2005-01-03",
+        "last": "2026-12-29"
+      },
+      "revisions": {
+        "shared_dates": 5701,
+        "revised_dates": 0,
+        "first_revised": null,
+        "last_revised": null,
+        "max_abs_change": null,
+        "max_rel_change": null,
+        "cause": "not inferred"
+      },
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
+      "last_successful_refresh_known": true
+    },
+    "USD/CHF": {
+      "symbol": "CHF=X",
       "status": "refreshed",
       "reasons": [],
       "price_field": "Close",
@@ -177,7 +257,7 @@
         "reordered": false,
         "usable_observations": 5716,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
@@ -186,87 +266,7 @@
       "coverage": {
         "records": 5716,
         "first": "2005-01-03",
-        "last": "2026-12-24"
-      },
-      "revisions": {
-        "shared_dates": 5716,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
-        "cause": "not inferred"
-      },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
-      "last_successful_refresh_known": true
-    },
-    "USD/JPY": {
-      "symbol": "JPY=X",
-      "status": "refreshed",
-      "reasons": [],
-      "price_field": "Close",
-      "attempt": {
-        "rows_received": 5701,
-        "removed_rows": {
-          "null": 0,
-          "nan": 0,
-          "infinite": 0,
-          "non_numeric": 0
-        },
-        "removed_total": 0,
-        "reordered": false,
-        "usable_observations": 5701,
-        "first": "2005-01-03",
-        "last": "2026-12-24",
-        "zero_prices": 0,
-        "negative_prices": 0,
-        "warnings": [],
-        "price_field": "Close"
-      },
-      "coverage": {
-        "records": 5701,
-        "first": "2005-01-03",
-        "last": "2026-12-24"
-      },
-      "revisions": {
-        "shared_dates": 5701,
-        "revised_dates": 0,
-        "first_revised": null,
-        "last_revised": null,
-        "max_abs_change": null,
-        "max_rel_change": null,
-        "cause": "not inferred"
-      },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
-      "last_successful_refresh_known": true
-    },
-    "USD/CHF": {
-      "symbol": "CHF=X",
-      "status": "refreshed",
-      "reasons": [],
-      "price_field": "Close",
-      "attempt": {
-        "rows_received": 5714,
-        "removed_rows": {
-          "null": 0,
-          "nan": 0,
-          "infinite": 0,
-          "non_numeric": 0
-        },
-        "removed_total": 0,
-        "reordered": false,
-        "usable_observations": 5714,
-        "first": "2005-01-03",
-        "last": "2026-12-24",
-        "zero_prices": 0,
-        "negative_prices": 0,
-        "warnings": [],
-        "price_field": "Close"
-      },
-      "coverage": {
-        "records": 5714,
-        "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5714,
@@ -277,7 +277,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "USD/CNY": {
@@ -286,7 +286,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5719,
+        "rows_received": 5721,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -295,18 +295,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5719,
+        "usable_observations": 5721,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5719,
+        "records": 5721,
         "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5719,
@@ -317,7 +317,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "EUR/CAD": {
@@ -326,7 +326,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5704,
+        "rows_received": 5706,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -335,18 +335,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5704,
+        "usable_observations": 5706,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5704,
+        "records": 5706,
         "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5704,
@@ -357,7 +357,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     },
     "US Dollar Index": {
@@ -366,7 +366,7 @@
       "reasons": [],
       "price_field": "Close",
       "attempt": {
-        "rows_received": 5536,
+        "rows_received": 5538,
         "removed_rows": {
           "null": 0,
           "nan": 0,
@@ -375,18 +375,18 @@
         },
         "removed_total": 0,
         "reordered": false,
-        "usable_observations": 5536,
+        "usable_observations": 5538,
         "first": "2005-01-03",
-        "last": "2026-12-24",
+        "last": "2026-12-29",
         "zero_prices": 0,
         "negative_prices": 0,
         "warnings": [],
         "price_field": "Close"
       },
       "coverage": {
-        "records": 5536,
+        "records": 5538,
         "first": "2005-01-03",
-        "last": "2026-12-24"
+        "last": "2026-12-29"
       },
       "revisions": {
         "shared_dates": 5536,
@@ -397,7 +397,7 @@
         "max_rel_change": null,
         "cause": "not inferred"
       },
-      "last_successful_refresh_utc": "2026-12-28T02:23:51.103895+00:00",
+      "last_successful_refresh_utc": "2026-12-30T00:40:22.119831+00:00",
       "last_successful_refresh_known": true
     }
   }

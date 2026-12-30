@@ -1,7 +1,7 @@
 {
  "schema": "kutun_news_v1",
- "fetchedAt": "2026-12-28T03:13:59Z",
- "lastSuccess": "2026-12-28T03:13:59Z",
+ "fetchedAt": "2026-12-30T00:40:22Z",
+ "lastSuccess": "2026-12-30T00:40:22Z",
  "windowDays": 7,
  "status": "ok",
  "method": "Headline rules only. High 8+, Medium 4-7, Low under 4. Each item lists the rules that fired.",
@@ -14,11 +14,11 @@
    "error": "",
    "received": 20,
    "expired": 19,
-   "offTopic": 0,
+   "offTopic": 1,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 1,
-   "status": "ok"
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 0,
+   "status": "empty"
   },
   {
    "id": "ecb",
@@ -27,11 +27,11 @@
    "url": "https://www.ecb.europa.eu/rss/press.html",
    "error": "",
    "received": 15,
-   "expired": 12,
-   "offTopic": 1,
+   "expired": 14,
+   "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 2,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 1,
    "status": "ok"
   },
   {
@@ -41,12 +41,12 @@
    "url": "https://www.bankofengland.co.uk/rss/news",
    "error": "",
    "received": 50,
-   "expired": 47,
+   "expired": 48,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 1,
-   "status": "ok"
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 0,
+   "status": "empty"
   },
   {
    "id": "boc",
@@ -58,7 +58,7 @@
    "expired": 0,
    "offTopic": 0,
    "futureDated": 10,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -69,11 +69,11 @@
    "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
    "error": "",
    "received": 49,
-   "expired": 38,
-   "offTopic": 4,
+   "expired": 42,
+   "offTopic": 3,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 14,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 7,
    "status": "ok"
   },
   {
@@ -86,7 +86,7 @@
    "expired": 1,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -100,7 +100,7 @@
    "expired": 49,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -110,11 +110,11 @@
    "official": true,
    "url": "https://www.eia.gov/rss/todayinenergy.xml",
    "error": "",
-   "received": 21,
-   "expired": 20,
+   "received": 22,
+   "expired": 21,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 1,
    "status": "ok"
   },
@@ -128,7 +128,7 @@
    "expired": 0,
    "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -139,12 +139,12 @@
    "url": "https://www.wto.org/library/rss/latest_news_e.xml",
    "error": "",
    "received": 10,
-   "expired": 8,
-   "offTopic": 1,
+   "expired": 10,
+   "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 1,
-   "status": "ok"
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 0,
+   "status": "empty"
   },
   {
    "id": "un",
@@ -153,11 +153,11 @@
    "url": "https://news.un.org/feed/subscribe/en/news/topic/peace-and-security/feed/rss.xml",
    "error": "",
    "received": 30,
-   "expired": 19,
-   "offTopic": 6,
+   "expired": 20,
+   "offTopic": 8,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 5,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 2,
    "status": "ok"
   },
   {
@@ -167,10 +167,10 @@
    "url": "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofforeignaffairstradeanddevelopment&sort=publishedDate&orderBy=desc&pick=50&format=atom",
    "error": "",
    "received": 50,
-   "expired": 47,
-   "offTopic": 3,
+   "expired": 48,
+   "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 0,
    "status": "empty"
   },
@@ -180,12 +180,12 @@
    "official": false,
    "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
    "error": "",
-   "received": 24,
+   "received": 28,
    "expired": 0,
-   "offTopic": 16,
+   "offTopic": 22,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 9,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 13,
    "status": "ok"
   },
   {
@@ -195,11 +195,11 @@
    "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
    "error": "",
    "received": 50,
-   "expired": 16,
-   "offTopic": 27,
+   "expired": 23,
+   "offTopic": 23,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 7,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 4,
    "status": "ok"
   },
   {
@@ -210,10 +210,10 @@
    "error": "",
    "received": 45,
    "expired": 0,
-   "offTopic": 37,
+   "offTopic": 29,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 8,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 21,
    "status": "ok"
   },
   {
@@ -223,11 +223,11 @@
    "url": "https://www.theguardian.com/business/economics/rss",
    "error": "",
    "received": 20,
-   "expired": 6,
-   "offTopic": 4,
+   "expired": 7,
+   "offTopic": 6,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 10,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 7,
    "status": "ok"
   },
   {
@@ -238,10 +238,10 @@
    "error": "",
    "received": 25,
    "expired": 0,
-   "offTopic": 19,
+   "offTopic": 14,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 9,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 20,
    "status": "ok"
   },
   {
@@ -251,11 +251,11 @@
    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258",
    "error": "",
    "received": 30,
-   "expired": 26,
+   "expired": 27,
    "offTopic": 2,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 2,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 1,
    "status": "ok"
   },
   {
@@ -265,11 +265,11 @@
    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=19836768",
    "error": "",
    "received": 30,
-   "expired": 22,
-   "offTopic": 2,
+   "expired": 24,
+   "offTopic": 1,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 6,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 5,
    "status": "ok"
   },
   {
@@ -279,11 +279,11 @@
    "url": "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100727362",
    "error": "",
    "received": 30,
-   "expired": 1,
-   "offTopic": 17,
+   "expired": 0,
+   "offTopic": 15,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 13,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 22,
    "status": "ok"
   },
   {
@@ -292,12 +292,12 @@
    "official": false,
    "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
    "error": "",
-   "received": 53,
+   "received": 57,
    "expired": 0,
-   "offTopic": 31,
+   "offTopic": 41,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 22,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 38,
    "status": "ok"
   },
   {
@@ -307,10 +307,10 @@
    "url": "https://rss.nytimes.com/services/xml/rss/nyt/Economy.xml",
    "error": "",
    "received": 20,
-   "expired": 16,
-   "offTopic": 2,
+   "expired": 17,
+   "offTopic": 1,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
+   "lastSuccess": "2026-12-30T00:40:22Z",
    "itemCount": 2,
    "status": "ok"
   },
@@ -322,20 +322,2849 @@
    "error": "",
    "received": 15,
    "expired": 0,
-   "offTopic": 4,
+   "offTopic": 0,
    "futureDated": 0,
-   "lastSuccess": "2026-12-28T03:13:59Z",
-   "itemCount": 11,
+   "lastSuccess": "2026-12-30T00:40:22Z",
+   "itemCount": 26,
    "status": "ok"
   }
  ],
  "items": [
   {
+   "headline": "Stock futures flat as Santa rally wavers, traders brace for Fed minutes: Live updates",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-30T00:24:26Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/stock-market-today-live-updates.html",
+   "id": "ac365e8f76b1",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "US and Cuba trade verbal blows in tense UN security council meeting – as it happened",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-30T00:19:55Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/live/2026/dec/29/us-cuba-strikes-live-updates-protests-un-security-council-meeting",
+   "id": "fe13eb4177b1",
+   "categories": [
+    "Conflict",
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Trade development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba",
+     "US"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Iran war live: Trump says Tehran ‘desperate’ for deal; Yemen fighting rages",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-30T00:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/liveblog/2026/12/30/iran-war-live-trump-says-tehran-desperate-for-deal-yemen-fighting-rages?traffic_source=rss",
+   "id": "726bb41b7806",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Iran",
+    "id": "IRN",
+    "lon": 54.2855,
+    "lat": 32.5189,
+    "precision": "country",
+    "places": [
+     "Tehran",
+     "Iran"
+    ],
+    "mentions": [
+     "Yemen"
+    ],
+    "reason": "Event location from Tehran, Iran. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Can Saudi Arabia Secure a Houthi Truce in 2027?",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-30T00:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Geopolitics/Middle-East/Can-Saudi-Arabia-Secure-a-Houthi-Truce-in-2027.html",
+   "id": "6a02060b3c1b",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Saudi Arabia"
+    ],
+    "mentions": [
+     "Saudi Arabia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "China's stock market is headed for its worst year since 2022. Here’s what to expect in 2027",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T23:59:49Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/30/china-stock-slump-ai-2027.html",
+   "id": "0be12005835f",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "China",
+    "id": "CHN",
+    "lon": 103.8654,
+    "lat": 36.6094,
+    "precision": "country",
+    "places": [
+     "China"
+    ],
+    "mentions": [],
+    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "What roles did Marco Rubio and Pete Hegseth play in US strikes on Cuba?",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T23:44:52Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/what-roles-did-marco-rubio-and-pete-hegseth-play-in-us-strikes-on-cuba?traffic_source=rss",
+   "id": "c2b31cb611f1",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "ambiguous",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba",
+     "US"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "More than one event location: Cuba, United States of America."
+   }
+  },
+  {
+   "headline": "Iran warns Seoul over expanding naval operations near Strait of Hormuz",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T23:42:03Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/iran-warns-seoul-over-expanding-naval-operations-near-strait-of-hormuz?traffic_source=rss",
+   "id": "d7abaf818ef9",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Hormuz",
+     "Seoul",
+     "Iran"
+    ],
+    "mentions": [
+     "South Korea",
+     "Iran"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Zelenskyy warns Russia planning significant New Year’s Eve missile attack",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T23:24:49Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/zelenskyy-warns-russia-planning-massive-new-years-eve-missile-strike?traffic_source=rss",
+   "id": "1481f0d3b68b",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Russia"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Palestinian-American father held in Israel’s Ofer prison without charge",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T23:12:08Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/29/palestinian-american-father-held-in-israels-ofer-prison-without-charge?traffic_source=rss",
+   "id": "c0091db1a681",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Israel",
+    "id": "ISR",
+    "lon": 35.0039,
+    "lat": 31.4849,
+    "precision": "country",
+    "places": [
+     "Israel"
+    ],
+    "mentions": [
+     "Palestine",
+     "United States of America"
+    ],
+    "reason": "Event location from Israel. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Why India Just Joined Trump’s Secretive 100-Year Venezuela Oil Power Play",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T23:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Crude-Oil/Why-India-Just-Joined-Trumps-Secretive-100-Year-Venezuela-Oil-Power-Play.html",
+   "id": "fcc00bc65d1b",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Venezuela",
+     "India"
+    ],
+    "mentions": [
+     "Venezuela",
+     "India"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "The U.S. strike on Cuba is roundly criticized at an emergency meeting of the U.N. Security Council.",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T22:45:09Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/live/2026/12/29/world/cuba-us-strikes-trump/cuba-attack-un-security-council",
+   "id": "994a9d4da79e",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Congress Plans to Vote Next Week on Halting Military Action in Cuba",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T22:32:24Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/americas/congress-military-action-cuba.html",
+   "id": "2ae44ccb47d3",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "API Sees US Crude Inventories Surging",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T22:19:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/API-See-US-Crude-Inventories-Surging.html",
+   "id": "5d85c10d98c9",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "US"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Analysts Question Cuba's Threat to U.S. Oil and LNG Exports",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T22:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Crude-Oil/Analysts-Question-Cubas-Threat-to-US-Oil-and-LNG-Exports.html",
+   "id": "f68082faec89",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 9,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 3,
+      "reason": "European gas exposure (Tenaz)"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Trump likely violating constitution with Truth Social posts fed to Wall Street, judge finds",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T21:59:52Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/us-news/2026/dec/29/trump-judge-truth-social-wall-street",
+   "id": "426470f51160",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Could Havana invoke Cuba’s ‘War of the Whole People’ doctrine?",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T21:44:57Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/could-havana-invoke-cubas-war-of-the-whole-people-doctrine?traffic_source=rss",
+   "id": "c9f983f74c32",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Hezbollah supporters block Beirut roads over push to disarm group",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T21:39:58Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/29/hezbollah-supporters-block-beirut-roads-over-push-to-disarm-group?traffic_source=rss",
+   "id": "d03dc387c6c5",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Lebanon",
+    "id": "LBN",
+    "lon": 35.871,
+    "lat": 33.9118,
+    "precision": "country",
+    "places": [
+     "Beirut"
+    ],
+    "mentions": [],
+    "reason": "Event location from Beirut. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "U.S. Attack on Cuba Comes After Year of Economic Crisis and Blackouts",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T21:17:53Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/americas/cuba-strikes-blackouts-food-economy.html",
+   "id": "022f188f4a4b",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Number of Palestinians killed in Gaza passes 75,000 as girl, 10, is latest victim",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T21:16:47Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/29/death-toll-rising-gaza-despite-change-israel-change-of-government",
+   "id": "ecbcb05fb2db",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Palestine",
+    "id": "PSX",
+    "lon": 35.2733,
+    "lat": 31.9411,
+    "precision": "country",
+    "places": [
+     "Gaza"
+    ],
+    "mentions": [],
+    "reason": "Event location from Gaza. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "10-year Treasury yield tops 5.06% as investors look ahead to Fed minutes",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T21:11:17Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/treasury-yields-holiday-week.html",
+   "id": "e1119790caac",
+   "categories": [
+    "Central banks",
+    "Macro data"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Wars Cost Energy Importers $680 Billion in Extra Fuel Costs",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T21:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/Wars-Cost-Energy-Importers-680-Billion-in-Extra-Fuel-Costs.html",
+   "id": "d032b065a061",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "US defends attack on Cuba after fierce criticism from China and Russia at emergency UN meeting",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-29T20:40:58Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cm4gg0p7ljnyo?at_medium=RSS&at_campaign=rss",
+   "id": "519e518a2229",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "Russia",
+     "China",
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Houthis: Saudi Airstrike Kills at Least 35 in Red Sea Port City",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T20:39:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/Houthis-Saudi-Airstrike-Kills-at-Least-35-in-Red-Sea-Port-City.html",
+   "id": "7a8fb27b0f81",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Saudi"
+    ],
+    "mentions": [
+     "Saudi Arabia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Colombia Turns to More Imported LNG as Domestic Production Falls",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T20:30:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/Colombia-Turns-to-More-Imported-LNG-as-Domestic-Production-Falls.html",
+   "id": "a5236a6689b1",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 7,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 3,
+      "reason": "European gas exposure (Tenaz)"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Colombia",
+    "id": "COL",
+    "lon": -73.0777,
+    "lat": 3.9272,
+    "precision": "country",
+    "places": [
+     "Colombia"
+    ],
+    "mentions": [],
+    "reason": "Event location from Colombia. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "‘Hands off Cuba’: Protests continue over US air strikes",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T20:01:36Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/29/hands-off-cuba-protests-continue-over-us-air-strikes?traffic_source=rss",
+   "id": "d22f96ef20c1",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba",
+     "US"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Renewables Are Cutting Power Prices, but Europe Still Has a Gas Problem",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T20:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Alternative-Energy/Renewable-Energy/Renewables-Are-Cutting-Power-Prices-but-Europe-Still-Has-a-Gas-Problem.html",
+   "id": "8fccdd0e2b81",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Putin Apologized For Missile Over Finland. Here’s What We Know",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T19:39:46Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/europe/finland-russia-missile-putin-apology.html",
+   "id": "2fab961a0927",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Finland"
+    ],
+    "mentions": [
+     "Finland"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "UN Security Council members spar over US strike on Cuba, international law",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T19:15:05Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/un-security-council-members-spar-over-us-strike-on-cuba-international-law?traffic_source=rss",
+   "id": "af9e01cae359",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Israel joining UNICEF board despite killing over 20,000 children",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T19:13:28Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/news/2026/12/29/israel-joining-unicef-board-despite-killing-over-20000-children?traffic_source=rss",
+   "id": "7cd7f19474fb",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Israel",
+    "id": "ISR",
+    "lon": 35.0039,
+    "lat": 31.4849,
+    "precision": "country",
+    "places": [
+     "Israel"
+    ],
+    "mentions": [],
+    "reason": "Event location from Israel. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "What Comes Next for Cuba After the U.S. Strikes on Havana?",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T19:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Geopolitics/International/What-Comes-Next-for-Cuba-After-the-US-Strikes-on-Havana.html",
+   "id": "8ceb48d964dc",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Havana"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Havana. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Burnham says UK ‘can’t support’ Trump’s strikes on Cuba as ministers urge de-escalation",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T18:57:39Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/politics/2026/dec/29/uk-us-cuba-strike-ed-miliband",
+   "id": "f7240dfc5e2e",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United Kingdom"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "US envoy likens Cuba to Houthis at emergency UN meeting",
+   "publisher": "Al Jazeera",
+   "providerId": "aljazeera",
+   "official": false,
+   "published_at": "2026-12-29T18:52:52Z",
+   "time_precision": "time",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/29/us-envoy-likens-cuba-to-houthis-at-emergency-un-meeting?traffic_source=rss",
+   "id": "f84dcc7b8fd8",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba",
+     "US"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "The Trillion-Dollar Race to Fix the World’s Power Grids",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T18:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Energy-General/The-Trillion-Dollar-Race-to-Fix-the-Worlds-Power-Grids.html",
+   "id": "77f1040f1248",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Cuba Strike Threatens Key U.S. Oil and Gas Shipping Route",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T17:31:00Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/business/trump-cuba-strikes-us-oil-gas-shipping.html",
+   "id": "0e13583fc097",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United States of America",
+    "id": "USA",
+    "lon": -99.0602,
+    "lat": 39.5016,
+    "precision": "country",
+    "places": [
+     "U.S."
+    ],
+    "mentions": [
+     "Cuba"
+    ],
+    "reason": "Event location from U.S.. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Brent Near $90, Russian Oil Below $50 as Discounts Hit Records",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T17:30:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/Brent-Near-90-Russian-Oil-Below-50-as-Discounts-Hit-Records.html",
+   "id": "13753391e980",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Russian"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Dozens of Polymarket accounts placed bets on US strike on Cuba hours before military action – report",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T17:22:00Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/29/polymarket-bets-us-attack-cuba",
+   "id": "c84ae6f2c24f",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "How Long Could Cuba Hold Out Against a US Invasion?",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T17:00:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Geopolitics/North-America/How-Long-Could-Cuba-Hold-Out-Against-a-US-Invasion.html",
+   "id": "5e0dca3ecf02",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Cuba",
+     "US"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Trump’s Strike on Cuba Could Embolden China on Taiwan",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T16:47:55Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/asia/trump-cuba-taiwan-china.html",
+   "id": "5c90c7a52081",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 1,
+      "reason": "1 other publisher"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "What Trump’s Cuba strike could mean for China’s Taiwan plans",
+     "publisher": "CNBC",
+     "providerId": "cnbc-world",
+     "official": false,
+     "published_at": "2026-12-29T21:31:47Z",
+     "time_precision": "time",
+     "link": "https://www.cnbc.com/2026/12/29/trump-cuba-china-taiwan.html"
+    }
+   ],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "Taiwan",
+     "China"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Dozens Killed in Saudi Strikes on Red Sea Port City in Yemen, Houthis Say",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T16:47:42Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/middleeast/saudi-strikes-mokha-yemen-houthis.html",
+   "id": "b2f386e079f9",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Yemen",
+    "id": "YEM",
+    "lon": 47.535,
+    "lat": 15.9132,
+    "precision": "country",
+    "places": [
+     "Yemen"
+    ],
+    "mentions": [
+     "Saudi Arabia"
+    ],
+    "reason": "Event location from Yemen. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Finland's president tells BBC how Putin apologised for downed Russian missile",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-29T16:44:33Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/videos/c64gg0w0x2j3o?at_medium=RSS&at_campaign=rss",
+   "id": "0f8809cd5e5a",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Finland",
+    "id": "FIN",
+    "lon": 26.2118,
+    "lat": 64.5041,
+    "precision": "country",
+    "places": [
+     "Finland"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Finland. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Dangote Refinery Increasingly Relies on Domestic Nigerian Crude",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T16:30:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/Dangote-Refinery-Increasingly-Relies-on-Domestic-Nigerian-Crude.html",
+   "id": "4c1087fe56a0",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Nigerian"
+    ],
+    "mentions": [
+     "Nigeria"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Hormuz Tensions Keep Brent Above $90 Into Year-End",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T16:15:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Energy/Crude-Oil/Hormuz-Tensions-Keep-Brent-Above-90-Into-Year-End.html",
+   "id": "7eb36e0d982f",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Hormuz"
+    ],
+    "mentions": [],
+    "reason": "Hormuz is a strait. No country was named as the event location."
+   }
+  },
+  {
+   "headline": "Hezbollah Rebuilt With Aid of Ousted Assad’s Regime’s Arms in Syria",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T15:51:46Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/middleeast/hezbollah-rebuilding-syria.html",
+   "id": "e0a6c5e92c2a",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Syria",
+    "id": "SYR",
+    "lon": 38.5442,
+    "lat": 35.0126,
+    "precision": "country",
+    "places": [
+     "Syria"
+    ],
+    "mentions": [],
+    "reason": "Event location from Syria. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "UAE’s Economy to Surge 9.4% in 2027 as Oil Output Jumps",
+   "publisher": "OilPrice.com",
+   "providerId": "oilprice",
+   "official": false,
+   "published_at": "2026-12-29T15:30:00Z",
+   "time_precision": "time",
+   "link": "https://oilprice.com/Latest-Energy-News/World-News/UAEs-Economy-to-Surge-94-in-2027-as-Oil-Output-Jumps.html",
+   "id": "2f28aa56e049",
+   "categories": [
+    "Macro data",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 7,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United Arab Emirates",
+    "id": "ARE",
+    "lon": 54.2067,
+    "lat": 23.8686,
+    "precision": "country",
+    "places": [
+     "UAE"
+    ],
+    "mentions": [],
+    "reason": "Event location from UAE. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Europe needs cohesion and courage to tackle China’s economic threat and avoid further tilt to right | George Magnus",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-29T15:00:02Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/29/europe-needs-cohesion-and-courage-to-tackle-chinas-economic-threat-and-avoid-further-tilt-to-right",
+   "id": "125f12d2f2e4",
+   "categories": [
+    "Macro data"
+   ],
+   "importance": {
+    "score": 3,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Economic or fiscal development"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "China",
+    "id": "CHN",
+    "lon": 103.8654,
+    "lat": 36.6094,
+    "precision": "country",
+    "places": [
+     "China"
+    ],
+    "mentions": [],
+    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "U.S. natural gas pipeline exports to Mexico hit record high in 3rd quarter 2026",
+   "publisher": "US Energy Information Administration",
+   "providerId": "eia",
+   "official": true,
+   "published_at": "2026-12-29T14:00:00Z",
+   "time_precision": "time",
+   "link": "https://www.eia.gov/todayinenergy/detail.php?id=68664",
+   "id": "b292a1d48428",
+   "categories": [
+    "Sanctions and trade",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 8,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Trade development"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Mexico",
+     "U.S."
+    ],
+    "mentions": [
+     "Mexico",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Hezbollah Has New Arms Smugglers. Here’s How We Met Them.",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T13:56:48Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/middleeast/hezbollah-syria-reporting.html",
+   "id": "31385e97efe7",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Trump says U.S. has 'total control' of Hormuz as Iran questions Washington's commitment to talks",
+   "publisher": "CNBC",
+   "providerId": "cnbc-energy",
+   "official": false,
+   "published_at": "2026-12-29T13:00:11Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/us-trump-iran-war-oil.html",
+   "id": "c1a840c46f27",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United States of America",
+    "id": "USA",
+    "lon": -99.0602,
+    "lat": 39.5016,
+    "precision": "country",
+    "places": [
+     "Washington"
+    ],
+    "mentions": [
+     "Iran"
+    ],
+    "reason": "Event location from Washington. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "China reportedly scoops up U.S. soybeans, nears 25-million-ton purchase target",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T12:53:48Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/china-reportedly-scoops-up-us-soybeans-nears-25-million-ton-purchase-target.html",
+   "id": "a39f47fc2464",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "China",
+     "U.S."
+    ],
+    "mentions": [
+     "China",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "A rare near-apology from Putin – but was Finland incursion really an accident?",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T12:08:45Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/29/putin-apology-finland-missile-incursion-russia",
+   "id": "fe1d756f51e5",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Finland"
+    ],
+    "mentions": [
+     "Finland"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Security Council LIVE: US attack on Cuba",
+   "publisher": "UN News",
+   "providerId": "un",
+   "official": true,
+   "published_at": "2026-12-29T12:00:00Z",
+   "time_precision": "time",
+   "link": "https://news.un.org/feed/view/en/story/2026/12/1169085",
+   "id": "2af467eb67dd",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     },
+     {
+      "points": 1,
+      "reason": "1 other publisher"
+     }
+    ]
+   },
+   "alsoReported": [
+    {
+     "headline": "US isolated as UN security council members condemn attack on Cuba",
+     "publisher": "The Guardian",
+     "providerId": "guardian-world",
+     "official": false,
+     "published_at": "2026-12-29T21:44:29Z",
+     "time_precision": "time",
+     "link": "https://www.theguardian.com/world/2026/dec/29/us-isolated-un-security-council-condemn-attack-cuba-trump"
+    }
+   ],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Record-high gas prices, AI and inflation: the 2026 US economy in six charts",
+   "publisher": "The Guardian",
+   "providerId": "guardian-economics",
+   "official": false,
+   "published_at": "2026-12-29T11:00:50Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/business/2026/dec/29/us-economy-in-charts-2026",
+   "id": "c57244ab944d",
+   "categories": [
+    "Macro data",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 8,
+    "tier": "High",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Major economic release"
+     },
+     {
+      "points": 4,
+      "reason": "Energy supply or price shock"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "US"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "U.S. strikes on Cuba disrupted flights. What travel insurance may cover",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T10:23:53Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/28/cuba-flight-disruptions-travel-insurance-refunds.html",
+   "id": "b89e3c934560",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "‘Make It Impossible’: How Ukraine’s Strikes Isolated Russian-Held Crimea",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T10:01:46Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/europe/crimea-isolation-bridge-strikes.html",
+   "id": "bb75c22fcf8b",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [
+     "Russia"
+    ],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Witnesses describe ‘war zone-like’ moment jetski ploughed into swimmers at Melbourne beach, killing two",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T08:56:50Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/australia-news/2026/dec/29/altona-beach-melbourne-jetski-deaths-dallas-man-melton-west-teenage-girl-ntwnfb",
+   "id": "94bfa5627358",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Pro-Cuba rallies held across Australia to denounce US military strikes",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T08:19:45Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/australia-news/2026/dec/29/pro-cuba-rallies-held-across-australia-to-denounce-us-military-strikes",
+   "id": "d900bc029b77",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Australia",
+    "id": "AUS",
+    "lon": 134.3761,
+    "lat": -25.5608,
+    "precision": "country",
+    "places": [
+     "Australia"
+    ],
+    "mentions": [
+     "Cuba",
+     "United States of America"
+    ],
+    "reason": "Event location from Australia. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Strikes on Cuba Highlight Latin America’s Split Over U.S. Policy",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T07:33:26Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/28/world/americas/cuba-us-attack-trump-latin-america.html",
+   "id": "6e243bcb3f5d",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Ukraine on track to connect most renewable energy in almost five years",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-29T06:00:42Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/environment/2026/dec/29/ukraine-renewable-energy-wind-solar-power",
+   "id": "bae43cbc4ba5",
+   "categories": [
+    "Conflict",
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     },
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Ukraine",
+    "id": "UKR",
+    "lon": 31.2291,
+    "lat": 49.1488,
+    "precision": "country",
+    "places": [
+     "Ukraine"
+    ],
+    "mentions": [],
+    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "2026 Was a Year of Gold-Fueled Chaos",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-29T05:01:22Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/29/world/americas/gold-rush-disease-ebola-tuberculosis-mining-deaths.html",
+   "id": "301d26c514e9",
+   "categories": [
+    "Energy and commodities"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Commodity market"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Tougher U.S. chip curbs put Washington and Beijing’s trade truce to test",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T04:42:42Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/chip-export-bill-us-china.html",
+   "id": "0837c78a6ec2",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "United States of America",
+    "id": "USA",
+    "lon": -99.0602,
+    "lat": 39.5016,
+    "precision": "country",
+    "places": [
+     "Washington"
+    ],
+    "mentions": [],
+    "reason": "Event location from Washington. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "The Iran war tested crypto. Here's how Dubai and bitcoin fared",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-29T03:44:43Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/29/dubai-crypto-iran-war-bitcoin.html",
+   "id": "e628589146d0",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Dubai",
+     "Iran"
+    ],
+    "mentions": [
+     "United Arab Emirates",
+     "Iran"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Democrats push war powers measure after Trump's strikes on Cuba",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-29T01:41:10Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/articles/cwe99ne5gngdo?at_medium=RSS&at_campaign=rss",
+   "id": "08fc61e8b932",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Bombs and severed ties: What's next after US strikes on Cuba?",
+   "publisher": "BBC News",
+   "providerId": "bbc-world",
+   "official": false,
+   "published_at": "2026-12-29T01:01:47Z",
+   "time_precision": "time",
+   "link": "https://www.bbc.co.uk/news/videos/c6n88rgk1e30o?at_medium=RSS&at_campaign=rss",
+   "id": "eed1caffdd00",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Average Contract Interest Rates on Loans and Discounts (Nov.)",
+   "publisher": "Bank of Japan",
+   "providerId": "boj",
+   "official": true,
+   "published_at": "2026-12-28T23:50:00Z",
+   "time_precision": "time",
+   "link": "http://www.boj.or.jp/en/statistics/dl/loan/yaku/yaku2611.pdf",
+   "id": "bc1b00cb948d",
+   "categories": [
+    "Central banks"
+   ],
+   "importance": {
+    "score": 5,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 3,
+      "reason": "Central bank policy"
+     },
+     {
+      "points": 2,
+      "reason": "Official source"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "What to Know About the U.S. Military Strikes on Cuba",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-28T23:45:02Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/28/world/americas/cuba-us-attack-strikes.html",
+   "id": "8a24f0f76c06",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Cuba",
+    "id": "CUB",
+    "lon": -78.9607,
+    "lat": 21.6318,
+    "precision": "country",
+    "places": [
+     "Cuba"
+    ],
+    "mentions": [
+     "United States of America"
+    ],
+    "reason": "Event location from Cuba. Marker is the country centroid from Natural Earth, not a street address."
+   }
+  },
+  {
+   "headline": "Trump’s Remarks on Taiwan Hint at Major Policy Change",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-28T22:50:08Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/28/us/politics/trump-taiwan-china.html",
+   "id": "a460c261e052",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Taiwan"
+    ],
+    "mentions": [
+     "Taiwan"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Attacks on Arab Citizens by Israeli Protesters Create Climate of Fear",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-28T22:15:01Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/28/world/middleeast/arab-citizen-attacks-israeli-protesters.html",
+   "id": "4d6c862d245f",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Israeli"
+    ],
+    "mentions": [
+     "Israel"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Taiwan Rejects Trump’s Claim that Island is Part of China",
+   "publisher": "The New York Times",
+   "providerId": "nyt-world",
+   "official": false,
+   "published_at": "2026-12-28T22:09:52Z",
+   "time_precision": "time",
+   "link": "https://www.nytimes.com/2026/12/28/world/asia/taiwan-trump-china-chips.html",
+   "id": "9259aeb522c6",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Taiwan",
+     "China"
+    ],
+    "mentions": [
+     "Taiwan",
+     "China"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Iran dismisses leaked US talks proposal as spin before ‘another attack’",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-28T17:16:46Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/28/iran-dismisses-us-proposal-of-direct-talks",
+   "id": "26cf87c73fa2",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Iran",
+     "US"
+    ],
+    "mentions": [
+     "Iran",
+     "United States of America"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
    "headline": "The Federal Reserve is the 'most dangerous enemy' of the U.S., Trump says, calling for lower rates",
    "publisher": "CNBC",
    "providerId": "cnbc-world",
    "official": false,
-   "published_at": "2026-12-28T02:29:02Z",
+   "published_at": "2026-12-28T14:33:25Z",
    "time_precision": "time",
    "link": "https://www.cnbc.com/2026/12/28/trump-fed-rates-inflation-warsh.html",
    "id": "3c7ecbbeb993",
@@ -368,6 +3197,166 @@
      "United States of America"
     ],
     "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Trump says he will let export control bill become law without his signature",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-28T14:21:13Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+   "id": "10510f02a618",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "unlocated",
+    "role": "",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [],
+    "mentions": [],
+    "reason": "No explicit place reference."
+   }
+  },
+  {
+   "headline": "Israeli court upholds detention of Palestinian peace activist without trial",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-28T13:02:52Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/28/israel-detention-palestinian-activist-mahdi-tounsi",
+   "id": "6e018c628c1f",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 2,
+    "tier": "Low",
+    "reasons": [
+     {
+      "points": 2,
+      "reason": "Geopolitical tension"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Palestinian",
+     "Israeli"
+    ],
+    "mentions": [
+     "Palestine",
+     "Israel"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Trump could hike tariffs on Canadian vehicles and auto parts to 50% on Jan. 1",
+   "publisher": "CNBC",
+   "providerId": "cnbc-world",
+   "official": false,
+   "published_at": "2026-12-28T13:00:41Z",
+   "time_precision": "time",
+   "link": "https://www.cnbc.com/2026/12/28/trump-canada-auto-tariffs-jan-1.html",
+   "id": "11c3f79a98c7",
+   "categories": [
+    "Sanctions and trade"
+   ],
+   "importance": {
+    "score": 6,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Sanctions, tariffs or export controls"
+     },
+     {
+      "points": 2,
+      "reason": "Canadian dollar or energy exposure"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "mentioned",
+    "role": "mention",
+    "country": "",
+    "id": "",
+    "lon": null,
+    "lat": null,
+    "precision": "",
+    "places": [
+     "Canadian"
+    ],
+    "mentions": [
+     "Canada"
+    ],
+    "reason": "Country named, but not as the place of an event."
+   }
+  },
+  {
+   "headline": "Monday briefing: ‘It doesn’t feel like a ceasefire’ – the reality of daily life in Gaza",
+   "publisher": "The Guardian",
+   "providerId": "guardian-world",
+   "official": false,
+   "published_at": "2026-12-28T06:40:12Z",
+   "time_precision": "time",
+   "link": "https://www.theguardian.com/world/2026/dec/28/monday-briefing-it-doesnt-feel-like-a-ceasefire-the-reality-of-daily-life-in-gaza",
+   "id": "621fe59684ea",
+   "categories": [
+    "Conflict"
+   ],
+   "importance": {
+    "score": 4,
+    "tier": "Medium",
+    "reasons": [
+     {
+      "points": 4,
+      "reason": "Armed conflict or ceasefire"
+     }
+    ]
+   },
+   "alsoReported": [],
+   "location": {
+    "status": "located",
+    "role": "event",
+    "country": "Palestine",
+    "id": "PSX",
+    "lon": 35.2733,
+    "lat": 31.9411,
+    "precision": "country",
+    "places": [
+     "Gaza"
+    ],
+    "mentions": [],
+    "reason": "Event location from Gaza. Marker is the country centroid from Natural Earth, not a street address."
    }
   },
   {
@@ -652,42 +3641,6 @@
      "Ukraine"
     ],
     "reason": "Event location from Russia. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "Trump says he will let export-control bill become law without his signature",
-   "publisher": "CNBC",
-   "providerId": "cnbc-world",
-   "official": false,
-   "published_at": "2026-12-27T22:58:31Z",
-   "time_precision": "time",
-   "link": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
-   "id": "10510f02a618",
-   "categories": [
-    "Sanctions and trade"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Trade development"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
    }
   },
   {
@@ -3915,1056 +6868,6 @@
      {
       "points": 2,
       "reason": "Trade development"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "Why TV prices are beating inflation",
-   "publisher": "BBC News",
-   "providerId": "bbc-business",
-   "official": false,
-   "published_at": "2026-12-23T00:01:37Z",
-   "time_precision": "time",
-   "link": "https://www.bbc.co.uk/news/articles/cw0740mk59ydo?at_medium=RSS&at_campaign=rss",
-   "id": "db0cc24449f2",
-   "categories": [
-    "Macro data"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Major economic release"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
-   "publisher": "Bank of Japan",
-   "providerId": "boj",
-   "official": true,
-   "published_at": "2026-12-22T23:50:00Z",
-   "time_precision": "time",
-   "link": "http://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf",
-   "id": "0559d76422fe",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 5,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [
-    {
-     "headline": "Minutes of the Monetary Policy Meeting on October 29 and 30, 2026",
-     "publisher": "Bank of Japan",
-     "providerId": "boj",
-     "official": true,
-     "published_at": "2026-12-22T23:50:00Z",
-     "time_precision": "time",
-     "link": "https://www.boj.or.jp/en/mopo/mpmsche_minu/minu_2026/g261030.pdf"
-    }
-   ],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "The Guardian view on Javier Milei’s recession: the familiar failures of free-market fundamentalism | Editorial",
-   "publisher": "The Guardian",
-   "providerId": "guardian-economics",
-   "official": false,
-   "published_at": "2026-12-22T18:25:10Z",
-   "time_precision": "time",
-   "link": "https://www.theguardian.com/commentisfree/2026/dec/22/the-guardian-view-on-javier-mileis-recession-the-familiar-failures-of-free-market-fundamentalism",
-   "id": "81c86697284d",
-   "categories": [
-    "Macro data"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Major economic release"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "Oil price jumps over 3% after latest Middle East tanker attacks – as it happened",
-   "publisher": "The Guardian",
-   "providerId": "guardian-economics",
-   "official": false,
-   "published_at": "2026-12-22T15:00:20Z",
-   "time_precision": "time",
-   "link": "https://www.theguardian.com/business/live/2026/dec/22/uk-economy-living-standards-growth-downgraded-government-borrowing-latest-news-updatesness-live",
-   "id": "8fd32df75cb3",
-   "categories": [
-    "Energy and commodities"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Energy supply or price shock"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "Britain may veto Argentina joining trade deal over ‘economic warfare’ against Falklands",
-   "publisher": "The Guardian",
-   "providerId": "guardian-economics",
-   "official": false,
-   "published_at": "2026-12-22T15:00:06Z",
-   "time_precision": "time",
-   "link": "https://www.theguardian.com/uk-news/2026/dec/22/britain-may-veto-argentina-joining-trade-deal-over-economic-warfare-against-falklands",
-   "id": "a9562e3ead3c",
-   "categories": [
-    "Macro data",
-    "Sanctions and trade"
-   ],
-   "importance": {
-    "score": 7,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Economic or fiscal development"
-     },
-     {
-      "points": 4,
-      "reason": "Sanctions, tariffs or export controls"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Argentina",
-     "Britain"
-    ],
-    "mentions": [
-     "Argentina",
-     "United Kingdom"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Trump says Democrats gave Iran a 'Hope Certificate' after Senate defense bill vote",
-   "publisher": "CNBC",
-   "providerId": "cnbc-energy",
-   "official": false,
-   "published_at": "2026-12-22T14:59:50Z",
-   "time_precision": "time",
-   "link": "https://www.cnbc.com/2026/12/22/us-iran-war-trump-defense-bill-hormuz.html",
-   "id": "ac4a81b12381",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Geopolitical tension"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Iran"
-    ],
-    "mentions": [
-     "Iran"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "China and EU criticise US move to restrict AI chip exports",
-   "publisher": "BBC News",
-   "providerId": "bbc-business",
-   "official": false,
-   "published_at": "2026-12-22T14:38:28Z",
-   "time_precision": "time",
-   "link": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss",
-   "id": "94ac4f93b603",
-   "categories": [
-    "Sanctions and trade"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Trade development"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "China",
-     "US"
-    ],
-    "mentions": [
-     "China",
-     "United States of America"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Childhood goes underground in Ukraine as fifth Christmas of full-scale war nears",
-   "publisher": "UN News",
-   "providerId": "un",
-   "official": true,
-   "published_at": "2026-12-22T12:00:00Z",
-   "time_precision": "time",
-   "link": "https://news.un.org/feed/view/en/story/2026/12/1169054",
-   "id": "566f2c62cbd6",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 6,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Armed conflict or ceasefire"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "Ukraine",
-    "id": "UKR",
-    "lon": 31.2291,
-    "lat": 49.1488,
-    "precision": "country",
-    "places": [
-     "Ukraine"
-    ],
-    "mentions": [],
-    "reason": "Event location from Ukraine. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "UK borrows less than expected in November as debt interest rates fall",
-   "publisher": "The Guardian",
-   "providerId": "guardian-economics",
-   "official": false,
-   "published_at": "2026-12-22T11:53:39Z",
-   "time_precision": "time",
-   "link": "https://www.theguardian.com/business/2026/dec/22/uk-government-borrowing-november-debt-interest-rates-ons",
-   "id": "10d1e125a170",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 3,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "United Kingdom",
-    "id": "GBR",
-    "lon": -2.658,
-    "lat": 53.8834,
-    "precision": "country",
-    "places": [
-     "UK"
-    ],
-    "mentions": [],
-    "reason": "Event location from UK. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "Bank of England statement: Persia International Bank Plc",
-   "publisher": "Bank of England",
-   "providerId": "boe",
-   "official": true,
-   "published_at": "2026-12-22T09:10:00Z",
-   "time_precision": "time",
-   "link": "https://www.bankofengland.co.uk/news/2026/december/bank-of-england-statement-persia-international-bank-plc",
-   "id": "c978cb5cbb85",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 5,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "England"
-    ],
-    "mentions": [
-     "United Kingdom"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Japanese Government Bonds Held by the Bank of Japan",
-   "publisher": "Bank of Japan",
-   "providerId": "boj",
-   "official": true,
-   "published_at": "2026-12-22T08:00:00Z",
-   "time_precision": "time",
-   "link": "http://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx",
-   "id": "cc7ea3631d6b",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     },
-     {
-      "points": -3,
-      "reason": "Routine notice or commentary"
-     }
-    ]
-   },
-   "alsoReported": [
-    {
-     "headline": "Japanese Government Bonds Held by the Bank of Japan",
-     "publisher": "Bank of Japan",
-     "providerId": "boj",
-     "official": true,
-     "published_at": "2026-12-22T08:00:00Z",
-     "time_precision": "time",
-     "link": "https://www.boj.or.jp/en/statistics/boj/other/mei/release/2026/mei261218.xlsx"
-    }
-   ],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Japanese",
-     "Japan"
-    ],
-    "mentions": [
-     "Japan"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Indicators for Core CPI",
-   "publisher": "Bank of Japan",
-   "providerId": "boj",
-   "official": true,
-   "published_at": "2026-12-22T05:00:00Z",
-   "time_precision": "time",
-   "link": "http://www.boj.or.jp/en/research/research_data/cpi/index.htm",
-   "id": "cca12182e804",
-   "categories": [
-    "Macro data"
-   ],
-   "importance": {
-    "score": 3,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Major economic release"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     },
-     {
-      "points": -3,
-      "reason": "Routine notice or commentary"
-     }
-    ]
-   },
-   "alsoReported": [
-    {
-     "headline": "Indicators for Core CPI",
-     "publisher": "Bank of Japan",
-     "providerId": "boj",
-     "official": true,
-     "published_at": "2026-12-22T05:00:00Z",
-     "time_precision": "time",
-     "link": "https://www.boj.or.jp/en/research/research_data/cpi/index.htm"
-    }
-   ],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "US passes bill to ban prediction market bets on death and war",
-   "publisher": "BBC News",
-   "providerId": "bbc-business",
-   "official": false,
-   "published_at": "2026-12-22T02:55:57Z",
-   "time_precision": "time",
-   "link": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo?at_medium=RSS&at_campaign=rss",
-   "id": "b09918d89a4d",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Armed conflict or ceasefire"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "United States of America",
-    "id": "USA",
-    "lon": -99.0602,
-    "lat": 39.5016,
-    "precision": "country",
-    "places": [
-     "US"
-    ],
-    "mentions": [],
-    "reason": "Event location from US. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "China's record-low bond yields are stoking worries of a Japan-style stagnation",
-   "publisher": "CNBC",
-   "providerId": "cnbc-economy",
-   "official": false,
-   "published_at": "2026-12-22T02:48:32Z",
-   "time_precision": "time",
-   "link": "https://www.cnbc.com/2026/12/22/china-bonds-record-low-stagnation-japan.html",
-   "id": "64960752b773",
-   "categories": [
-    "Macro data"
-   ],
-   "importance": {
-    "score": 3,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Economic or fiscal development"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "China",
-    "id": "CHN",
-    "lon": 103.8654,
-    "lat": 36.6094,
-    "precision": "country",
-    "places": [
-     "China"
-    ],
-    "mentions": [
-     "Japan"
-    ],
-    "reason": "Event location from China. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "Bank of Japan Accounts (December 20)",
-   "publisher": "Bank of Japan",
-   "providerId": "boj",
-   "official": true,
-   "published_at": "2026-12-22T01:00:00Z",
-   "time_precision": "time",
-   "link": "http://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm",
-   "id": "669b38a37a94",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     },
-     {
-      "points": -3,
-      "reason": "Routine notice or commentary"
-     }
-    ]
-   },
-   "alsoReported": [
-    {
-     "headline": "Bank of Japan Accounts (December 20)",
-     "publisher": "Bank of Japan",
-     "providerId": "boj",
-     "official": true,
-     "published_at": "2026-12-22T01:00:00Z",
-     "time_precision": "time",
-     "link": "https://www.boj.or.jp/en/statistics/boj/other/acmai/release/2026/ac261220.htm"
-    }
-   ],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Japan"
-    ],
-    "mentions": [
-     "Japan"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Republic of Korea gives CHF 61,500 to WTO Global Trust Fund and Chairs Programme",
-   "publisher": "World Trade Organization",
-   "providerId": "wto",
-   "official": true,
-   "published_at": "2026-12-22T00:00:00Z",
-   "time_precision": "time",
-   "link": "https://www.wto.org/english/news_e/news26_e/tech_22dec26_591_e.htm",
-   "id": "0b582beb1bfa",
-   "categories": [
-    "Sanctions and trade"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Trade development"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "South Korea",
-    "id": "KOR",
-    "lon": 127.8213,
-    "lat": 36.4276,
-    "precision": "country",
-    "places": [
-     "Republic of Korea"
-    ],
-    "mentions": [],
-    "reason": "Event location from Republic of Korea. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
-   "publisher": "Federal Reserve",
-   "providerId": "fed",
-   "official": true,
-   "published_at": "2026-12-21T21:00:00Z",
-   "time_precision": "time",
-   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
-   "id": "d531088ef6ed",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 5,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "Rubio confirms U.S. is not close to resolving Iran war as attacks in Hormuz continue",
-   "publisher": "CNBC",
-   "providerId": "cnbc-energy",
-   "official": false,
-   "published_at": "2026-12-21T16:02:38Z",
-   "time_precision": "time",
-   "link": "https://www.cnbc.com/2026/12/21/us-iran-war-trump-hormuz-rubio.html",
-   "id": "4946bfb8fb3f",
-   "categories": [
-    "Conflict",
-    "Energy and commodities"
-   ],
-   "importance": {
-    "score": 8,
-    "tier": "High",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Armed conflict or ceasefire"
-     },
-     {
-      "points": 4,
-      "reason": "Energy supply or price shock"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Hormuz",
-     "Iran",
-     "U.S."
-    ],
-    "mentions": [
-     "Iran",
-     "United States of America"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Anglo American shares fall amid Chilean copper mine pollution crisis; Imperial Brands rejects fourth takeover approach – business live",
-   "publisher": "The Guardian",
-   "providerId": "guardian-economics",
-   "official": false,
-   "published_at": "2026-12-21T15:30:55Z",
-   "time_precision": "time",
-   "link": "https://www.theguardian.com/business/live/2026/dec/21/stock-markets-us-clampdown-chip-exports-china-nvidia-latest-news-updates",
-   "id": "1951d39eb66e",
-   "categories": [
-    "Energy and commodities"
-   ],
-   "importance": {
-    "score": 2,
-    "tier": "Low",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Commodity market"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "American",
-     "Chilean"
-    ],
-    "mentions": [
-     "United States of America",
-     "Chile"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "EU natural gas storage levels are the lowest since 2012",
-   "publisher": "US Energy Information Administration",
-   "providerId": "eia",
-   "official": true,
-   "published_at": "2026-12-21T14:00:00Z",
-   "time_precision": "time",
-   "link": "https://www.eia.gov/todayinenergy/detail.php?id=68645",
-   "id": "b292a1d48428",
-   "categories": [
-    "Energy and commodities"
-   ],
-   "importance": {
-    "score": 9,
-    "tier": "High",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Energy supply or price shock"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     },
-     {
-      "points": 3,
-      "reason": "European gas exposure (Tenaz)"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "unlocated",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [],
-    "mentions": [],
-    "reason": "No explicit place reference."
-   }
-  },
-  {
-   "headline": "World News in Brief: Deadly attacks on Zaporizhzhia, drone strikes in Darfur, concern over MERS deaths in China",
-   "publisher": "UN News",
-   "providerId": "un",
-   "official": true,
-   "published_at": "2026-12-21T12:00:00Z",
-   "time_precision": "time",
-   "link": "https://news.un.org/feed/view/en/story/2026/12/1169043",
-   "id": "360a7ddb8c9d",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 6,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Armed conflict or ceasefire"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "ambiguous",
-    "role": "",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Zaporizhzhia",
-     "Darfur",
-     "China"
-    ],
-    "mentions": [
-     "Ukraine",
-     "Sudan",
-     "China"
-    ],
-    "reason": "More than one event location: Ukraine, Sudan, China."
-   }
-  },
-  {
-   "headline": "‘Real’ risk of security vacuum as UN peacekeepers prepare to leave Lebanon",
-   "publisher": "UN News",
-   "providerId": "un",
-   "official": true,
-   "published_at": "2026-12-21T12:00:00Z",
-   "time_precision": "time",
-   "link": "https://news.un.org/feed/view/en/story/2026/12/1169041",
-   "id": "1f105dc2f5e5",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 4,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 2,
-      "reason": "Geopolitical tension"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "mentioned",
-    "role": "mention",
-    "country": "",
-    "id": "",
-    "lon": null,
-    "lat": null,
-    "precision": "",
-    "places": [
-     "Lebanon"
-    ],
-    "mentions": [
-     "Lebanon"
-    ],
-    "reason": "Country named, but not as the place of an event."
-   }
-  },
-  {
-   "headline": "Security Council LIVE: Drones, displacement and a widening war in Sudan",
-   "publisher": "UN News",
-   "providerId": "un",
-   "official": true,
-   "published_at": "2026-12-21T12:00:00Z",
-   "time_precision": "time",
-   "link": "https://news.un.org/feed/view/en/story/2026/12/1169038",
-   "id": "7e1a5094fc29",
-   "categories": [
-    "Conflict"
-   ],
-   "importance": {
-    "score": 6,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 4,
-      "reason": "Armed conflict or ceasefire"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
-     }
-    ]
-   },
-   "alsoReported": [],
-   "location": {
-    "status": "located",
-    "role": "event",
-    "country": "Sudan",
-    "id": "SDN",
-    "lon": 29.8626,
-    "lat": 15.9906,
-    "precision": "country",
-    "places": [
-     "Sudan"
-    ],
-    "mentions": [],
-    "reason": "Event location from Sudan. Marker is the country centroid from Natural Earth, not a street address."
-   }
-  },
-  {
-   "headline": "ECB updates macroprudential policy strategy for banking sector focusing on build-up of releasable capital buffers",
-   "publisher": "European Central Bank",
-   "providerId": "ecb",
-   "official": true,
-   "published_at": "2026-12-21T11:00:00Z",
-   "time_precision": "time",
-   "link": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261221_1~3342f1c4a1.en.html",
-   "id": "462ec4034e1b",
-   "categories": [
-    "Central banks"
-   ],
-   "importance": {
-    "score": 5,
-    "tier": "Medium",
-    "reasons": [
-     {
-      "points": 3,
-      "reason": "Central bank policy"
-     },
-     {
-      "points": 2,
-      "reason": "Official source"
      }
     ]
    },
