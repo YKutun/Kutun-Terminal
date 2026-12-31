@@ -267,7 +267,7 @@ def position_symbols(root):
                 return json.load(fh)
         except (OSError, json.JSONDecodeError):
             return {}
-    held = [yahoo_symbol(r.get("ticker"), r.get("exchange")) for r in read("holdings.json").get("holdings") or []]
+    held = [yahoo_symbol(r.get("underlying") or r.get("ticker"), r.get("underlying_exchange") or r.get("exchange")) for r in read("holdings.json").get("holdings") or [] if r.get("instrument_type", "equity") == "equity" or r.get("underlying")]
     watched = [yahoo_symbol(r.get("ticker"), r.get("exchange")) for r in read("watchlist.json").get("watchlist") or []]
     held = list(dict.fromkeys(s for s in held if s))
     return held, [s for s in dict.fromkeys(watched) if s and s not in held]

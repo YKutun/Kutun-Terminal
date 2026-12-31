@@ -183,17 +183,20 @@
 
     function markLot(lot, market) {
         var px = market && isNum(market.value) ? market.value : null;
-        var value = px == null ? null : lot.quantity * px;
+        var option = lot && (lot.instrumentType === 'call' || lot.instrumentType === 'put');
+        var mult = option ? (lot.multiplier || 100) : 1;
+        var value = px == null ? null : lot.quantity * mult * px;
         var pnl = value == null ? null : value - lot.consideration;
         return {
             marketPrice: px,
-            marketDate: market && market.date || '',
+            marketDate: market && (market.timestamp || market.date) || '',
             marketSource: market && market.source || '',
             marketCurrency: market && market.currency || lot.currency,
             marketValue: value,
             unrealizedBeforeFees: pnl,
             priceChange: priceChange(lot.executionPrice, px),
-            feesKnown: lot.fees != null
+            feesKnown: lot.fees != null,
+            multiplier: mult
         };
     }
 
@@ -210,8 +213,13 @@
             var cost = rows.reduce(function (s, r) { return s + r.consideration; }, 0);
             var entry = qty ? cost / qty : null;
             var market = marketOf(rows[0]);
-            var px = market && isNum(market.value) ? market.value : null;
-            var value = px == null ? null : qty * px;
+            var observedPx = market && isNum(market.value) ? market.value : null;
+            var stale = !!(market && market.stale);
+            var px = observedPx != null && market.ok !== false && !stale ? observedPx : null;
+            var option = rows[0].instrumentType === 'call' || rows[0].instrumentType === 'put';
+            var mult = option ? (rows[0].multiplier || 100) : 1;
+            var value = px == null ? null : qty * mult * px;
+            var observedValue = observedPx == null ? null : qty * mult * observedPx;
             return {
                 key: key,
                 ownerId: rows[0].ownerId,
@@ -223,16 +231,29 @@
                 account: rows.map(function (r) { return r.account; }).filter(Boolean).join(', '),
                 quantity: qty,
                 cost: cost,
-                entry: entry,
+                entry: option ? rows[0].premiumPerShare || entry : entry,
                 marketPrice: px,
-                marketDate: market && market.date || '',
+                marketDate: market && (market.timestamp || market.date) || '',
                 marketSource: market && market.source || '',
-                marketValue: value,
-                pnl: value == null ? null : value - cost,
-                priceChange: priceChange(entry, px),
+                marketValue: stale ? null : value,
+                lastObservedValue: observedValue,
+                pnl: value == null || stale ? null : value - cost,
+                priceChange: priceChange(option ? (rows[0].premiumPerShare || entry) : entry, px),
                 feesUnknown: rows.some(function (r) { return r.fees == null; }),
                 thesisId: rows[0].thesisId,
                 valuationModel: rows[0].valuationModel,
+                instrumentType: option ? rows[0].instrumentType : 'equity',
+                underlying: rows[0].underlying || rows[0].ticker,
+                strike: rows[0].strike,
+                expiry: rows[0].expiry,
+                multiplier: mult,
+                premiumPerShare: rows[0].premiumPerShare,
+                premiumAtRisk: option ? cost : null,
+                breakeven: option && isNum(rows[0].strike) && isNum(rows[0].premiumPerShare) ? rows[0].strike + rows[0].premiumPerShare : null,
+                freshness: market && market.freshness || (px == null ? 'missing' : 'dated observation'),
+                valuationComplete: px != null && !stale,
+                quoteNote: market && market.reason || '',
+                consideration: cost,
                 lots: rows
             };
         });
@@ -278,6 +299,13 @@
             if (typeof row.currency !== 'string' || !/^[A-Z]{3}$/.test(row.currency)) { errors.push(where + ' currency is invalid'); bad = true; }
             if (row.fees != null && !isNum(row.fees)) { errors.push(where + ' fees must be a number or null'); bad = true; }
             if (row.side && row.side !== 'buy' && row.side !== 'sell') { errors.push(where + ' side must be buy or sell'); bad = true; }
+            var kind = row.instrument_type || 'equity';
+            if (kind !== 'equity' && kind !== 'call' && kind !== 'put') { errors.push(where + ' instrument_type must be equity, call or put'); bad = true; }
+            if (kind === 'call' || kind === 'put') {
+                if (!isNum(row.strike)) { errors.push(where + ' strike is required for an option'); bad = true; }
+                if (!validDate(row.expiry)) { errors.push(where + ' expiry is invalid'); bad = true; }
+                if (row.multiplier != null && (!isNum(row.multiplier) || row.multiplier <= 0)) { errors.push(where + ' multiplier must be a positive number'); bad = true; }
+            }
             if (!bad) rows.push(row);
         });
         return { ok: errors.length === 0, errors: errors, rows: rows };
@@ -287,14 +315,30 @@
         return Math.round((quantity * entry + 1e-9) * 100) / 100;
     }
 
+    function optionMultiplier(row) {
+        return isNum(row.multiplier) && row.multiplier > 0 ? row.multiplier : 100;
+    }
+
+    function optionConsideration(row) {
+        if (isNum(row.total_paid)) return row.total_paid;
+        var premium = isNum(row.premium_per_share) ? row.premium_per_share : row.entry_price;
+        var fees = isNum(row.fees) ? row.fees : 0;
+        return round2(row.quantity * optionMultiplier(row) * premium + fees);
+    }
+
     function fileToLots(rows) {
         return rows.map(function (row) {
             var sell = row.side === 'sell';
             var qty = sell ? -row.quantity : row.quantity;
+            var kind = row.instrument_type || 'equity';
+            var option = kind === 'call' || kind === 'put';
+            var underlying = row.underlying || row.ticker;
             return {
                 id: row.id,
-                instrumentId: String(row.exchange).toLowerCase() + ':' + row.ticker,
-                name: row.company,
+                instrumentId: option
+                    ? String(row.exchange).toLowerCase() + ':' + underlying + ':' + kind + ':' + row.expiry + ':' + row.strike
+                    : String(row.exchange).toLowerCase() + ':' + row.ticker,
+                name: option ? (row.company + ' ' + row.expiry + ' ' + row.strike + ' ' + kind) : row.company,
                 ticker: row.ticker,
                 listing: row.exchange,
                 currency: row.currency,
@@ -304,12 +348,24 @@
                 purchaseDate: row.purchase_date,
                 quantity: qty,
                 executionPrice: row.entry_price,
-                consideration: sell ? 0 : costBeforeFees(row.quantity, row.entry_price),
+                consideration: sell ? 0 : (option ? optionConsideration(row) : costBeforeFees(row.quantity, row.entry_price)),
                 fees: row.fees,
-                feesNote: row.fees == null ? 'Unknown. Not assumed to be zero.' : '',
+                feesNote: row.fees_note || row.fee_note || (row.fees == null ? 'Unknown. Not assumed to be zero.' : ''),
                 source: row.source,
                 thesisId: row.exchange === 'TSX' && row.ticker === 'TNZ' ? 'personal-tenaz-2026-12-16' : '',
-                valuationModel: row.ticker === 'TNZ' ? 'tenaz' : ''
+                valuationModel: underlying === 'TNZ' ? 'tenaz' : (underlying === 'CVE' ? 'cve' : ''),
+                instrumentType: kind,
+                underlying: underlying,
+                underlyingExchange: row.underlying_exchange || (option ? 'TSX' : row.exchange),
+                strike: option ? row.strike : null,
+                expiry: option ? row.expiry : '',
+                multiplier: option ? optionMultiplier(row) : 1,
+                premiumPerShare: option ? (isNum(row.premium_per_share) ? row.premium_per_share : row.entry_price) : null,
+                right: option ? kind : '',
+                style: row.style || (option ? 'American' : ''),
+                settlement: row.settlement || (option ? 'physical' : ''),
+                totalPaid: option ? optionConsideration(row) : null,
+                feeNote: row.fee_note || row.fees_note || ''
             };
         });
     }
@@ -320,7 +376,7 @@
         (book.lots || book.positions || []).forEach(function (lot) {
             if (!lot || !lot.id || seen[lot.id]) return;
             seen[lot.id] = true;
-            holdings.push({
+            var row = {
                 id: lot.id,
                 owner: lot.ownerId === 'me' || !lot.ownerId ? 'Me' : lot.ownerId,
                 account: lot.account || 'Personal',
@@ -333,7 +389,19 @@
                 currency: lot.currency,
                 fees: lot.fees == null ? null : lot.fees,
                 source: lot.source || 'user-reported'
-            });
+            };
+            if (lot.instrumentType === 'call' || lot.instrumentType === 'put') {
+                row.instrument_type = lot.instrumentType;
+                row.company = lot.underlying === 'CVE' ? 'Cenovus Energy' : lot.name;
+                row.underlying = lot.underlying || lot.ticker;
+                row.underlying_exchange = lot.underlyingExchange || 'TSX';
+                row.strike = lot.strike;
+                row.expiry = lot.expiry;
+                row.multiplier = lot.multiplier || 100;
+                row.premium_per_share = lot.premiumPerShare;
+                row.total_paid = lot.totalPaid || lot.consideration;
+            }
+            holdings.push(row);
         });
         return { schema: FILE_SCHEMA, holdings: holdings };
     }
@@ -345,6 +413,23 @@
         var check = validatePrivate(doc);
         if (!check.ok) return { ok: false, error: check.errors[0], doc: doc };
         return { ok: true, doc: { schema: FILE_SCHEMA, holdings: check.rows }, added: check.rows.length };
+    }
+
+    function appendHoldings(fileDoc, additions) {
+        var current = fileDoc && Array.isArray(fileDoc.holdings) ? fileDoc.holdings.slice() : [];
+        var seen = {};
+        current.forEach(function (row) { if (row && row.id) seen[row.id] = true; });
+        var added = [];
+        (additions || []).forEach(function (row) {
+            if (!row || !row.id || seen[row.id]) return;
+            seen[row.id] = true;
+            current.push(row);
+            added.push(row.id);
+        });
+        var doc = { schema: FILE_SCHEMA, holdings: current };
+        var check = validatePrivate(doc);
+        if (!check.ok) return { ok: false, error: check.errors[0], doc: fileDoc, added: [] };
+        return { ok: true, doc: doc, added: added };
     }
 
     function publicExport(text, includePrivate) {
@@ -474,6 +559,7 @@
         var privateFile = { missing: true, doc: null, errors: [] };
         var watchFile = { rows: [], error: '' };
         var markets = {}, equities = {}, benchmarks = {}, fx = {}, ledger = null, scenarios = null, view = 'overview', chart = null;
+        var cveData = null, tenazData = null, optionQuotes = null, commodities = {}, cubaCase = null, scenarioId = 'wti-down';
 
         function el(tag, cls, text) {
             var n = doc.createElement(tag);
@@ -501,27 +587,46 @@
         }
 
         function load() {
-            return Promise.all([read(PRIVATE_URL), read(WATCH_URL), read('model/tnz-market.json'), read('model/tenaz-data.json')]).then(function (f) {
+            return Promise.all([
+                read(PRIVATE_URL), read(WATCH_URL), read('model/tnz-market.json'), read('model/tenaz-data.json'),
+                read('model/cve-market.json'), read('model/held-option-quotes.json'), read('model/cve-data.json')
+            ]).then(function (f) {
                 var check = f[0].doc ? validatePrivate(f[0].doc) : null;
                 privateFile = { missing: !!f[0].missing, doc: f[0].doc || null, errors: check ? check.errors : f[0].error ? ['The private holdings file ' + f[0].error + '.'] : [], rows: check ? check.rows : [] };
                 var list = f[1].doc && f[1].doc.schema === WATCH_SCHEMA && Array.isArray(f[1].doc.watchlist) ? f[1].doc.watchlist : null;
                 watchFile = { rows: list || [], error: f[1].missing || list ? '' : 'The watchlist file could not be read, so it cannot be edited here.' };
+                tenazData = f[3].doc || null;
+                cveData = f[6].doc || null;
+                optionQuotes = f[5].doc || null;
                 var filed = f[3].doc && f[3].doc.market && f[3].doc.market.price;
                 var tnz = root.KutunQuote ? root.KutunQuote.select(f[2].doc || null, filed && isNum(filed.value) ? filed : null, null, new Date().toISOString()) : null;
-                markets = tnz && tnz.ok ? { 'tsx:TNZ': tnz } : {};
+                var cve = root.KutunQuote && root.KutunQuote.selectListing ? root.KutunQuote.selectListing(f[4].doc || null, { instrument: 'tsx:CVE', currency: 'CAD', providerSymbol: 'CVE.TO' }, null, null, new Date().toISOString()) : null;
+                markets = {};
+                if (tnz && tnz.ok) markets['tsx:TNZ'] = tnz;
+                if (cve && cve.ok) markets['tsx:CVE'] = cve;
+                (privateFile.rows || []).forEach(function (row) {
+                    if ((row.instrument_type === 'call' || row.instrument_type === 'put') && root.KutunExposure) {
+                        var id = String(row.exchange).toLowerCase() + ':' + (row.underlying || row.ticker) + ':' + row.instrument_type + ':' + row.expiry + ':' + row.strike;
+                        markets[id] = root.KutunExposure.optionQuote(optionQuotes, { underlying: row.underlying || row.ticker, kind: row.instrument_type, expiry: row.expiry, strike: row.strike }, new Date().toISOString());
+                    }
+                });
             }).then(function () {
                 return Promise.all([
                     read('equity_data.json'),
                     read('benchmark_data.json'),
                     read('fx_data.json'),
                     read('data/private/ledger.json'),
-                    read('portfolio/scenarios.json')
+                    read('portfolio/scenarios.json'),
+                    read('commodities_data.json'),
+                    read('world/cases/cuba-2026-12.json')
                 ]).then(function (extra) {
                     equities = extra[0].doc || {};
                     benchmarks = extra[1].doc || {};
                     fx = extra[2].doc || {};
                     ledger = extra[3].doc && extra[3].doc.schema === 'kutun_ledger_v1' ? extra[3].doc : null;
                     scenarios = extra[4].doc && extra[4].doc.schema === 'kutun_portfolio_scenarios_v1' ? extra[4].doc : null;
+                    commodities = extra[5].doc || {};
+                    cubaCase = extra[6].doc || null;
                 });
             }).then(paint);
         }
@@ -551,16 +656,18 @@
             });
         }
         function openHolding(row) {
-            if (row.valuationModel && typeof root.switchTab === 'function') {
-                if (history && history.pushState) history.pushState({ valuation: 'TNZ' }, '', '#valuation/TNZ');
-                else location.hash = '#valuation/TNZ';
+            var company = row.valuationModel === 'cve' ? 'CVE' : (row.valuationModel === 'tenaz' ? 'TNZ' : '');
+            if (company && typeof root.switchTab === 'function') {
+                if (history && history.pushState) history.pushState({ valuation: company }, '', '#valuation/' + company);
+                else location.hash = '#valuation/' + company;
                 Promise.resolve(root.switchTab('valuation')).then(function () {
-                    if (root.KutunValuationUI && root.KutunValuationUI.openCompany) root.KutunValuationUI.openCompany('TNZ');
+                    if (root.KutunValuationUI && root.KutunValuationUI.openCompany) root.KutunValuationUI.openCompany(company);
                 });
             }
             else openNotes(row);
         }
         function marketOf(lot) {
+            if (lot.instrumentType === 'call' || lot.instrumentType === 'put') return markets[lot.instrumentId] || null;
             var m = markets[lot.instrumentId] || savedClose(equities, lot.ticker, lot.listing);
             return m && (!m.currency || m.currency === lot.currency) ? m : null;
         }
@@ -575,8 +682,8 @@
 
             var head = el('header', 'pf-head');
             head.appendChild(el('h1', 'pf-title', 'Portfolio'));
-            var dates = rows.map(function (r) { return r.marketDate; }).filter(Boolean).sort();
-            head.appendChild(el('span', 'pf-asof', dates.length ? 'Closing prices of ' + dates[0] + (dates[0] !== dates[dates.length - 1] ? ' to ' + dates[dates.length - 1] : '') : ''));
+            var dates = rows.map(function (r) { return String(r.marketDate || '').slice(0, 10); }).filter(Boolean).sort();
+            head.appendChild(el('span', 'pf-asof', dates.length ? 'Marks from ' + dates[0] + (dates[0] !== dates[dates.length - 1] ? ' to ' + dates[dates.length - 1] : '') : ''));
             if (owners.length > 1) {
                 var select = el('select', 'k-select');
                 select.setAttribute('aria-label', 'Owner');
@@ -588,7 +695,7 @@
             host.appendChild(head);
 
             var tabs = el('div', 'pf-tabs');
-            [['overview', 'Overview'], ['performance', 'Performance'], ['risk', 'Risk']].forEach(function (pair) {
+            [['overview', 'Overview'], ['performance', 'Performance'], ['risk', 'Risk'], ['scenarios', 'Scenarios']].forEach(function (pair) {
                 var b = el('button', 'pf-tab' + (view === pair[0] ? ' on' : ''), pair[1]);
                 b.type = 'button';
                 b.addEventListener('click', function () { view = pair[0]; paint(); });
@@ -597,11 +704,12 @@
             host.appendChild(tabs);
             if (view === 'performance') { host.appendChild(performanceView(rows)); return; }
             if (view === 'risk') { host.appendChild(riskView(rows)); return; }
+            if (view === 'scenarios') { host.appendChild(scenarioView(rows)); return; }
 
             var alerts = privateFile.errors.slice();
             var today = new Date().toISOString().slice(0, 10);
             if (rows.some(function (r) { return r.marketDate && quoteStatus({ value: 1, date: r.marketDate }, today) === 'stale'; })) alerts.push('A price is more than 7 days old. Run py refresh_daily.py.');
-            if (rows.some(function (r) { return r.marketPrice == null; })) alerts.push('A holding has no eligible price and is left out of market value.');
+            if (rows.some(function (r) { return r.marketValue == null; })) alerts.push('A holding has no valid current mark. Missing quotes are not treated as zero, so the portfolio total is incomplete.');
             if (status) alerts.push(status);
             if (watchFile.error) alerts.push(watchFile.error);
             alerts.forEach(function (a) { host.appendChild(el('p', 'pf-alert', a)); });
@@ -617,7 +725,8 @@
             var summary = el('section', 'pf-summary pf-summary-wide');
             var marketParts = rows.map(function (r) { return cadAmount(r.marketValue, r.currency, r.marketDate); });
             var costParts = rows.map(function (r) { return cadAmount(r.cost, r.currency, (r.lots[0] && r.lots[0].purchaseDate) || r.marketDate); });
-            var marketCad = rows.length && marketParts.every(function (v) { return v != null; }) ? marketParts.reduce(function (s, v) { return s + v; }, 0) : null;
+            var book = root.KutunExposure ? root.KutunExposure.bookTotals(rows) : { complete: marketParts.every(function (v) { return v != null; }) };
+            var marketCad = book.complete && rows.length && marketParts.every(function (v) { return v != null; }) ? marketParts.reduce(function (s, v) { return s + v; }, 0) : null;
             var costCad = rows.length && costParts.every(function (v) { return v != null; }) ? costParts.reduce(function (s, v) { return s + v; }, 0) : null;
             var cash = ledger && ledger.cash ? cadAmount(ledger.cash.amount, ledger.cash.currency || 'CAD', ledger.cash.asOf || dates[dates.length - 1]) : null;
             var flows = ledger && Array.isArray(ledger.flows) ? ledger.flows : [];
@@ -628,7 +737,7 @@
             var benchRet = bench && start && end && root.KutunPortfolio ? root.KutunPortfolio.benchmarkReturn(bench, start, end) : { ok: false };
             var posRet = marketCad != null && costCad ? marketCad / costCad - 1 : null;
             [
-                ['Market value', marketCad == null ? (rows.length ? 'No price' : 'Not recorded') : money(marketCad, 'CAD'), 'flat'],
+                ['Market value', marketCad == null ? (rows.length ? 'Incomplete' : 'Not recorded') : money(marketCad, 'CAD'), 'flat'],
                 ['Cash', cash == null ? 'Not recorded' : money(cash, 'CAD'), 'flat'],
                 ['Account value', marketCad != null && cash != null ? money(marketCad + cash, 'CAD') : 'Not recorded', 'flat'],
                 ['Net contributions', contrib.ok ? money(contrib.value, 'CAD') : 'Not recorded', 'flat'],
@@ -643,10 +752,11 @@
                 summary.appendChild(card);
             });
             host.appendChild(summary);
-            host.appendChild(el('p', 'pf-sub', (dates.length ? 'Latest eligible price date ' + dates[dates.length - 1] + '. ' : '') + 'Cash, contributions and account value stay blank until they are recorded. Fees on the Tenaz purchase are unknown, not zero.'));
+            host.appendChild(el('p', 'pf-sub', (dates.length ? 'Latest eligible price date ' + dates[dates.length - 1] + '. ' : '') + 'Cash, contributions and account value stay blank until they are recorded. Share fees on Tenaz and Cenovus are unknown, not zero. The CVE call total paid is C$560.04; the C$5.60 premium and C$0.04 fee split is inferred pending confirmation.'));
+            if (!book.complete && book.pricedOnly != null) host.appendChild(el('p', 'pf-sub', 'Priced holdings only: ' + money(book.pricedOnly, 'CAD') + '. This is not a complete portfolio value.'));
 
             var wrap = el('div', 'pf-table-wrap'), table = el('table', 'hold-table pf-table'), hr = el('tr');
-            [['Company'], ['Owner'], ['Shares', 1], ['Average cost', 1], ['Price', 1], ['Market value', 1], ['Unrealized P&L', 1], ['Weight', 1], ['Contribution', 1], ['']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
+            [['Holding'], ['Type'], ['Owner'], ['Qty', 1], ['Entry cost', 1], ['Price', 1], ['Market value', 1], ['Unrealized P&L', 1], ['Weight', 1], ['']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
             table.appendChild(hr);
             if (!rows.length) {
                 var tr0 = el('tr'), td0 = el('td', 'pf-sub', privateFile.missing ? 'No holdings file was found at data/private/holdings.json.' : 'No holding is stored.');
@@ -655,32 +765,34 @@
                 table.appendChild(tr0);
             }
             rows.forEach(function (row) {
+                var option = row.instrumentType === 'call' || row.instrumentType === 'put';
                 var tr = el('tr', 'pf-row');
                 tr.tabIndex = 0;
                 tr.title = row.valuationModel ? 'Open valuation' : 'Open company notes';
                 var name = el('td', 'pf-holding');
                 name.appendChild(el('div', 'pf-name', row.name));
-                name.appendChild(el('div', 'pf-ticker', row.listing + ':' + row.ticker));
+                name.appendChild(el('div', 'pf-ticker', option ? ('MX:' + row.underlying + ' ' + row.expiry + ' ' + row.strike + ' call · multiplier ' + row.multiplier) : (row.listing + ':' + row.ticker)));
+                if (option) name.appendChild(el('div', 'pf-ticker', 'Premium at risk ' + money(row.premiumAtRisk, row.currency) + ' · expiry breakeven ' + money(row.breakeven, row.currency) + ' · delta unavailable'));
+                name.appendChild(el('div', 'pf-ticker', row.freshness || ''));
                 tr.appendChild(name);
+                tr.appendChild(el('td', '', option ? 'Long call' : 'Equity'));
                 var owner = el('td', 'pf-owner'), dot = el('i', 'pf-dot');
                 dot.style.background = colors[row.ownerId];
                 owner.appendChild(dot);
                 owner.appendChild(doc.createTextNode(ownerDisplayName(row.ownerId)));
                 if (row.account) owner.appendChild(el('div', 'pf-ticker', row.account));
                 tr.appendChild(owner);
-                tr.appendChild(el('td', 'num', String(row.quantity)));
-                tr.appendChild(el('td', 'num', money(row.entry, row.currency)));
-                var px = el('td', 'num', row.marketPrice == null ? 'No price' : money(row.marketPrice, row.currency));
-                if (row.marketPrice != null) px.title = 'Close of ' + row.marketDate + '. ' + row.marketSource;
+                tr.appendChild(el('td', 'num', option ? (row.quantity + ' contract') : String(row.quantity)));
+                tr.appendChild(el('td', 'num', money(row.cost, row.currency)));
+                var px = el('td', 'num', row.marketPrice == null && row.lastObservedValue == null ? 'Unavailable' : money(row.marketPrice != null ? row.marketPrice : (row.lots[0] && marketOf(row.lots[0]) && marketOf(row.lots[0]).value), row.currency));
+                if (row.marketDate) px.title = row.marketDate + '. ' + row.marketSource;
                 tr.appendChild(px);
-                tr.appendChild(el('td', 'num', row.marketValue == null ? 'No price' : money(row.marketValue, row.currency)));
+                tr.appendChild(el('td', 'num', row.marketValue == null ? 'Unavailable' : money(row.marketValue, row.currency)));
                 var ret = el('td', 'num pf-' + outcomeTone(row.pnl));
-                ret.appendChild(el('div', '', row.pnl == null ? 'No price' : signedMoney(row.pnl, row.currency)));
-                ret.appendChild(el('div', 'pf-ret', row.priceChange == null ? '' : signedPct(row.priceChange)));
+                ret.appendChild(el('div', '', row.pnl == null ? 'Unavailable' : signedMoney(row.pnl, row.currency)));
+                ret.appendChild(el('div', 'pf-ret', row.priceChange == null || row.marketValue == null ? '' : signedPct(row.priceChange)));
                 tr.appendChild(ret);
-                var book = rows.reduce(function (s, r) { return s + (isNum(r.marketValue) ? r.marketValue : 0); }, 0);
-                tr.appendChild(el('td', 'num', row.marketValue == null || !book ? '—' : (row.marketValue / book * 100).toFixed(1) + '%'));
-                tr.appendChild(el('td', 'num pf-' + outcomeTone(row.priceChange), row.priceChange == null || !book || row.marketValue == null ? '—' : signedPct(row.priceChange * row.marketValue / book)));
+                tr.appendChild(el('td', 'num', !book.complete || row.marketValue == null || !book.marketValue ? '—' : (row.marketValue / book.marketValue * 100).toFixed(1) + '%'));
                 var act = el('td', 'num');
                 act.appendChild(button('Notes', function () { openNotes(row); }));
                 tr.appendChild(act);
@@ -690,6 +802,7 @@
             });
             wrap.appendChild(table);
             host.appendChild(wrap);
+            host.appendChild(exposureNote(rows));
 
             var watched = watchlist();
             if (owners.length > 1 || watched) {
@@ -747,9 +860,137 @@
         }
 
         function priceMap(row) {
+            if (row.instrumentType === 'call' || row.instrumentType === 'put') return null;
             var symbol = providerSymbol(row.ticker, row.listing);
             var hist = equities[symbol] && equities[symbol].historical_prices;
             return hist || null;
+        }
+
+        function exposureNote(rows) {
+            var box = el('section', 'pf-panel');
+            var X = root.KutunExposure;
+            if (!X) return box;
+            var spots = { CVE: markets['tsx:CVE'] && markets['tsx:CVE'].value, TNZ: markets['tsx:TNZ'] && markets['tsx:TNZ'].value };
+            box.appendChild(el('h2', 'pf-name', 'Exposure'));
+            X.exposures(rows, spots).forEach(function (item) {
+                var line = el('div', 'pf-risk-row');
+                line.appendChild(el('span', '', item.name));
+                line.appendChild(el('b', '', (item.marketWeight == null ? 'Weight incomplete' : (item.marketWeight * 100).toFixed(1) + '% market') + ' · notional ' + (item.underlyingNotional == null ? 'unavailable' : money(item.underlyingNotional, 'CAD')) + ' · delta-adjusted ' + (item.instrumentType === 'call' || item.instrumentType === 'put' ? 'unavailable' : (item.deltaAdjusted == null ? 'unavailable' : money(item.deltaAdjusted, 'CAD')))));
+                box.appendChild(line);
+            });
+            box.appendChild(el('p', 'pf-sub', 'Market-value weight, underlying notional and delta-adjusted exposure are different measures. Exchange delta is not published, so delta-adjusted exposure is left unavailable.'));
+            return box;
+        }
+
+        function scenarioContext(rows) {
+            var call = rows.filter(function (r) { return r.instrumentType === 'call'; })[0];
+            var quote = call && call.lots[0] ? marketOf(call.lots[0]) : null;
+            var cvePx = markets['tsx:CVE'] && markets['tsx:CVE'].value;
+            var tenazInputs = root.KutunTenaz && tenazData ? root.KutunTenaz.buildDefaultInputs(tenazData) : null;
+            var asOf = new Date().toISOString();
+            var iv = null;
+            if (quote && isNum(quote.value) && root.KutunExposure && call) {
+                var spot = quote.underlyingLast || cvePx;
+                var years = root.KutunExposure.yearsBetween(asOf.slice(0, 10), call.expiry);
+                iv = root.KutunExposure.impliedVol('call', quote.value, spot, call.strike, years, 0.0356, cvePx ? 0.88 / cvePx : 0.023);
+            }
+            return {
+                Cve: root.KutunCve,
+                Tenaz: root.KutunTenaz,
+                cveData: cveData,
+                tenazData: tenazData,
+                tenazInputs: tenazInputs,
+                cvePrice: cvePx,
+                optionSpot: quote && quote.underlyingLast || cvePx,
+                optionQuote: quote && quote.ok !== false ? quote : (quote && isNum(quote.value) && !quote.stale ? quote : null),
+                impliedVol: iv,
+                asOfDate: asOf.slice(0, 10),
+                rate: 0.0356,
+                dividendYield: cvePx ? 0.88 / cvePx : 0.023
+            };
+        }
+
+        function scenarioView(rows) {
+            var box = el('section', 'pf-panel');
+            var X = root.KutunExposure;
+            if (!X) {
+                box.appendChild(el('p', 'pf-alert', 'Scenario calculations are not loaded.'));
+                return box;
+            }
+            var list = X.defaultScenarios();
+            var current = list.filter(function (s) { return s.id === scenarioId; })[0] || list[0];
+            var ctx = scenarioContext(rows);
+            if (ctx.optionQuote && ctx.optionQuote.ok === false) ctx.optionQuote = null;
+            var result = X.runScenario(rows, current, ctx);
+            var all = list.map(function (sc) { return X.runScenario(rows, sc, ctx); });
+            var summary = X.decisionSummary(rows, all, { CVE: ctx.cvePrice, TNZ: markets['tsx:TNZ'] && markets['tsx:TNZ'].value });
+            var pick = el('div', 'pf-scenario-picks');
+            list.forEach(function (sc) {
+                var b = el('button', 'pf-tab' + (sc.id === current.id ? ' on' : ''), sc.label);
+                b.type = 'button';
+                b.addEventListener('click', function () { scenarioId = sc.id; paint(); });
+                pick.appendChild(b);
+            });
+            box.appendChild(pick);
+            box.appendChild(el('p', 'pf-sub', 'Assumptions: ' + current.label + '. Company engines are reused where the input exists. Results are research estimates, not executable prices.'));
+            var table = el('table', 'hold-table pf-table'), hr = el('tr');
+            [['Position'], ['Impact', 1], ['Status']].forEach(function (h) { hr.appendChild(el('th', h[1] ? 'num' : '', h[0])); });
+            table.appendChild(hr);
+            result.positions.forEach(function (p) {
+                var tr = el('tr');
+                tr.appendChild(el('td', '', p.name));
+                tr.appendChild(el('td', 'num pf-' + outcomeTone(p.estimate), p.ok ? signedMoney(p.estimate, 'CAD') : 'Not modelled'));
+                tr.appendChild(el('td', '', p.ok ? p.method : p.reason));
+                table.appendChild(tr);
+            });
+            box.appendChild(table);
+            box.appendChild(el('p', 'pf-sub', result.complete ? ('Aggregate modelled impact ' + signedMoney(result.aggregate, 'CAD') + '.') : ('Aggregate impact is incomplete. Modelled subset ' + (result.aggregate == null ? 'unavailable' : signedMoney(result.aggregate, 'CAD')) + '.')));
+            result.limitations.forEach(function (line) { box.appendChild(el('p', 'pf-sub', line)); });
+
+            var call = rows.filter(function (r) { return r.instrumentType === 'call'; })[0];
+            if (call) {
+                var spots = [30, 38.22, 45, 50.60, 60];
+                if (isNum(ctx.cvePrice) && spots.indexOf(ctx.cvePrice) < 0) spots.push(ctx.cvePrice);
+                spots.sort(function (a, b) { return a - b; });
+                box.appendChild(el('h2', 'pf-name', 'CVE call expiry payoff'));
+                box.appendChild(el('p', 'pf-sub', 'Expiry payoff is separate from the pre-expiry model estimate. Maximum loss is the premium at risk, ' + money(call.premiumAtRisk, 'CAD') + '.'));
+                X.expiryTable(call, spots).forEach(function (row) {
+                    var line = el('div', 'pf-risk-row');
+                    line.appendChild(el('span', '', 'CVE ' + money(row.spot, 'CAD')));
+                    line.appendChild(el('b', 'pf-' + outcomeTone(row.payoff), signedMoney(row.payoff, 'CAD')));
+                    box.appendChild(line);
+                });
+            }
+
+            box.appendChild(el('h2', 'pf-name', 'Scenario comparison'));
+            all.forEach(function (sc) {
+                var line = el('div', 'pf-risk-row');
+                line.appendChild(el('span', '', sc.label));
+                line.appendChild(el('b', '', sc.complete ? signedMoney(sc.aggregate, 'CAD') : (sc.aggregate == null ? 'Not modelled' : signedMoney(sc.aggregate, 'CAD') + ' incomplete')));
+                box.appendChild(line);
+            });
+            if (summary.largestConcentration) box.appendChild(el('p', 'pf-sub', 'Largest concentration: ' + summary.largestConcentration.name + ' by ' + summary.largestConcentration.basis + '.'));
+            box.appendChild(el('p', 'pf-sub', 'Main commodity exposure: ' + (summary.commodityExposure.join('; ') || 'None recorded') + '.'));
+            box.appendChild(el('p', 'pf-sub', 'Option premium at risk: ' + money(summary.premiumAtRisk, 'CAD') + '.'));
+            if (summary.worstScenario) box.appendChild(el('p', 'pf-sub', 'Largest modelled scenario loss: ' + summary.worstScenario.label + ' · ' + signedMoney(summary.worstScenario.aggregate, 'CAD') + '.'));
+            summary.unmodelled.forEach(function (line) { box.appendChild(el('p', 'pf-sub', line)); });
+
+            if (current.eventId && cubaCase) {
+                var link = X.eventLink(cubaCase, rows, { wti: commodities['WTI Crude'], brent: commodities['Brent Crude'], natgas: commodities['Natural Gas'], usdcad: fx['USD/CAD'] });
+                if (link.ok) {
+                    box.appendChild(el('h2', 'pf-name', 'Event link'));
+                    box.appendChild(el('p', 'pf-sub', link.name + ' · ' + link.date + '. Sources are the stored Cuba case records.'));
+                    (link.sources || []).slice(0, 3).forEach(function (s) { box.appendChild(el('p', 'pf-sub', s.title + ' · ' + s.published)); });
+                    (link.transmission || []).forEach(function (t) { box.appendChild(el('p', 'pf-sub', t.channel + ': ' + t.status + '. ' + t.note)); });
+                    (link.affected || []).forEach(function (a) { box.appendChild(el('p', 'pf-sub', a.name + ': ' + a.note)); });
+                    (link.observed || []).forEach(function (o) {
+                        box.appendChild(el('p', 'pf-sub', o.series + ': ' + (o.ok ? ('baseline ' + o.baselineDate + ' to ' + o.latestDate + ' ' + signedPct(o.latestMove) + '. ' + o.note) : o.reason)));
+                    });
+                    box.appendChild(el('p', 'pf-sub', 'Invalidation: ' + link.invalidation));
+                    box.appendChild(el('p', 'pf-sub', link.causation));
+                }
+            }
+            return box;
         }
 
         function recordedCurve() {
@@ -882,9 +1123,10 @@
             line('Cash allocation', cashCad == null || !total ? 'Not recorded' : (cashCad / (cashCad + total) * 100).toFixed(1) + '%');
             line('Drawdown', dd.ok ? signedPct(dd.maxDrawdown) : dd.reason);
             line('Volatility', vol.ok ? signedPct(vol.value) : vol.reason);
-            if (rows.length < 2) line('Correlation', 'Needs at least two holdings.');
+            var equityPriced = priced.filter(function (r) { return r.instrumentType !== 'call' && r.instrumentType !== 'put'; });
+            if (equityPriced.length < 2) line('Correlation', 'Needs at least two equity holdings with price history.');
             else {
-                var ranked = priced.slice().sort(function (a, b) { return b.marketValue - a.marketValue; });
+                var ranked = equityPriced.slice().sort(function (a, b) { return b.marketValue - a.marketValue; });
                 var left = priceMap(ranked[0]), right = priceMap(ranked[1]);
                 var corr = left && right ? P.correlation(P.seriesFromMap(left), P.seriesFromMap(right)) : { ok: false, reason: 'A price history is missing.' };
                 line('Correlation · ' + ranked[0].ticker + ' / ' + ranked[1].ticker, corr.ok ? corr.value.toFixed(2) : corr.reason);
@@ -957,7 +1199,7 @@
         addLot: addLot, addPosition: addLot, addOwner: addOwner, addWatch: addWatch,
         priceChange: priceChange, markLot: markLot, mark: markLot, aggregate: aggregate, mount: mount,
         validatePrivate: validatePrivate, fileToLots: fileToLots, legacyToPrivate: legacyToPrivate,
-        mergeImport: mergeImport, publicExport: publicExport, costBeforeFees: costBeforeFees, quoteStatus: quoteStatus,
+        mergeImport: mergeImport, appendHoldings: appendHoldings, publicExport: publicExport, costBeforeFees: costBeforeFees, optionConsideration: optionConsideration, quoteStatus: quoteStatus,
         ownerDisplayName: ownerDisplayName, ownershipShares: ownershipShares,
         outcomeTone: outcomeTone, signedMoney: signedMoney, signedPct: signedPct, refreshOutcome: refreshOutcome,
         providerSymbol: providerSymbol, savedClose: savedClose, ownerColors: ownerColors, mergeWatch: mergeWatch

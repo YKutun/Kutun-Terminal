@@ -1,6 +1,6 @@
 {
   "schema": "kutun_portfolio_scenarios_v1",
-  "note": "Hypothetical shocks. A portfolio impact is calculated only when exposures names a sensitivity for every holding. Tenaz beta versus the TSX is stored but marked not usable, so equity, oil, gas and FX stay unmapped.",
+  "note": "Legacy factor shocks remain unmapped because no usable beta is stored. Portfolio Scenarios now revalues company engines and the CVE call separately. Equity-market decline stays not modelled.",
   "scenarios": [
     { "id": "equity-down", "label": "Equities -10%", "factor": "equity", "shock": -0.10 },
     { "id": "oil-down", "label": "Oil -10%", "factor": "oil", "shock": -0.10 },

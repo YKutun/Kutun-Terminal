@@ -1,4 +1,36 @@
-# Development handoff, 30 Dec 2026
+# Development handoff, 31 Dec 2026
+
+## Portfolio exposure and scenario analysis, 31 Dec 2026
+
+This pass was not committed and was not pushed. Personal holdings remain in gitignored `data/private/holdings.json`.
+
+The existing Tenaz lot is unchanged: 10 shares, owner Me, account Personal, purchased 2026-12-14 at CAD 42.17, fees unknown. Two records were appended with stable ids, so a repeated import does not add them again:
+
+- `cve-2026-12-31-me`: TSX:CVE, 15 shares, entry C$38.62, cost C$579.30 before unknown fees.
+- `cve-call-20290119-45-me`: one Montreal Exchange CVE January 19, 2029 C$45 call. Quantity is 1 contract. Multiplier 100 is applied once. Total paid C$560.04. The C$5.60 premium and C$0.04 fee are inferred from that total and are marked pending confirmation. Contract terms were checked against Montreal Exchange equity-option rules and the 31 Dec 2026 CVE quote page: American, physical, 100 shares per contract. Broker confirmation of the fill is not stored.
+
+Portfolio Overview now shows instrument type, entry cost, current mark and timestamp, market value, unrealized P&L, and, for the call, strike, expiry, premium at risk, expiry breakeven and quote freshness. The call is marked at the timestamped bid/ask mid when the quote is within 24 hours. It is not valued at intrinsic value. A missing or stale option quote leaves the holding unpriced and marks the portfolio total incomplete. Market-value weight, underlying notional and delta-adjusted exposure are separate. Exchange delta is not published, so the call's delta-adjusted exposure stays unavailable.
+
+Eligible share closes at verification: Tenaz CAD 46.72 on 2026-12-29, CVE CAD 38.22 on 2026-12-29. The stored 30 Dec CVE bar was retrieved before the close. The option snapshot is `model/held-option-quotes.json`, Montreal Exchange last update 31 Dec 2026 at 1:17 p.m.: bid 5.05, ask 5.70, last 5.60, mid 5.375. That quote is an intraday mark, not a completed-session close.
+
+Scenarios sit inside Portfolio. WTI, WCS differential, TTF and CAD/USD shocks reuse the Cenovus and Tenaz engines when the input exists. A position impact scales the current mark by the change in modelled DCF value. The call's pre-expiry figure is a European Black-Scholes estimate using strike, time, an implied volatility solved from the mid quote, the stored 3.56% Canada rate and the C$0.88 annual CVE dividend yield. It is labelled as a model estimate. Expiry payoff is a separate table: maximum premium loss is C$560.04, and the premium breakeven is about C$50.60. Equity-market decline is not modelled because no usable beta is stored. TTF is not applied to Cenovus, and WCS or TTF market series are not stored.
+
+The Cuba case can be attached to a scenario. The view shows the stored sources and date, the case's proposed transmission, the affected holdings, saved WTI, Brent, natural gas and USD/CAD moves around 28 Dec 2026, and the case invalidation. Those price moves are not treated as evidence of causation. TTF and WCS observed moves stay unavailable.
+
+Tests: `node tests/test_portfolio_exposure.js`, `node tests/test_private_holdings.js`, `node tests/test_portfolio_core.js`, `node tests/test_workspace.js`, `node tests/test_cve.js`, `node tests/test_decision_core.js`, `node tests/test_research.js`, `node tests/test_redesign.js`, `node tests/test_suncor.js`, `node tests/test_cnq.js`, `node tests/test_growth.js`, `node tests/test_valuation_quality.js`, `node tests/test_transparency.js`, `node tests/test_scenario_core.js`, and `py tests/test_holdings_file.py` with the project folder on `PYTHONPATH`. Browser checks on `http://127.0.0.1:8766/?v=p18` covered Overview, Scenarios including the Cuba event link, the unmodelled equity-market shock, Risk, and a reload that still showed three holdings.
+
+Assumptions still needing confirmation: the C$5.60 / C$0.04 split of the C$560.04 option payment, and that this fill is the standard unadjusted CVE class rather than CVE1 or CVE2. The option quote becomes stale after 24 hours. Restart the local server before using port 8765; the process that was already listening there on 31 Dec 2026 closed connections without a response.
+
+Start:
+
+```powershell
+cd "C:\Users\yigit\OneDrive\Desktop\Kutun-Terminal-main\Kutun-Terminal-main"
+py material_feed.py --serve 8765
+```
+
+Then open `http://127.0.0.1:8765/?v=p18` and choose Portfolio.
+
+---
 
 ## Cenovus valuation and CVE/CNQ research, 30 Dec 2026
 

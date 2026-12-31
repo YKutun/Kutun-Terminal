@@ -84,7 +84,27 @@ def validate(doc) -> list:
         side = row.get("side", "buy")
         if side not in ("buy", "sell"):
             errors.append(where + " side must be buy or sell")
+        kind = row.get("instrument_type", "equity")
+        if kind not in ("equity", "call", "put"):
+            errors.append(where + " instrument_type must be equity, call or put")
+        if kind in ("call", "put"):
+            if not isinstance(row.get("strike"), (int, float)) or isinstance(row.get("strike"), bool):
+                errors.append(where + " strike is required for an option")
+            if not _date_ok(row.get("expiry")):
+                errors.append(where + " expiry must be a real YYYY-MM-DD date")
+            multiplier = row.get("multiplier", 100)
+            if isinstance(multiplier, bool) or not isinstance(multiplier, (int, float)) or multiplier <= 0:
+                errors.append(where + " multiplier must be a positive number")
     return errors
+
+
+def option_total_cost(row) -> float:
+    if row.get("total_paid") is not None:
+        return round(float(row["total_paid"]) + 1e-9, 2)
+    premium = float(row.get("premium_per_share", row.get("entry_price")))
+    multiplier = float(row.get("multiplier", 100))
+    fees = 0.0 if row.get("fees") is None else float(row["fees"])
+    return round(float(row["quantity"]) * multiplier * premium + fees + 1e-9, 2)
 
 
 def load(path: str) -> dict:

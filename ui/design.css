@@ -415,6 +415,7 @@ nav { gap: 16px; padding: 0 14px; height: 46px; }
 }
 #portfolio:focus { outline: none; }
 #portfolio-root { width: min(1180px, 100%); max-width: 1180px; margin: 0 auto; position: relative; align-self: stretch; }
+#portfolio .pf-scenario-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; }
 #portfolio .pf-tabs { display: flex; gap: 4px; margin: 0 0 16px; }
 #portfolio .pf-tab { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--ink-3); font: inherit; padding: 6px 10px; cursor: pointer; }
 #portfolio .pf-tab.on { color: #fff; border-bottom-color: var(--focus); }

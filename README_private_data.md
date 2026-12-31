@@ -6,7 +6,7 @@ The application reads that file when Portfolio opens. GitHub does not carry it, 
 
 To add a trade, add one object to the `holdings` array, with a new `id`. Do not type a market value into the file. The screen calculates market value from a dated quote. A later sale can be another transaction with `"side": "sell"` and a positive quantity. The screen subtracts that quantity. It does not calculate tax lots.
 
-Fees `null` means unknown, not zero. The schema name is `kutun_holdings_v1`.
+Fees `null` means unknown, not zero. The schema name is `kutun_holdings_v1`. Existing equity rows stay valid without `instrument_type`. An option row uses `instrument_type` `call` or `put`, `quantity` as contracts, and stores `strike`, `expiry` and `multiplier`. Do not record a long call as 100 shares. Adding a row with a new `id` leaves earlier rows unchanged. Repeating the same `id` is a duplicate and is rejected.
 
 `data/private/ledger.json` is optional. Create it only when cash, deposits, withdrawals, dividends, fees or dated account values are actually known. Do not invent a balance. The schema name is `kutun_ledger_v1`.
 

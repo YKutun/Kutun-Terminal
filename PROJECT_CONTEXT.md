@@ -10,7 +10,19 @@ Kutun Terminal is a local, browser-based financial dashboard for equity and macr
 
 ---
 
-## CURRENT STATE, 30 Dec 2026, Cenovus valuation and CVE/CNQ research (authoritative; overrides anything older below)
+## CURRENT STATE, 31 Dec 2026, Portfolio exposure and scenario analysis (authoritative; overrides anything older below)
+
+- **Five tabs unchanged.** Portfolio now has Overview, Performance, Risk and Scenarios. No new top-level tab.
+- **Holdings.** The private file still starts with the existing Tenaz lot: 10 shares, owner Me, account Personal, purchased 2026-12-14 at CAD 42.17, fees unknown. Two user-reported Cenovus lots were appended and are not duplicated on reload:
+  - TSX:CVE, 15 shares, entry C$38.62 on 2026-12-31, cost C$579.30 before unknown fees.
+  - Montreal Exchange CVE January 19, 2029 C$45 call, 1 contract, multiplier 100, total paid C$560.04. The C$5.60 premium and C$0.04 fee split is inferred pending confirmation. The call is not stored as 100 shares.
+- **Marks.** Eligible completed-session closes remain the share marks. At verification, Tenaz was CAD 46.72 on 2026-12-29 and CVE was CAD 38.22 on 2026-12-29. The stored 30 Dec CVE bar was retrieved before the close, so it is not eligible. The CVE call is marked at the 31 Dec 2026 1:17 p.m. Montreal Exchange bid/ask mid, C$5.375, not at intrinsic value. A stale or missing option quote leaves that holding unpriced and the portfolio total incomplete.
+- **Exposure.** Market-value weight, underlying notional and delta-adjusted exposure are shown separately. Exchange delta is unavailable, so the call's delta-adjusted exposure stays unavailable.
+- **Scenarios.** WTI, WCS, TTF and CAD/USD shocks reuse the Cenovus and Tenaz engines where those inputs exist. The call's pre-expiry value is a labelled European Black-Scholes estimate. Expiry payoff is a separate table. Equity-market decline stays not modelled. The Cuba case can be attached as an event reference; observed price moves are not treated as causation.
+- Present DCF values are unchanged: Tenaz Base C$7.55, Suncor Base C$89.38, Canadian Natural Base C$62.48, Cenovus Base C$61.58.
+- Start: `py material_feed.py --serve 8765`, then `http://127.0.0.1:8765/?v=p18`. The process that was already listening on 8765 on 31 Dec 2026 closed connections without a response, so verification used port 8766.
+
+## EARLIER STATE, 30 Dec 2026, Cenovus valuation and CVE/CNQ research (superseded where it differs)
 
 - **Five tabs unchanged.** Clicking Valuation opens Opportunity Comparison. Company Overview and Model details remain. Tenaz, Suncor, Canadian Natural and Cenovus are full models. Cheniere and Cameco remain research profiles.
 - **Cenovus:** present Base DCF is C$61.58 against the 29 Dec 2026 TSX close of CAD 38.22. Stress C$-5.76, Bear C$27.96, Bull C$93.65. WACC about 7.70%. The valuation is labelled provisional. Independent WTI cases are US$50, US$65, US$80 and US$95, held through 2027-2031 and the 20-year sustaining terminal. MEG is already in Q3 2026 volumes. Athabasca cash of C$4.3 billion and 31.7 million shares are applied once after the 3 Dec 2026 close. The model is not fitted to the share price or to Peter Lukacs Research values.

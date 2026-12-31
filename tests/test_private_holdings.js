@@ -13,6 +13,14 @@ assert.strictEqual(grouped.length, 1);
 assert.strictEqual(grouped[0].quantity, 3);
 assert.strictEqual(grouped[0].feesUnknown, true);
 assert.strictEqual(H.costBeforeFees(10, 42.17), 421.7);
+assert.strictEqual(H.costBeforeFees(15, 38.62), 579.3);
+const callRow = { id: 'call-1', owner: 'Me', account: 'Personal', company: 'Cenovus Energy', ticker: 'CVE', exchange: 'MX', quantity: 1, purchase_date: '2026-12-31', entry_price: 5.60, currency: 'CAD', fees: 0.04, source: 'user-reported', instrument_type: 'call', underlying: 'CVE', strike: 45, expiry: '2029-01-19', multiplier: 100, premium_per_share: 5.60, total_paid: 560.04 };
+assert.strictEqual(H.validatePrivate({ schema: 'kutun_holdings_v1', holdings: [buy, callRow] }).ok, true);
+assert.strictEqual(H.fileToLots([callRow])[0].quantity, 1);
+assert.strictEqual(H.fileToLots([callRow])[0].consideration, 560.04);
+assert.strictEqual(H.markLot(H.fileToLots([callRow])[0], { value: 5.5 }).marketValue, 550);
+assert.strictEqual(H.appendHoldings({ schema: 'kutun_holdings_v1', holdings: [buy] }, [buy, callRow]).doc.holdings.length, 2);
+assert.strictEqual(H.appendHoldings({ schema: 'kutun_holdings_v1', holdings: [buy, callRow] }, [callRow]).added.length, 0);
 assert.ok(Math.abs(H.priceChange(42.17, 42.11) * 100 + 0.142281) < 0.000001);
 
 const other = Object.assign({}, buy, { id: 'lot-c', owner: 'Other', ticker: 'ZZZ' });

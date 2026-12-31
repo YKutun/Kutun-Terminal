@@ -1,0 +1,42 @@
+{
+  "schema": "kutun_held_option_quotes_v1",
+  "listing": "Montreal Exchange",
+  "exerciseStyle": "American",
+  "settlement": "physical",
+  "standardMultiplier": 100,
+  "quoteTime": "2026-12-31T13:17:00-05:00",
+  "quoteStatus": "available",
+  "maxAgeHours": 24,
+  "sessionNote": "Intraday timestamped bid and ask during the incomplete 31 Dec 2026 session. These are not completed-session closes. Share marks still use eligible completed-session closes.",
+  "source": "Montreal Exchange CVE quote page, last update 31 Dec 2026 at 1:17 p.m. real-time.",
+  "sourceUrl": "https://www.m-x.ca/en/trading/data/quotes?symbol=CVE",
+  "deltaAvailable": false,
+  "impliedVolatilityAvailable": false,
+  "contractSpec": {
+    "multiplier": 100,
+    "style": "American",
+    "settlement": "physical",
+    "currency": "CAD",
+    "source": "Montreal Exchange equity option rules: one contract represents 100 shares. CVE is listed, including long-term January expiries. The 31 Dec 2026 quote page lists the January 19, 2029 45 call.",
+    "brokerConfirmation": "Not stored. Multiplier and listing are verified against MX rules and the quote page, not against a broker fill report."
+  },
+  "underlyings": {
+    "CVE": { "last": 38.37, "bid": 38.36, "ask": 38.37, "historicalVol30d": 0.3053 }
+  },
+  "contracts": [
+    {
+      "id": "CVE-2029-01-19-C45",
+      "underlying": "CVE",
+      "kind": "call",
+      "expiry": "2029-01-19",
+      "strike": 45,
+      "bid": 5.05,
+      "ask": 5.70,
+      "last": 5.60,
+      "multiplier": 100,
+      "adjusted": false,
+      "openInterest": 27,
+      "volume": 1
+    }
+  ]
+}
